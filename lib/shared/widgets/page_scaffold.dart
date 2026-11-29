@@ -16,7 +16,7 @@ import 'tinted_svg.dart';
 /// - [centerTitle]: 높이 44 바의 가운데에 제목(22 Bold)을 둔다
 ///   (Figma 알림 `834:1149`). 오른쪽에는 보통 [PageIconAction]을 놓는다. 뒤로 버튼은 두 바 모두 [PageBackButton].
 /// - [subtitle]: 큰 제목 아래 보조 설명(회색).
-/// - [titleTrailing]: 큰 제목 바로 오른쪽에 붙는 위젯(예: 저장 완료 체크). 제목 줄 세로 가운데에 놓는다.
+/// - [titleTrailing]: 큰 제목 줄의 오른쪽 끝에 놓는 위젯(예: 저장 완료 체크). 제목 줄 세로 가운데에 놓는다.
 /// - [progress]: 바 아래·제목 위에 놓는 진행 표시(보통 [StepProgressBar]).
 /// - [showBack]: false면 뒤로 가기 버튼을 그리지 않는다(로그인처럼 돌아갈 곳이 없는 화면).
 /// - [bottom]: 화면 맨 아래에 고정되는 영역(보통 [BottomCtaBar]).
@@ -107,7 +107,7 @@ class PageScaffold extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Flexible(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
