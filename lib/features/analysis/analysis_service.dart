@@ -101,6 +101,7 @@ class AnalysisService {
       intensity: entry.intensity,
       score: result.score,
       createdAt: entry.createdAt,
+      factors: entry.factors,
       analysisStatus: AnalysisStatus.pending,
       analysis: result.analysis,
     );

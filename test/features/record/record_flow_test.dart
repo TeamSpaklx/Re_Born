@@ -344,6 +344,91 @@ void main() {
     expect(find.text('기록하기'), findsNothing);
   });
 
+  group('언제 · 영향 요인', () {
+    testWidgets('어제 밤으로 바꿔 저장하면 그 시각·요인으로 저장된다', (tester) async {
+      final container = await pumpApp(tester);
+      await openRecordForm(tester);
+      expect(find.text('오늘 · 점심 12:00'), findsOneWidget);
+
+      // 휠에서 하루 전(어제)으로 옮기고 확인.
+      await tester.tap(find.byKey(const Key('recorded-at')));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const Key('date-time-picker-day')),
+        const Offset(0, 40),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('date-time-picker-save')));
+      await tester.pumpAndSettle();
+      expect(find.text('어제 · 점심 12:00'), findsOneWidget);
+
+      // 어제라서 밤 칩도 고를 수 있다(대표 시각 10:30).
+      await tester.tap(find.byKey(const Key('day-part-night')));
+      await tester.pump();
+      expect(find.text('어제 · 밤 10:30'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('record-body')), '늦게까지 공부했다');
+      await pickEmotionAndIntensity(tester);
+      await tester.ensureVisible(find.byKey(const Key('factor-잠')));
+      await tester.tap(find.byKey(const Key('factor-잠')));
+      await tapSave(tester);
+
+      final saved = (await container.read(entriesRepositoryProvider).list())
+          .firstWhere((e) => e.body == '늦게까지 공부했다');
+      expect(saved.createdAt, DateTime(2026, 10, 21, 22, 30));
+      expect(saved.factors, ['공부', '잠']);
+    });
+
+    testWidgets('오늘이면 아직 안 온 시간대 칩은 꺼져 있다', (tester) async {
+      await pumpApp(tester);
+      await openRecordForm(tester);
+      // 지금은 12:00(점심). 저녁·밤은 아직이다.
+      await tester.tap(find.byKey(const Key('day-part-night')));
+      await tester.pump();
+      expect(find.text('오늘 · 점심 12:00'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('day-part-morning')));
+      await tester.pump();
+      expect(find.text('오늘 · 아침 8:00'), findsOneWidget);
+    });
+
+    testWidgets('요인을 직접 추가하면 칩이 생기고 바로 골라진다', (tester) async {
+      await pumpApp(tester);
+      await openRecordForm(tester);
+      await tester.ensureVisible(find.byKey(const Key('factor-add')));
+      await tester.tap(find.byKey(const Key('factor-add')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('factor-add-field')), '공부');
+      await tester.tap(find.byKey(const Key('factor-add-save')));
+      await tester.pump();
+      expect(find.text('이미 있는 요인이에요.'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('factor-add-field')), '동아리');
+      await tester.tap(find.byKey(const Key('factor-add-save')));
+      await tester.pumpAndSettle();
+
+      final chip = find.byKey(const Key('factor-동아리'));
+      expect(chip, findsOneWidget);
+      expect(tester.getSemantics(chip), containsSemantics(isSelected: true));
+    });
+
+    testWidgets('요인은 5개까지만 고를 수 있다', (tester) async {
+      await pumpApp(tester);
+      await openRecordForm(tester);
+      for (final label in ['공부', '학교', '일', '친구', '가족', '연인']) {
+        await tester.ensureVisible(find.byKey(Key('factor-$label')));
+        await tester.tap(find.byKey(Key('factor-$label')));
+        await tester.pump();
+      }
+      expect(find.text('최대 5개까지 고를 수 있어요'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(const Key('factor-연인'))),
+        containsSemantics(isSelected: false),
+      );
+      await tester.pumpAndSettle();
+    });
+  });
+
   testWidgets('T-33: 위기 표현이면 안내를 보여 주고 저장은 그대로 진행한다', (tester) async {
     final container = await pumpApp(tester);
     await openRecordForm(tester);
