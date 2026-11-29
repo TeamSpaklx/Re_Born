@@ -28,7 +28,7 @@ test/features/<기능>/   lib과 같은 구조
 |---|---|---|---|
 | 홈 (`/today`) | 인사, 기록 카드(전: 기록 유도 / 후: 연속 기록 + 오늘 일기의 AI 코멘트), 이번 주 감정 흐름, 오늘 해볼까요?(최근 일기의 AI 제안) | Figma 있음(관계 신호 섹션은 뺌) | 구현됨 |
 | 분석 (`/analysis`) | 기간(1주·1달), 감정 수치 그래프(날짜별 평균 점수 −5~+5), 감정 분포, 강도 1~5단계 분포, 최근 AI 코멘트 (F-09) | 레퍼런스 해석(Figma 없음, 추정) | 구현됨 |
-| 기록 (`/record`) | 달력 / 목록 / 체크리스트 칸. 달력·목록은 같은 달을 보고, 달은 `<` `>`·좌우 밀기(달력)·제목을 눌러 년·월 시트·"오늘"로 바꿈. 목록은 그 달 일기만, 위의 감정 칩(전체 n · 슬픔 3 …)으로 거를 수 있음. 그 달이 비면 빈 화면의 "일기 쓰기"만 두고 떠 있는 "기록하기"는 숨김. 체크리스트는 담은 날짜별(오늘·어제·"11월 27일 금요일") + 완료 묶음, 연필로 제목 고치기. 작성(감정·강도 1~5단계 기준표·본문), 저장 직후 결과 화면(AI 코멘트·제안 담기), 상세, 밀어서 삭제 (F-03, F-04) | 레퍼런스 해석 | 구현됨 |
+| 기록 (`/record`) | 달력 / 목록 / 체크리스트 칸. 달력·목록은 같은 달을 보고, 달은 `<` `>`·좌우 밀기(달력)·제목을 눌러 년·월 시트·"오늘"로 바꿈. 목록은 그 달 일기만, 위의 감정 칩(전체 n · 슬픔 3 …)으로 거를 수 있음. 그 달이 비면 빈 화면의 "일기 쓰기"만 두고 떠 있는 "기록하기"는 숨김. 체크리스트는 담은 날짜별(오늘·어제·"11월 27일 금요일") + 완료 묶음, 연필로 제목 고치기. 작성(언제: 날짜·시각 휠 시트 + 아침·점심·저녁·밤 칩, 미래 불가 · 감정 · 강도 1~5단계 기준표 · 영향 요인 이모지 칩 1~5개 필수(직접 추가, 길게 눌러 지우기) · 본문), 저장 직후 결과 화면(AI 코멘트·제안 담기), 상세, 밀어서 삭제 (F-03, F-04) | 레퍼런스 해석 | 구현됨 |
 | 마이 (`/all`) | 프로필·요약(총 기록·연속 기록·최장 연속), 설정(앱 사용: 알림·알림 설정·화면 모드·앱 잠금 / AI 코멘트: 말투 / 계정: 로그아웃·기록 전체 삭제·계정 삭제) (F-10, F-11) | 레퍼런스 해석(아이콘 목록형 설정) | 구현됨 |
 
 탭 위로 쌓이는 화면: 스플래시, 로그인, 알림 목록·설정, 계정 삭제(재인증), 기록 작성·결과(`/record/:id/result`)·상세, 위기 안내(시트). 홈의 "체크리스트 보기"는 `AppRoutes.checklist`(`/record?view=checklist`)로 기록 탭 체크리스트 칸을 엽니다.
@@ -169,7 +169,7 @@ abstract interface class HomeRepository {
 
 | 인터페이스 (파일) | 테이블 | 하는 일 |
 |---|---|---|
-| `EntriesRepository` (`lib/features/entries/data/entries_repository.dart`) | `entries` (+ `ai_feedback`) | 일기 목록·조회·추가(pending)·수정(분석 결과·AI 코멘트 포함)·삭제 |
+| `EntriesRepository` (`lib/features/entries/data/entries_repository.dart`) | `entries` (+ `ai_feedback`) | 일기 목록·조회·추가(pending, 고른 기록 시각·`factors`)·수정(분석 결과·AI 코멘트 포함)·삭제 |
 | `TodosRepository` (`lib/features/todos/data/todos_repository.dart`) | `todos` | 체크리스트 목록·추가(`entryId`)·수정(완료·제목)·삭제 |
 | `SettingsRepository` (`lib/features/settings/data/settings_repository.dart`) | `profiles` | 닉네임·사진·알림 설정·AI 코멘트 말투 |
 | `AiCommentService` (`lib/features/ai_comment/data/ai_comment_service.dart`) | (백엔드 API) | 일기 → 코멘트·행동 제안 |
