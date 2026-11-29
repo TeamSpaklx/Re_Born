@@ -98,9 +98,12 @@ class RecordedAtPicker extends StatelessWidget {
                 key: Key('day-part-${part.name}'),
                 label: part.label,
                 selected: part == current,
-                // 오늘인데 그 시간대 대표 시각이 아직 안 왔으면 고를 수 없다.
-                enabled: !part.on(value).isAfter(now),
-                onTap: () => onChanged(part.on(value)),
+                // 오늘인데 그 시간대 대표 시각이 아직 안 왔으면 고를 수 없다(지금 시간대는 그대로 둔다).
+                enabled: part == current || !part.on(value).isAfter(now),
+                onTap: () {
+                  if (part == current) return;
+                  onChanged(part.on(value));
+                },
               ),
           ],
         ),
