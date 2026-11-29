@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/data_providers.dart';
 import '../../../app/data_revision.dart';
 import '../../ai_comment/models/ai_feedback.dart';
+import '../../ai_comment/presentation/feedback_arrival.dart';
 import '../models/emotion.dart';
 import '../models/entry.dart';
 
@@ -64,14 +65,27 @@ class RecordActions {
 
   Future<void> retryAnalysis(String id) async {
     final tone = await _tone();
-    await _ref.read(analysisServiceProvider).retryAnalysis(id, tone: tone);
+    final result = await _ref
+        .read(analysisServiceProvider)
+        .retryAnalysis(id, tone: tone);
     _bump();
+    _announce(result);
   }
 
   Future<void> _requestFeedback(String id) async {
     final tone = await _tone();
-    await _ref.read(analysisServiceProvider).requestFeedback(id, tone: tone);
+    final result = await _ref
+        .read(analysisServiceProvider)
+        .requestFeedback(id, tone: tone);
     _bump();
+    _announce(result);
+  }
+
+  /// 코멘트가 도착했으면 알린다(다른 화면에 있으면 토스트).
+  void _announce(Entry result) {
+    if (result.analysisStatus == AnalysisStatus.done) {
+      _ref.read(feedbackArrivalProvider.notifier).arrived(result.id);
+    }
   }
 
   Future<CommentTone> _tone() async {

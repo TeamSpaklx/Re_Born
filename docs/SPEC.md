@@ -39,7 +39,7 @@
 | `ai_feedback` (entry당 1개) | entry_id, **comment**(1~3문장), **suggestions**(문자열 0~3개), created_at |
 | `profiles` | nickname, profile_image, **comment_tone**(warm/plain), 알림 설정(ai_comment, reminder, reminder_time), **custom_factors**(text[], 사용자가 직접 만든 영향 요인) |
 | `todos` | id, title, done, done_at, source(manual/suggestion), **entry_id**(제안이 나온 일기, 없으면 null), created_at |
-| AI 코멘트 API | 입력: entry_id(또는 본문·감정·강도), tone. 출력: comment, suggestions. 실패하면 오류 → 앱은 `failed`와 "다시 분석"을 보여 줌 |
+| AI 코멘트 API | 입력: entry_id(또는 본문·감정·강도), tone. 출력: comment, suggestions. 실패하면 오류 → 앱은 `failed`와 "다시 분석"을 보여 줌. **앱은 30초 안에 응답이 없으면 실패로 처리**하므로 서버도 그 안에 응답하거나 오류를 돌려줌(처음엔 요청-응답 방식, 스트리밍은 나중에 협의) |
 
 > 🛠️ **백엔드 마이그레이션 필요(2026-11-29 추가):** `entries.factors text[] not null default '{}'`, `profiles.custom_factors text[] not null default '{}'`. `created_at`은 서버 시각이 아니라 앱이 보낸 기록 시각을 저장하고, 미래 시각은 거절합니다.
 
@@ -181,6 +181,7 @@
 | 저장·조회 | PostgreSQL `entries`: 본문, 감정, 강도, score, createdAt(고른 기록 시각), factors, analysisStatus, keywords. 직접 만든 요인은 `profiles.custom_factors` |
 | 연동 | F-05, F-13 |
 | 정상 흐름 | 작성 3단계(감정·강도 → 영향 요인 → 본문) → 저장 → 결과 화면(코멘트 받는 중 → 도착) → 확인 → 목록. 수정은 한 화면 |
+| 코멘트 기다리기 | 저장은 바로 끝나고(`pending`) 코멘트는 따로 받는다. 기다리는 동안 결과 화면 카드에 문구 + 도착할 모양의 스켈레톤: 0초 "일기를 읽고 있어요" → 5초 "코멘트를 정리하고 있어요" → 15초 "닫아도 도착하면 알려 드릴게요". 30초가 지나면 `failed` + "다시 분석". 도착하면 가볍게 진동하고 코멘트·제안이 차례로 나타남. 화면을 닫았으면 "AI 코멘트가 도착했어요 · 보기" 토스트(알림 설정에서 AI 코멘트를 끄면 없음) |
 | 예외 | 본문 비어 있음·글자 초과 → 저장 불가 안내. 저장 실패 → 토스트, 입력값 유지. AI 실패 → 기록은 유지하고 analysisStatus = failed, "다시 분석" |
 | 보안 | 본문은 본인만 읽을 수 있도록 Supabase RLS 정책 설정. 본문은 AI 코멘트를 위해 백엔드를 거쳐서만 외부 AI로 보냄 |
 | 우선순위 | 필수 |

@@ -167,4 +167,33 @@ void main() {
       }
     });
   });
+
+  test('AI 코멘트가 시간 안에 오지 않으면 failed가 되고 다시 분석할 수 있다', () async {
+    final entries = InMemoryEntriesRepository();
+    final service = AnalysisService(
+      entries: entries,
+      aiComment: FakeAiCommentService(
+        delay: const Duration(milliseconds: 300),
+        clock: () => now,
+      ),
+      clock: () => now,
+      feedbackTimeout: const Duration(milliseconds: 50),
+    );
+    final saved = await service.saveEntry(
+      body: '답장이 늦어서 신경 쓰였다',
+      emotion: Emotion.anxiety,
+      intensity: 2,
+    );
+
+    final result = await service.requestFeedback(
+      saved.id,
+      tone: CommentTone.warm,
+    );
+    expect(result.analysisStatus, AnalysisStatus.failed);
+    expect(
+      (await entries.get(saved.id))!.analysisStatus,
+      AnalysisStatus.failed,
+    );
+    expect(AnalysisService.defaultFeedbackTimeout, const Duration(seconds: 30));
+  });
 }

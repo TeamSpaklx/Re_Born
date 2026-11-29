@@ -18,7 +18,12 @@ class AnalysisService {
     required this.aiComment,
     required this.clock,
     this.onError,
+    this.feedbackTimeout = defaultFeedbackTimeout,
   });
+
+  /// AI 코멘트를 이 시간 안에 받지 못하면 실패(`failed`)로 처리하고 "다시 분석"을 보여 준다.
+  static const defaultFeedbackTimeout = Duration(seconds: 30);
+  final Duration feedbackTimeout;
 
   final EntriesRepository entries;
   final AiCommentService aiComment;
@@ -57,7 +62,9 @@ class AnalysisService {
     final target = await entries.get(id);
     if (target == null) throw StateError('기록을 찾을 수 없어요.');
     try {
-      final feedback = await aiComment.analyze(target, tone: tone);
+      final feedback = await aiComment
+          .analyze(target, tone: tone)
+          .timeout(feedbackTimeout);
       // 기다리는 동안 지워졌거나 고쳐졌을 수 있으니 최신 것을 다시 읽는다.
       final latest = await entries.get(id);
       if (latest == null) return target;

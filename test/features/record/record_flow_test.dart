@@ -5,6 +5,7 @@ import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/main_shell.dart';
 import 'package:reborn_app/core/providers/clock_provider.dart';
+import 'package:reborn_app/features/ai_comment/data/fake_ai_comment_service.dart';
 import 'package:reborn_app/features/entries/models/emotion.dart';
 import 'package:reborn_app/features/entries/presentation/widgets/entry_card.dart';
 import 'package:reborn_app/features/record/presentation/record_form_screen.dart';
@@ -458,6 +459,90 @@ void main() {
       );
       await tester.pumpAndSettle();
     });
+  });
+
+  testWidgets('코멘트를 기다리다 화면을 닫아도, 도착하면 토스트로 알리고 "보기"로 그 기록에 간다', (
+    tester,
+  ) async {
+    useDesignScreen(tester);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clockProvider.overrideWithValue(() => fixedNow),
+          // 실제 AI처럼 오래 걸린다.
+          aiCommentServiceProvider.overrideWithValue(
+            FakeAiCommentService(
+              delay: const Duration(seconds: 8),
+              clock: () => fixedNow,
+            ),
+          ),
+        ],
+        child: const RebornApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await openRecordForm(tester);
+    await fillNewRecord(tester, '기다리다 닫은 기록');
+    await tester.pump();
+    await tester.tap(find.text('저장'));
+    // 기다리는 동안 스켈레톤이 계속 깜빡이므로 pumpAndSettle 대신 시간을 정해 넘긴다.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(RecordResultScreen), findsOneWidget);
+    expect(find.text('일기를 읽고 있어요…'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 4500));
+    expect(find.text('코멘트를 정리하고 있어요…'), findsOneWidget);
+
+    // 결과 화면을 닫고 기록 탭으로.
+    await tester.tap(find.text('확인'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(RecordResultScreen), findsNothing);
+    expect(find.text('AI 코멘트가 도착했어요'), findsNothing);
+
+    // 코멘트가 도착하면(저장 후 8초) 토스트.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('AI 코멘트가 도착했어요'), findsOneWidget);
+    await tester.tap(find.text('보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('기다리다 닫은 기록'), findsWidgets);
+    expect(find.byKey(const Key('ai-comment')), findsOneWidget);
+  });
+
+  testWidgets('결과 화면에서 기다리면 코멘트가 그 자리에 나타나고 토스트는 뜨지 않는다', (tester) async {
+    useDesignScreen(tester);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clockProvider.overrideWithValue(() => fixedNow),
+          aiCommentServiceProvider.overrideWithValue(
+            FakeAiCommentService(
+              delay: const Duration(seconds: 2),
+              clock: () => fixedNow,
+            ),
+          ),
+        ],
+        child: const RebornApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await openRecordForm(tester);
+    await fillNewRecord(tester, '결과 화면에서 기다린 기록');
+    await tester.pump();
+    await tester.tap(find.text('저장'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const Key('ai-comment-pending')), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('ai-comment')), findsOneWidget);
+    expect(find.text('AI 코멘트가 도착했어요'), findsNothing);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('T-33: 위기 표현이면 안내를 보여 주고 저장은 그대로 진행한다', (tester) async {

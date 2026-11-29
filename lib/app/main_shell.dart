@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/utils/app_haptics.dart';
 import '../shared/widgets/app_bottom_nav_bar.dart';
+import '../features/ai_comment/presentation/feedback_arrival.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_spacing.dart';
 import 'theme/bottom_nav_tokens.dart';
@@ -29,36 +30,38 @@ class MainShell extends StatelessWidget {
       math.min(BottomNavTokens.width, screenWidth - AppSpacing.pageMargin * 2),
     );
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          navigationShell,
-          if (navWidth > 0)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: navBottom,
-              child: Center(
-                child: AppBottomNavBar(
-                  width: navWidth,
-                  currentIndex: navigationShell.currentIndex,
-                  onTap: (index) {
-                    // 다른 탭으로 바뀔 때만 햅틱. (iOS 네이티브 탭 바도 같은 콜백을 쓴다.)
-                    if (index != navigationShell.currentIndex) {
-                      AppHaptics.selection();
-                    }
-                    navigationShell.goBranch(
-                      index,
-                      // 이미 선택된 탭을 다시 누르면 그 탭의 첫 화면으로 돌아간다.
-                      initialLocation: index == navigationShell.currentIndex,
-                    );
-                  },
+    return FeedbackArrivalToaster(
+      child: Scaffold(
+        backgroundColor: colors.background,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            navigationShell,
+            if (navWidth > 0)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: navBottom,
+                child: Center(
+                  child: AppBottomNavBar(
+                    width: navWidth,
+                    currentIndex: navigationShell.currentIndex,
+                    onTap: (index) {
+                      // 다른 탭으로 바뀔 때만 햅틱. (iOS 네이티브 탭 바도 같은 콜백을 쓴다.)
+                      if (index != navigationShell.currentIndex) {
+                        AppHaptics.selection();
+                      }
+                      navigationShell.goBranch(
+                        index,
+                        // 이미 선택된 탭을 다시 누르면 그 탭의 첫 화면으로 돌아간다.
+                        initialLocation: index == navigationShell.currentIndex,
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
