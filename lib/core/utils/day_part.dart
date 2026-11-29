@@ -26,3 +26,9 @@ DayPart dayPartOf(DateTime time) {
   if (h >= 17 && h < 21) return DayPart.evening;
   return DayPart.night;
 }
+
+/// "저녁 7:30"처럼 시간대 + 12시간제 시각.
+String formatDayPartTime(DateTime time) {
+  final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
+  return '${dayPartOf(time).label} $hour:${time.minute.toString().padLeft(2, '0')}';
+}

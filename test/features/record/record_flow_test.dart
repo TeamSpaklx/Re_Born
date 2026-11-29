@@ -56,6 +56,9 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('intensity-2')));
     await tester.tap(find.byKey(const Key('intensity-2')));
     await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('factor-공부')));
+    await tester.tap(find.byKey(const Key('factor-공부')));
+    await tester.pump();
   }
 
   Future<void> tapSave(WidgetTester tester) async {
@@ -207,7 +210,7 @@ void main() {
     await tester.pump();
 
     expect(saveButton(tester).onPressed, isNull);
-    expect(find.text('감정·강도를 채워 주세요'), findsOneWidget);
+    expect(find.text('감정·강도·요인을 채워 주세요'), findsOneWidget);
     expect(find.text('지금 마음은\n어떤가요?'), findsOneWidget, reason: '작성 화면에 남아 있다');
 
     // 다 채우면 켜지고 글자가 "저장"으로 바뀐다.

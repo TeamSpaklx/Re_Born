@@ -21,10 +21,13 @@ import '../../entries/models/entry_validator.dart';
 import '../../entries/presentation/entries_providers.dart';
 import '../../entries/presentation/widgets/emotion_picker.dart';
 import 'crisis_notice.dart';
+import 'factor_picker.dart';
 import 'intensity_selector.dart';
+import 'recorded_at_picker.dart';
 
 /// 일기 작성·수정 (F-03). **임시 디자인**.
-/// 감정 · 강도(1~5단계 기준표) · 본문(1~2000자)을 쓰고 저장하면 AI 코멘트 결과 화면으로 간다.
+/// 언제(날짜·시각, 미래 불가) · 감정 · 강도(1~5단계 기준표) · 영향 요인(1~5개) · 본문(1~2000자)을 쓰고
+/// 저장하면 AI 코멘트 결과 화면으로 간다.
 /// 수정이면 저장 뒤 상세로 돌아가고, 코멘트는 다시 받는다.
 class RecordFormScreen extends ConsumerStatefulWidget {
   const RecordFormScreen({super.key, this.entryId});
@@ -40,11 +43,17 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
   final _body = TextEditingController();
   Emotion? _emotion;
   int? _intensity;
+  List<String> _factors = const [];
+
+  /// 기록 시각. 새 기록이면 화면을 연 때, 수정이면 저장된 시각에서 시작한다.
+  late DateTime _recordedAt = ref.read(clockProvider)();
+  late final DateTime _initialRecordedAt = _recordedAt;
   Entry? _editing;
 
   String? _bodyError;
   String? _emotionError;
   String? _intensityError;
+  String? _factorsError;
   bool _saving = false;
 
   @override
@@ -62,6 +71,8 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
       _body.text = entry.body;
       _emotion = entry.emotion;
       _intensity = entry.intensity;
+      _factors = entry.factors;
+      _recordedAt = entry.createdAt;
     });
   }
 
@@ -76,6 +87,7 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
     final parts = [
       if (_emotion == null) '감정',
       if (_intensity == null) '강도',
+      if (_factors.isEmpty) '요인',
       if (_body.text.trim().isEmpty) '내용',
     ];
     if (parts.isEmpty) return null;
@@ -91,22 +103,31 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
       if (widget.entryId != null) return false; // 수정할 기록을 아직 불러오는 중
       return _body.text.trim().isNotEmpty ||
           _emotion != null ||
-          _intensity != null;
+          _intensity != null ||
+          _factors.isNotEmpty ||
+          _recordedAt != _initialRecordedAt;
     }
     return _body.text.trim() != editing.body.trim() ||
         _emotion != editing.emotion ||
-        _intensity != editing.intensity;
+        _intensity != editing.intensity ||
+        !_sameFactors(_factors, editing.factors) ||
+        _recordedAt != editing.createdAt;
   }
+
+  static bool _sameFactors(List<String> a, List<String> b) =>
+      a.length == b.length && a.toSet().containsAll(b);
 
   Future<void> _save() async {
     setState(() {
       _bodyError = EntryValidator.validateBody(_body.text);
       _emotionError = _emotion == null ? '감정을 선택해 주세요.' : null;
       _intensityError = EntryValidator.validateIntensity(_intensity);
+      _factorsError = EntryValidator.validateFactors(_factors);
     });
     if (_bodyError != null ||
         _emotionError != null ||
-        _intensityError != null) {
+        _intensityError != null ||
+        _factorsError != null) {
       return;
     }
 
@@ -126,6 +147,8 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
           body: _body.text,
           emotion: _emotion!,
           intensity: _intensity!,
+          factors: _factors,
+          recordedAt: _recordedAt,
         );
         if (!mounted) return;
         // 작성 화면을 결과 화면으로 바꾼다(뒤로 가면 작성 화면이 아니라 원래 탭으로).
@@ -137,6 +160,8 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
             body: _body.text.trim(),
             emotion: _emotion,
             intensity: _intensity,
+            factors: _factors,
+            createdAt: _recordedAt,
           ),
         );
       }
@@ -187,7 +212,7 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
   ) {
     return PageScaffold(
       title: _editing == null ? '지금 마음은\n어떤가요?' : '기록 수정',
-      subtitle: _editing == null ? formatKoreanDate(now) : null,
+      subtitle: _editing == null ? formatKoreanDate(_recordedAt) : null,
       largeTitle: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
@@ -199,7 +224,13 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            label('감정', first: true),
+            label('언제의 마음인가요?', first: true),
+            RecordedAtPicker(
+              value: _recordedAt,
+              now: now,
+              onChanged: (v) => setState(() => _recordedAt = v),
+            ),
+            label('감정'),
             EmotionPicker(
               selected: _emotion,
               onChanged: (e) => setState(() {
@@ -217,6 +248,15 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
               }),
             ),
             if (_intensityError != null) _error(colors, _intensityError!),
+            label('무엇 때문이었나요?'),
+            FactorPicker(
+              selected: _factors,
+              onChanged: (v) => setState(() {
+                _factors = v;
+                _factorsError = null;
+              }),
+            ),
+            if (_factorsError != null) _error(colors, _factorsError!),
             label('오늘의 마음'),
             AppTextField(
               fieldKey: const Key('record-body'),
