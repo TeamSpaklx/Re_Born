@@ -283,6 +283,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `CharacterAvatar` · `UserAvatar` | `shared/widgets/` | 캐릭터 기반 임시 프로필 · 사용자 사진/기본 캐릭터 |
 | `EmotionPicker`, `EmotionRatioBar` | `emotion_picker.dart` | 기록 작성의 감정 선택(4열×2행), 감정 비율 막대 |
 | `MonthCalendar` | `shared/widgets/month_calendar.dart` | 기록 탭 달력(날짜 아래 마커 28, 미래 날짜 비활성). 격자를 좌우로 밀면(300px/s 이상) 이전·다음 달, 미래 달은 막음. 바뀔 때 민 방향에서 0.25만큼 밀려 들어오며 서서히 나타남(`AppMotion.normal`, 동작 줄이기면 즉시) |
+| `TabPageScaffold.pinned` | `shared/widgets/tab_page_scaffold.dart` | 탭 화면에서 스크롤하다 제목 바 바로 아래에 붙는 줄(`pinned` + `pinnedHeight`, 그 아래는 `belowPinned`). 붙는 줄은 화면 배경색을 깔아 뒤로 지나가는 카드를 가림. 기록 탭 목록의 달 머리줄 + 감정 칩에 씀 |
 | `MonthHeader` | `shared/widgets/month_header.dart` | 달 머리줄: 왼쪽 "2026년 11월 ▾"(▾는 Iconsax arrow-right 18을 아래로 돌림), 오른쪽 `<` `>`(각 44). 제목을 누르면 년·월 시트, 다른 달을 볼 때만 화살표 왼쪽에 "오늘" 알약(높이 32, `chip` 배경, 터치 44). 달력과 기록 목록이 같이 씀(추정 디자인) |
 | 날짜·시각 고르기 시트 | `showAppDateTimePickerSheet` (`app_date_time_picker_sheet.dart`) | 시각 선택 시트와 같은 모양에 날짜 휠을 앞에 더함: 날짜(최근 30일, "오늘"·"어제"·"11월 27일 (금)") · 오전/오후 · 시 · 분 + "확인". 미래를 고르면 지금으로 맞춤. 추정 디자인 |
 | 단계형 작성 화면 | `record_form_screen.dart` | 새 기록 3단계: `PageScaffold(largeTitle, progress: StepProgressBar)` + 단계별 큰 제목, 내용은 `AnimatedSwitcher`로 옆에서 밀려 들어옴(동작 줄이기면 바로), 하단 `BottomCtaBar` "다음"/"저장" + 남은 것 안내. 수정은 한 페이지. 추정 디자인 |

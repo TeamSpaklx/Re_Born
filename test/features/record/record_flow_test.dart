@@ -155,6 +155,32 @@ void main() {
     expect(find.text('2026년 10월'), findsOneWidget);
   });
 
+  testWidgets('목록: 스크롤해도 달 머리줄과 감정 칩은 제목 아래에 붙어 있다', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('목록'));
+    await tester.pumpAndSettle();
+
+    final titleBefore = tester
+        .getTopLeft(find.byKey(const Key('month-title')))
+        .dy;
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1500));
+    await tester.pumpAndSettle();
+
+    final title = find.byKey(const Key('month-title'));
+    final chips = find.byKey(const Key('emotion-filter'));
+    expect(title, findsOneWidget);
+    expect(chips, findsOneWidget);
+    final titleAfter = tester.getTopLeft(title).dy;
+    expect(titleAfter, lessThan(titleBefore), reason: '세그먼트가 지나가며 위로 붙는다');
+    expect(titleAfter, greaterThan(0), reason: '화면 밖으로 나가지 않는다');
+    // 더 내려도 같은 자리.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(title).dy, titleAfter);
+  });
+
   testWidgets('목록: 감정 칩을 누르면 그 감정 일기만 보이고 "전체"로 돌아온다', (tester) async {
     final container = await pumpApp(tester);
     final october = (await container.read(entriesRepositoryProvider).list())
