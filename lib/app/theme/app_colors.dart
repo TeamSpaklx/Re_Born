@@ -249,8 +249,8 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Figma 홈 화면에서 읽은 라이트 팔레트.
   static const light = AppColors(
-    brand: Color(0xFFBE3763), // 접근성: 흰 배경 위 글자 4.8:1 이상(예전 #FF6090은 2.9:1)
-    cta: Color(0xFFBE3763), // 흰 글자 5.4:1
+    brand: Color(0xFFFF6090),
+    cta: Color(0xFFFF6090),
     onCta: Color(0xFFFFFFFF),
     background: Color(0xFFF2F2F4),
     cardPink: Color(0xFFFEDAE5),
@@ -275,17 +275,17 @@ class AppColors extends ThemeExtension<AppColors> {
     navBorder: Color(0xFFD0D0D0),
     navShadow: Color(0x1A000000), // rgba(0,0,0,0.1)
     navSelection: Color(0xFFEDEDED),
-    navActive: Color(0xFFBE3763),
+    navActive: Color(0xFFD94F79),
     recordCardSubtitle: Color(0xFF5F6672),
     ctaSoft: Color(0xFFFFAFC7),
     onCtaSoft: Color(0xFF000000),
-    barStrong: Color(0xFFBE3763), // 주간 그래프 오늘 막대
+    barStrong: Color(0xFFD94F79),
     barMid: Color(0xFF8C929E), // 주간 그래프 나머지 막대(흰 카드 위 3.1:1)
     barLight: Color(0xFF8C929E), // 예전 3단계 막대. 지금은 barMid와 같다
     toggleOff: Color(0x4D3C3C43), // rgba(60,60,67,0.3)
     danger: Color(0xFFD1242F), // 흰 배경 위 5.2:1
     dangerTile: Color(0xFFFDECEE),
-    ctaPrimary: Color(0xFFBE3763), // 흰 글자 5.4:1(예전 #FF80A6은 2.4:1)
+    ctaPrimary: Color(0xFFFF80A6),
     toggleOn: Color(0xFFFFAFC7),
     segmentTrack: Color(0xFFFFFFFF),
     segmentSelected: Color(0xFFF2F2F4),
@@ -296,7 +296,7 @@ class AppColors extends ThemeExtension<AppColors> {
     toastSurface: Color(0xFFFFFFFF),
     toastBorder: Color(0xFFE9E9EE),
     toastText: Color(0xFF22232A),
-    toastAccent: Color(0xFFBE3763),
+    toastAccent: Color(0xFFD94F79),
     toastCheckFill: Color(0xFFFBE8EF),
     skeleton: Color(0xFFE4E4E4),
     emptyText: Color(0xFF5F6672),
@@ -329,7 +329,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// 시안에 없는 화면의 색은 같은 규칙(밝기만 반전, 브랜드·감정·카카오는 유지)으로 정한 값이다.
   static const dark = AppColors(
     brand: Color(0xFFFF6090),
-    cta: Color(0xFFBE3763), // 흰 글자 5.4:1
+    cta: Color(0xFFFF6090),
     onCta: Color(0xFFFFFFFF),
     background: Color(0xFF0F1013),
     cardPink: Color(0xFF3A2530),
@@ -354,17 +354,17 @@ class AppColors extends ThemeExtension<AppColors> {
     navBorder: Color(0xFF3B3D47),
     navShadow: Color(0x66000000),
     navSelection: Color(0xFF2D2F39),
-    navActive: Color(0xFFFF6090), // 어두운 탭 바 위 5.9:1
+    navActive: Color(0xFFD94F79),
     recordCardSubtitle: Color(0xFFB7BAC6),
     ctaSoft: Color(0xFFFFAFC7),
     onCtaSoft: Color(0xFF000000),
-    barStrong: Color(0xFFFF6090),
+    barStrong: Color(0xFFD94F79),
     barMid: Color(0xFF6B7080), // 어두운 카드 위 3.4:1
     barLight: Color(0xFF6B7080),
     toggleOff: Color(0x52787880),
     danger: Color(0xFFFF6B70),
     dangerTile: Color(0xFF3A1D20),
-    ctaPrimary: Color(0xFFBE3763),
+    ctaPrimary: Color(0xFFFF80A6),
     toggleOn: Color(0xFFFFAFC7),
     segmentTrack: Color(0xFF1C1D23),
     segmentSelected: Color(0xFF3B3D47),
