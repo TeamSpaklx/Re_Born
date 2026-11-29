@@ -243,6 +243,58 @@ void main() {
     expect(deleted, 1);
   });
 
+  testWidgets('밀어서 삭제: 부모가 아직 행을 지우지 않은 채 다시 그려도 오류 없이 숨겨진다', (tester) async {
+    // 저장소 삭제가 끝나기 전에 화면이 이전 목록으로 다시 그려지는 상황(체크리스트 버그 재현).
+    late StateSetter rebuild;
+    var deleted = 0;
+    await pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) {
+          rebuild = setState;
+          return SizedBox(
+            height: 80,
+            child: SwipeToDelete(
+              dismissKey: const Key('row'),
+              onDelete: () => deleted++,
+              child: const SizedBox(
+                height: 80,
+                width: double.infinity,
+                child: Text('할 일'),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    await tester.drag(find.byKey(const Key('row')), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    rebuild(() {});
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(deleted, 1);
+    expect(find.text('할 일'), findsNothing);
+  });
+
+  testWidgets('밀어서 삭제: 같은 자리에 다른 항목(다른 키)이 오면 다시 보인다', (tester) async {
+    Widget row(String id) => SizedBox(
+      height: 80,
+      child: SwipeToDelete(
+        dismissKey: Key(id),
+        onDelete: () {},
+        child: SizedBox(height: 80, width: double.infinity, child: Text(id)),
+      ),
+    );
+    await pump(tester, row('a'));
+    await tester.drag(find.byKey(const Key('a')), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('a'), findsNothing);
+
+    await pump(tester, row('b'));
+    expect(find.text('b'), findsOneWidget);
+  });
+
   testWidgets('도넛 차트: 값이 없어도 오류 없이 그려진다', (tester) async {
     await pump(tester, const DonutChart(segments: []));
     await pump(

@@ -12,11 +12,23 @@ import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
 
+/// 삭제가 늦게 끝나는 저장소(실제 서버처럼). 그동안 화면은 이전 목록을 그대로 보여 준다.
+class _SlowDeleteTodos extends InMemoryTodosRepository {
+  _SlowDeleteTodos({super.initial});
+
+  @override
+  Future<void> delete(String id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    return super.delete(id);
+  }
+}
+
 /// 체크리스트(F-04)는 기록 탭의 "체크리스트" 칸에 있다.
 void main() {
   Future<ProviderContainer> pumpChecklist(
     WidgetTester tester, {
     bool emptyTodos = false,
+    bool slowDelete = false,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(402, 1400);
@@ -28,6 +40,10 @@ void main() {
           if (emptyTodos)
             todosRepositoryProvider.overrideWithValue(
               InMemoryTodosRepository(),
+            ),
+          if (slowDelete)
+            todosRepositoryProvider.overrideWithValue(
+              _SlowDeleteTodos(initial: buildSampleData(fixedNow).todos),
             ),
         ],
         child: const RebornApp(),
@@ -120,5 +136,29 @@ void main() {
     await tester.tap(find.text('체크리스트'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('todo-title')), findsOneWidget);
+  });
+
+  testWidgets('밀어서 삭제: 저장이 늦어도 오류 화면 없이 바로 사라지고 삭제된다', (tester) async {
+    final container = await pumpChecklist(tester, slowDelete: true);
+    final todo = (await container.read(todosRepositoryProvider).list()).first;
+
+    await tester.drag(
+      find.byKey(Key('todo-${todo.id}')),
+      const Offset(-500, 0),
+    );
+    // 밀기 애니메이션이 끝나고 저장을 기다리는 동안 프레임을 계속 그린다.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.takeException(), isNull, reason: '프레임 $i');
+    }
+    expect(find.text(todo.title), findsNothing, reason: '저장 전에도 화면에서는 빠진다');
+
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      (await container.read(todosRepositoryProvider).list()).map((t) => t.id),
+      isNot(contains(todo.id)),
+    );
   });
 }
