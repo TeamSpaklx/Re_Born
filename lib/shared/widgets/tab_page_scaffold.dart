@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -54,34 +53,24 @@ class TabPageScaffold extends StatelessWidget {
           (floating == null ? 0 : _floatingClearance),
     );
     final pinnedChild = pinned;
-    final Widget titleBar = ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: AppSpacing.topBarBlurSigma,
-          sigmaY: AppSpacing.topBarBlurSigma,
+    final Widget titleBar = ColoredBox(
+      color: colors.background,
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: safeTop,
+          left: AppSpacing.pageMargin,
+          right: AppSpacing.pageMargin,
         ),
-        child: ColoredBox(
-          color: colors.background.withValues(alpha: 0.7),
-          child: Padding(
-            padding: EdgeInsets.only(
-              top: safeTop,
-              left: AppSpacing.pageMargin,
-              right: AppSpacing.pageMargin,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: AppTextStyles.greeting.copyWith(color: colors.textBlack),
+              ),
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: AppTextStyles.greeting.copyWith(
-                      color: colors.textBlack,
-                    ),
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
-          ),
+            ?trailing,
+          ],
         ),
       ),
     );

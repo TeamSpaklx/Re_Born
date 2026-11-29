@@ -1,3 +1,5 @@
+import '../../entries/models/emotion.dart';
+
 /// "이번 주 감정 흐름" 그래프 데이터.
 class WeeklyEmotionFlow {
   const WeeklyEmotionFlow({
@@ -8,7 +10,12 @@ class WeeklyEmotionFlow {
     this.peakEmoji,
     this.summaryEmphasis,
     this.todayIndex,
-  }) : assert(days.length == 7, '월~일 7개');
+    this.dayEmotions = const [null, null, null, null, null, null, null],
+  }) : assert(days.length == 7, '월~일 7개'),
+       assert(dayEmotions.length == 7, '월~일 7개');
+
+  /// 월~일 그날 가장 최근 일기의 감정(막대 위 캐릭터). 기록이 없는 날은 null.
+  final List<Emotion?> dayEmotions;
 
   /// "✦ 9월"의 9.
   final int month;

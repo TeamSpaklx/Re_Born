@@ -34,10 +34,13 @@ import 'recorded_at_picker.dart';
 /// 새 기록은 3단계(① 감정·강도 → ② 영향 요인 → ③ 본문)로 나눠 쓰고, 모든 단계 위에 '언제' 줄이 있다.
 /// 수정은 한 페이지에서 다 고친다. 수정이면 저장 뒤 상세로 돌아가고, 코멘트는 다시 받는다.
 class RecordFormScreen extends ConsumerStatefulWidget {
-  const RecordFormScreen({super.key, this.entryId});
+  const RecordFormScreen({super.key, this.entryId, this.initialEmotion});
 
   /// 있으면 그 기록을 수정한다.
   final String? entryId;
+
+  /// 새 기록을 이 감정을 고른 채로 시작한다(홈에서 감정 캐릭터를 바로 누른 경우).
+  final Emotion? initialEmotion;
 
   @override
   ConsumerState<RecordFormScreen> createState() => _RecordFormScreenState();
@@ -45,7 +48,7 @@ class RecordFormScreen extends ConsumerStatefulWidget {
 
 class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
   final _body = TextEditingController();
-  Emotion? _emotion;
+  late Emotion? _emotion = widget.initialEmotion;
   int? _intensity;
   List<String> _factors = const [];
 

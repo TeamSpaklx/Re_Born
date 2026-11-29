@@ -1,3 +1,4 @@
+import '../../entries/models/emotion.dart';
 import 'action_suggestion.dart';
 import 'record_streak.dart';
 import 'weekly_emotion_flow.dart';
@@ -15,6 +16,9 @@ class HomeSummary {
     this.todayEntryId,
     this.todayComment,
     this.todayCommentPending = false,
+    this.todayEmotion,
+    this.todayIntensity,
+    this.todayCount = 0,
   });
 
   /// 인사말 "규리님, …"의 규리.
@@ -38,4 +42,11 @@ class HomeSummary {
 
   /// 오늘 일기의 AI 코멘트를 아직 받는 중인지.
   final bool todayCommentPending;
+
+  /// 오늘 가장 최근 일기의 감정·강도(기록 완료 카드 요약). 오늘 기록이 없으면 null.
+  final Emotion? todayEmotion;
+  final int? todayIntensity;
+
+  /// 오늘 쓴 일기 수(2개 이상이면 "오늘 2개").
+  final int todayCount;
 }

@@ -185,6 +185,9 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                             streak: summary.streak,
                             comment: summary.todayComment,
                             commentPending: summary.todayCommentPending,
+                            emotion: summary.todayEmotion,
+                            intensity: summary.todayIntensity,
+                            count: summary.todayCount,
                             onViewToday: () {
                               final id = summary.todayEntryId;
                               if (id != null) {
@@ -193,14 +196,18 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                             },
                           )
                         : RecordCardBefore(
-                            onRecord: () => context.go(AppRoutes.record),
+                            streak: summary.streak.current,
+                            // 기록 탭을 거치지 않고 작성 화면을 바로 연다.
+                            onRecord: () => context.push(AppRoutes.recordNew),
+                            onPick: (e) =>
+                                context.push(AppRoutes.recordNewWith(e)),
                           ),
                   ),
                   const SizedBox(height: HomeLayout.recordCardToGraph),
                   card(
                     WeeklyEmotionCard(
                       flow: summary.weeklyEmotion,
-                      onTitleTap: () => context.go(AppRoutes.record),
+                      onTitleTap: () => context.go(AppRoutes.analysis),
                     ),
                   ),
                   const SizedBox(height: HomeLayout.graphToActionTitle),

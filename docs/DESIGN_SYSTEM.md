@@ -247,8 +247,8 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 |---|---|---|---|
 | 페이지 틀 `PageScaffold` | `page_scaffold.dart` | 뒤로가기 + 가운데 제목(20) + 오른쪽 `PageAction`. `largeTitle: true`면 제목을 바 아래 26 ExtraBold로(토스식), `centerTitle: true`면 높이 44 바 가운데 22 Bold + 오른쪽 `PageIconAction`(24 아이콘, Figma 알림 `834:1149`). 뒤로 가기는 두 바 모두 `PageBackButton`(회색 꺾쇠 `chevronSignal`, 터치 44, 왼쪽 16)이고, 화면을 오른쪽으로 밀어도 뒤로 감(5장), `bottom:`에 `BottomCtaBar`(높이 60) | ✅ |
 | 알림 종 버튼 `NotificationBellButton` | `notification_bell_button.dart` | Figma `828:959`: 회색 10% 원 44 + 종 24, 안 읽은 알림이 있으면 분홍 점 종(`bellUnread`). 읽지 않은 수를 접근성 라벨로 | ✅ (Figma) |
-| 탭 화면 틀 `TabPageScaffold` | `tab_page_scaffold.dart` | 홈형 고정 블러 상단 바 + 큰 제목. 분석·기록·마이가 임시로 씀 | 🟡 큰 제목형으로 정리 필요 |
-| 홈 상단 바 | `home_top_bar.dart` | 블러 + 로고(누르면 맨 위로) + 벨 | ✅ (Figma) |
+| 탭 화면 틀 `TabPageScaffold` | `tab_page_scaffold.dart` | 홈형 고정 상단 바(블러 없이 배경색, 2026-11-29) + 큰 제목. 분석·기록·마이가 임시로 씀 | 🟡 큰 제목형으로 정리 필요 |
+| 홈 상단 바 | `home_top_bar.dart` | 배경색(블러 없음, 2026-11-29 요청) + 로고(누르면 맨 위로) + 벨 | ✅ (Figma) |
 | 하단 탭 바 | `app_bottom_nav_bar.dart` | iOS 26+ 네이티브, 그 외 Flutter(블러). [DESIGN_HOME.md](./DESIGN_HOME.md) 5.8 | ✅ (Figma) |
 
 ### 7.4 오버레이
@@ -309,7 +309,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 
 ## 8. 화면 패턴
 
-1. **탭 화면(홈·분석·기록·마이):** 고정 상단 바(블러) + 세로 스크롤 + 아래 탭 바 여백 148. 큰 제목은 `greeting`(26). 좌우 24.
+1. **탭 화면(홈·분석·기록·마이):** 고정 상단 바(배경색, 블러 없음) + 세로 스크롤 + 아래 탭 바 여백 148. 큰 제목은 `greeting`(26). 좌우 24.
 2. **푸시 화면(작성·상세·설정 하위):** `PageScaffold`. 정보가 많은 상세는 가운데 제목형, **질문·입력·선택 화면은 큰 제목형 + 하단 고정 CTA**(`largeTitle` + `bottom: BottomCtaBar`). 뒤로가기는 항상 왼쪽 위.
 3. **목록:** 구획 머리글(`ListSectionHeader`: 오늘 / 어제 / 날짜) 아래에 흰 카드 또는 행을 12 간격으로. 항목이 없으면 빈 상태, 많으면 스크롤.
 4. **폼:** 큰 제목(질문) → 입력/선택 → 하단 고정 버튼. 입력 오류는 해당 입력창 아래에 빨간 문구로 바로 보여 주고, 저장 실패는 토스트. 키보드가 올라오면 하단 버튼이 위로 밀립니다(`PageScaffold`가 처리).

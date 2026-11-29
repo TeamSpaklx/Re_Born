@@ -8,6 +8,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/centered_line.dart';
 import '../../../../shared/widgets/pressable.dart';
+import '../../../entries/presentation/widgets/emotion_face.dart';
 import '../../models/weekly_emotion_flow.dart';
 import '../../../../shared/widgets/tinted_svg.dart';
 
@@ -23,6 +24,9 @@ class WeeklyEmotionCard extends StatelessWidget {
 
   static const _weekdays = ['월', '화', '수', '목', '금', '토', '일'];
   static const _barCount = 7;
+
+  /// 막대 위 감정 캐릭터 크기.
+  static const _faceSize = 22.0;
 
   /// 막대 색: 오늘만 강조색, 나머지는 회색 한 가지(값은 막대 높이로만 읽는다).
   /// 예전에는 값에 따라 핑크 3단계였는데 뜻이 없는 색 차이라 2026-11-29 디자인 리뷰에서 바꿨다.
@@ -47,7 +51,7 @@ class WeeklyEmotionCard extends StatelessWidget {
                 top: -2,
                 child: Semantics(
                   button: onTitleTap != null,
-                  label: '이번 주 감정 흐름, 기록 보기',
+                  label: '이번 주 감정 흐름, 분석 보기',
                   excludeSemantics: true,
                   onTap: onTitleTap,
                   child: Pressable(
@@ -114,6 +118,27 @@ class WeeklyEmotionCard extends StatelessWidget {
                           colors: colors,
                         ),
                         borderRadius: AppRadii.graphBarBorderRadius,
+                      ),
+                    ),
+                  ),
+              // 막대 위에 그날 감정 캐릭터(2026-11-29 개선). 막대 꼭대기에 반쯤 걸치고,
+              // 막대가 짧으면 바닥선 위에 얹는다.
+              for (var i = 0; i < _barCount; i++)
+                if (flow.dayEmotions[i] != null)
+                  Positioned(
+                    key: Key('week-emotion-$i'),
+                    left:
+                        (GraphLayout.barLefts[i] - _borderInset) * s +
+                        (GraphLayout.barWidth * s - _faceSize) / 2,
+                    top:
+                        GraphLayout.barBottomY -
+                        _borderInset -
+                        (flow.days[i] ?? 0) * GraphLayout.maxBarHeight -
+                        _faceSize * 0.6,
+                    child: ExcludeSemantics(
+                      child: EmotionFace(
+                        emotion: flow.dayEmotions[i]!,
+                        size: _faceSize,
                       ),
                     ),
                   ),
