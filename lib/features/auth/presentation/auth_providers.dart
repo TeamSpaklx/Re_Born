@@ -43,16 +43,7 @@ class AuthActions {
         .signUp(email: email, password: password);
     final settings = _ref.read(settingsRepositoryProvider);
     final current = await settings.get();
-    await settings.save(
-      current.copyWith(
-        nickname: nickname.trim(),
-        consents: const Consents(
-          privacy: true,
-          aiAnalysis: true,
-          analytics: false,
-        ),
-      ),
-    );
+    await settings.save(current.copyWith(nickname: nickname.trim()));
     _ref.read(dataRevisionProvider.notifier).bump();
     _ref.read(sessionProvider.notifier).set(user);
   }
@@ -66,9 +57,6 @@ class AuthActions {
   Future<void> deleteAccount(String password) async {
     await _ref.read(authRepositoryProvider).deleteAccount(password: password);
     await _ref.read(entriesRepositoryProvider).deleteAll();
-    await _ref.read(indexHistoryRepositoryProvider).deleteAll();
-    await _ref.read(insightsRepositoryProvider).deleteAll();
-    await _ref.read(peopleRepositoryProvider).deleteAll();
     await _ref.read(todosRepositoryProvider).deleteAll();
     _ref.read(sessionProvider.notifier).set(null);
     _ref.read(dataRevisionProvider.notifier).bump();

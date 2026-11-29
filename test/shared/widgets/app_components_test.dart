@@ -440,6 +440,13 @@ void main() {
 
       // 행 왼쪽에 아이콘 24, 값 글자는 기본 회색·강조는 브랜드색.
       expect(find.byType(TintedSvg), findsNWidgets(4)); // 아이콘 2 + 화살표 2
+      // 꺾쇠도 Iconsax(arrow-right-1)로 통일한다.
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is TintedSvg && w.asset == AppAssets.ixArrowRight,
+        ),
+        findsNWidgets(2),
+      );
       expect(
         tester.widget<Text>(find.text('한국어')).style!.color,
         colors.textSecondary,
@@ -468,7 +475,7 @@ void main() {
         SizedBox(
           width: 354,
           child: SettingsInfoCard(
-            iconAsset: AppAssets.ixShieldTick,
+            iconAsset: AppAssets.ixMessageText,
             title: '기록은 이 기기 안에서만 분석해요',
             description: '기록 내용을 밖으로 보내지 않아요.',
             onTap: () => tapped++,

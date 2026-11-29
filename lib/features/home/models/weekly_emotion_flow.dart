@@ -7,6 +7,7 @@ class WeeklyEmotionFlow {
     this.peakIndex,
     this.peakEmoji,
     this.summaryEmphasis,
+    this.todayIndex,
   }) : assert(days.length == 7, '월~일 7개');
 
   /// "✦ 9월"의 9.
@@ -19,6 +20,9 @@ class WeeklyEmotionFlow {
   /// 이모지가 얹히는 요일 index (0=월). null이면 이모지 없음.
   final int? peakIndex;
   final String? peakEmoji;
+
+  /// 오늘 요일 index (0=월). 이 막대만 강조색으로 칠한다.
+  final int? todayIndex;
 
   /// 설명 문장 전체와, 그 안에서 밑줄로 강조할 부분.
   final String summary;

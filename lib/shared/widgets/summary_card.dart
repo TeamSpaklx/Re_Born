@@ -23,7 +23,7 @@ class SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return AppCard.pink(
+    return AppCard.white(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.space20),
       child: IntrinsicHeight(
         child: Row(
@@ -33,7 +33,7 @@ class SummaryCard extends StatelessWidget {
                 VerticalDivider(
                   width: 1,
                   thickness: 1,
-                  color: colors.brand.withValues(alpha: 0.25),
+                  color: colors.cardBorder,
                 ),
               Expanded(
                 child: Semantics(
@@ -46,7 +46,7 @@ class SummaryCard extends StatelessWidget {
                       Text(
                         items[i].value,
                         style: AppTextStyles.greeting.copyWith(
-                          color: colors.brand,
+                          color: colors.textBlack,
                         ),
                       ),
                       const SizedBox(height: 2),

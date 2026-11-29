@@ -68,7 +68,6 @@ abstract final class HomeLayout {
   static const double? recordCardHeightAfter = showAttendance ? 399.0 : null;
   static const ctaButtonHeightBefore = 52.0;
   static const ctaButtonHeightAfter = 48.0;
-  static const signalCardHeight = 104.0;
   static const graphCardHeight = 180.0;
   static const actionCardHeight = 90.0;
 
@@ -78,18 +77,15 @@ abstract final class HomeLayout {
   static const dateHeight = 17.0;
   static const dateToGreeting = 4.0;
   static const greetingToRecordCard = 24.0;
-  static const recordCardToSignalTitle = 22.0;
+  static const recordCardToGraph = 22.0;
   static const sectionTitleHeight = 32.0;
   static const sectionTitleToCard = 12.0;
-  static const signalCardToGraph = 22.0;
   static const graphToActionTitle = 27.0;
 
   // 참고 y 좌표 (Before)
   static const dateY = 128.0;
   static const greetingY = 149.0;
   static const recordCardY = 237.0;
-  static const signalTitleY = 527.0;
-  static const signalCardY = 571.0;
   static const graphCardY = 697.0;
   static const actionTitleY = 904.0;
   static const actionCardY1 = 948.0;
@@ -113,7 +109,9 @@ abstract final class GraphLayout {
   static const barWidth = 27.437;
 
   /// 막대 x 좌표(월~일). 간격은 47.76.
-  static const barLefts = [20.0, 67.76, 115.52, 163.28, 211.04, 258.8];
+  /// 막대 왼쪽 x(월~일). Figma 샘플은 일요일 막대가 없어 6개였는데, 일요일 기록도 보여야 해서
+  /// 같은 간격(47.76)으로 7번째(306.56)를 더했다(2026-11-29, 추정).
+  static const barLefts = [20.0, 67.76, 115.52, 163.28, 211.04, 258.8, 306.56];
 
   /// 막대가 서는 바닥선 y (카드 안쪽), 선 x=18, 폭 314. 위쪽 격자선 3개(y 61/82/103)는 최신 안에서 숨겨져 있다.
   static const baselineY = 124.0;
@@ -123,12 +121,6 @@ abstract final class GraphLayout {
   /// 막대가 서는 바닥 y와 가장 높은 막대(금요일 예시)의 높이.
   static const barBottomY = 126.0;
   static const maxBarHeight = 75.806;
-
-  /// 막대 색 구간(값 0~1): 이 값 이하는 진한 색, 그다음 이 값 이하는 중간 색, 그 위는 연한 색.
-  /// Figma(`8632:1470`)에 규칙이 없어 샘플 막대(월·화·목 ≤0.48 진함, 수·토 0.63~0.87 중간,
-  /// 금 1.0 연함)에서 정했다. (추정, 확인 필요)
-  static const barStrongMax = 0.5;
-  static const barMidMax = 0.9;
 
   static const weekdayLabelY = 135.5;
 
@@ -260,9 +252,6 @@ abstract final class LoginLayout {
   /// 로그인 버튼 높이 55(예전 소셜 버튼과 같은 높이), 좌우 44.
   static const buttonHeight = 55.0;
   static const horizontalMargin = 44.0;
-
-  /// 약관 안내 아래 여백: Figma에서 글자 아래가 화면 아래에서 48px, 홈 인디케이터(34)를 빼면 안전 영역 위로 14px.
-  static const legalBottom = 14.0;
 }
 
 abstract final class ComponentLayout {
@@ -391,6 +380,9 @@ abstract final class ComponentLayout {
   /// 행 왼쪽 아이콘 24와 글자 사이 16.
   static const settingsIconSize = 24.0;
   static const settingsIconGap = 16.0;
+
+  /// 행 오른쪽 꺾쇠(Iconsax `arrow-right-1`) 크기. 예전 Figma 꺾쇠와 같은 20.
+  static const settingsChevronSize = 20.0;
 
   /// 행 사이 구분선 두께.
   static const settingsDividerWidth = 1.0;

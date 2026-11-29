@@ -55,9 +55,9 @@ class CheckRow extends StatelessWidget {
                 height: ComponentLayout.checkSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: checked ? colors.brand : Colors.transparent,
+                  color: checked ? colors.cta : Colors.transparent,
                   border: Border.all(
-                    color: checked ? colors.brand : colors.navBorder,
+                    color: checked ? colors.cta : colors.navBorder,
                     width: 1.5,
                   ),
                 ),

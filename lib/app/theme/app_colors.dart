@@ -260,8 +260,8 @@ class AppColors extends ThemeExtension<AppColors> {
     iconMuted: Color(0xFF4C535F),
     textBlack: Color(0xFF000000),
     textStrong: Color(0xFF1A1A1A),
-    textSecondary: Color(0xCC4C535F), // rgba(76,83,95,0.8)
-    textDate: Color(0x99444444), // rgba(68,68,68,0.6)
+    textSecondary: Color(0xFF5F6672), // 배경 위 5.2:1(예전 80% 회색은 4.3:1)
+    textDate: Color(0xCC444444), // 배경 위 5:1
     textGraphCaption: Color(0xFF70757F),
     emoji: Color(0xFFA0A7B4),
     chip: Color(0xFFF0F2F3),
@@ -276,14 +276,14 @@ class AppColors extends ThemeExtension<AppColors> {
     navShadow: Color(0x1A000000), // rgba(0,0,0,0.1)
     navSelection: Color(0xFFEDEDED),
     navActive: Color(0xFFD94F79),
-    recordCardSubtitle: Color(0xFF7D8492),
+    recordCardSubtitle: Color(0xFF5F6672),
     ctaSoft: Color(0xFFFFAFC7),
     onCtaSoft: Color(0xFF000000),
     barStrong: Color(0xFFD94F79),
-    barMid: Color(0xFFFF80A6),
-    barLight: Color(0xFFFFB3CA),
+    barMid: Color(0xFF8C929E), // 주간 그래프 나머지 막대(흰 카드 위 3.1:1)
+    barLight: Color(0xFF8C929E), // 예전 3단계 막대. 지금은 barMid와 같다
     toggleOff: Color(0x4D3C3C43), // rgba(60,60,67,0.3)
-    danger: Color(0xFFE5484D),
+    danger: Color(0xFFD1242F), // 흰 배경 위 5.2:1
     dangerTile: Color(0xFFFDECEE),
     ctaPrimary: Color(0xFFFF80A6),
     toggleOn: Color(0xFFFFAFC7),
@@ -299,7 +299,7 @@ class AppColors extends ThemeExtension<AppColors> {
     toastAccent: Color(0xFFD94F79),
     toastCheckFill: Color(0xFFFBE8EF),
     skeleton: Color(0xFFE4E4E4),
-    emptyText: Color(0xFFB3B3B3),
+    emptyText: Color(0xFF5F6672),
     scrim: Color(0x80000000),
     topBarTint: Color(0x1AFFFFFF),
     splashBackground: Color(0xFFFFFFFF),
@@ -359,8 +359,8 @@ class AppColors extends ThemeExtension<AppColors> {
     ctaSoft: Color(0xFFFFAFC7),
     onCtaSoft: Color(0xFF000000),
     barStrong: Color(0xFFD94F79),
-    barMid: Color(0xFFFF80A6),
-    barLight: Color(0xFFFFB3CA),
+    barMid: Color(0xFF6B7080), // 어두운 카드 위 3.4:1
+    barLight: Color(0xFF6B7080),
     toggleOff: Color(0x52787880),
     danger: Color(0xFFFF6B70),
     dangerTile: Color(0xFF3A1D20),
@@ -378,7 +378,7 @@ class AppColors extends ThemeExtension<AppColors> {
     toastAccent: Color(0xFFFF80A6),
     toastCheckFill: Color(0xFF3A2530),
     skeleton: Color(0xFF2D2F39),
-    emptyText: Color(0xFF6B7080),
+    emptyText: Color(0xFF9A9FAD), // 어두운 배경 위 4.5:1 이상
     scrim: Color(0x99000000),
     topBarTint: Color(0x1A0F1013),
     splashBackground: Color(0xFF0F1013),

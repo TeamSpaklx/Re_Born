@@ -167,7 +167,7 @@ class _DialogButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final (fill, text) = switch (kind) {
-      AppDialogButtonKind.primary => (colors.brand, colors.onCta),
+      AppDialogButtonKind.primary => (colors.cta, colors.onCta),
       AppDialogButtonKind.secondary => (colors.chip, colors.textStrong),
       AppDialogButtonKind.destructive => (colors.dangerTile, colors.danger),
     };
