@@ -59,7 +59,8 @@ class RecordedAtPicker extends StatelessWidget {
                 horizontal: AppSpacing.space16,
               ),
               decoration: BoxDecoration(
-                color: colors.chip,
+                color: colors.cardWhite,
+                border: Border.all(color: colors.cardBorder),
                 borderRadius: BorderRadius.circular(AppRadii.card - 8),
               ),
               child: Row(

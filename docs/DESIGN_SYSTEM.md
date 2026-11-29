@@ -225,7 +225,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | 하단 CTA 바 `BottomCtaBar` | `bottom_cta_bar.dart` | 주요 버튼 하나 + 아래 보조 링크(선택) | 좌우 24, 위 12, 아래 16(+홈 인디케이터), 버튼 52. `PageScaffold(bottom:)`에 넣음 | 버튼과 같음 | ✅ |
 | 글자 버튼 `AppTextButton` | `app_text_button.dart` | 색을 지정, 눌림 흐려짐 | 최소 44×44 | `button`, label | ✅ |
 | 입력창 `AppTextField` | `app_text_field.dart` | 기본 · 포커스(`brand`) · 오류(`danger` + 문구) · 비활성 · 비밀번호(가림 + `suffix` "보기") · 라벨 · 도움말 · 글자 수 | 모서리 12, 테두리 1.5, 안쪽 16, 글자 16 | TextField 기본 | ✅ |
-| 선택 칩 `ChoiceChipButton` | `choice_chip_button.dart` | 선택(핑크 채움) / 미선택(`chip`) / 꺼짐(흐리게 40%). `leading`에 이모지(영향 요인), `onLongPress`(직접 만든 요인 지우기) | 알약, 세로 9·가로 16, 글자 14 SemiBold, 햅틱 `selection` | `button`, `selected` | 🟡 높이 36 규칙 정리, 감정 칩과 구분 |
+| 선택 칩 `ChoiceChipButton` | `choice_chip_button.dart` | 선택(핑크 채움) / 미선택(`cardWhite` + 테두리 1 `cardBorder` — 라이트 배경과 `chip`이 거의 같아 칩이 안 보여서 바꿈) / 꺼짐(흐리게 40%). `leading`에 이모지(영향 요인), `onLongPress`(직접 만든 요인 지우기) | 알약, 세로 9·가로 16, 글자 14 SemiBold, 햅틱 `selection` | `button`, `selected` | 🟡 높이 36 규칙 정리, 감정 칩과 구분 |
 | 세그먼트 `SegmentedControl` | `segmented_control.dart` | 글자(기본) · 아이콘(`.icons`, 예: 토끼·웃는 얼굴 — 쓰는 화면은 미정) 2~4칸, 선택 칸 회색 알약이 200ms로 이동 | Figma `834:1248`: 흰 알약 트랙, 안쪽 좌우 6·상하 5, 칸 36 높이, 칸 사이 20, 글자 12 SemiBold, 아이콘 24 | 칸마다 `button`+`selected` | ✅ (Figma) |
 | 토글 `AppToggle` | `app_toggle.dart` | 켜짐(`toggleOn`) / 꺼짐(`toggleOff`) / 비활성 | Figma `834:1399`: 64×28 알약, 흰 손잡이 38×24(안쪽 2), 터치 44, 200ms. iOS·Android 같은 모양 | `toggled`, `enabled` | ✅ (Figma) |
 | 체크 행 `CheckRow` | `check_row.dart` | 미완료(빈 원) / 완료(핑크 채움 + 체크 + 취소선 + 흐림), 보조 문구·trailing | 원 24, 행 최소 56, 200ms, 행 전체가 터치 영역 | `checked` | ✅ |
@@ -285,7 +285,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `MonthCalendar` | `shared/widgets/month_calendar.dart` | 기록 탭 달력(날짜 아래 마커 28, 미래 날짜 비활성). 격자를 좌우로 밀면(300px/s 이상) 이전·다음 달, 미래 달은 막음. 바뀔 때 민 방향에서 0.25만큼 밀려 들어오며 서서히 나타남(`AppMotion.normal`, 동작 줄이기면 즉시) |
 | `MonthHeader` | `shared/widgets/month_header.dart` | 달 머리줄: 왼쪽 "2026년 11월 ▾"(▾는 Iconsax arrow-right 18을 아래로 돌림), 오른쪽 `<` `>`(각 44). 제목을 누르면 년·월 시트, 다른 달을 볼 때만 화살표 왼쪽에 "오늘" 알약(높이 32, `chip` 배경, 터치 44). 달력과 기록 목록이 같이 씀(추정 디자인) |
 | 날짜·시각 고르기 시트 | `showAppDateTimePickerSheet` (`app_date_time_picker_sheet.dart`) | 시각 선택 시트와 같은 모양에 날짜 휠을 앞에 더함: 날짜(최근 30일, "오늘"·"어제"·"11월 27일 (금)") · 오전/오후 · 시 · 분 + "확인". 미래를 고르면 지금으로 맞춤. 추정 디자인 |
-| `RecordedAtPicker` | `features/record/presentation/recorded_at_picker.dart` | 작성 화면 "언제의 마음인가요?": `chip` 배경 줄(52) "오늘 · 저녁 7:30" + 연필, 아래 시간대 칩 4개(아직 안 온 시간대는 꺼짐). 추정 디자인 |
+| `RecordedAtPicker` | `features/record/presentation/recorded_at_picker.dart` | 작성 화면 "언제의 마음인가요?": `cardWhite` + 테두리 `cardBorder` 줄(52) "오늘 · 저녁 7:30" + 연필, 아래 시간대 칩 4개(아직 안 온 시간대는 꺼짐). 추정 디자인 |
 | `FactorPicker` / `FactorPills` | `record/presentation/factor_picker.dart`, `entries/presentation/widgets/factor_pills.dart` | 영향 요인: 이모지+글자 `ChoiceChipButton` 묶음(1~5개) + "＋ 직접 추가" 시트. 카드·상세에는 작은 알약(`chipLabel`, 카드는 최대 3개 + "+n"). 이모지는 기기 글꼴이라 iOS·Android 모양이 다를 수 있음. 추정 디자인 |
 | 년·월 고르기 시트 | `showAppMonthPickerSheet` (`app_month_picker_sheet.dart`) | 시각 선택 시트와 같은 모양: 년 · 월 휠(행 40, 가운데 선택 줄 `chip`) + "이동" 버튼(52). 가장 이른 일기 달~이번 달만 고를 수 있음. 추정 디자인 |
 | `DonutChart` | `donut_chart.dart` | 감정 분포(지금은 갤러리에서만) |

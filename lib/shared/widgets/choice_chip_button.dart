@@ -55,9 +55,15 @@ class ChoiceChipButton extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           opacity: enabled ? 1 : 0.4,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            // 테두리 1을 안쪽에 그려도 크기가 같도록 세로 여백을 1 줄였다.
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
             decoration: BoxDecoration(
-              color: selected ? colors.cta : colors.chip,
+              // 미선택은 카드 흰색 + 테두리: 라이트 화면 배경(#F2F2F4)과 `chip`(#F0F2F3)이
+              // 거의 같아서 칩 모양이 안 보이던 문제를 막는다.
+              color: selected ? colors.cta : colors.cardWhite,
+              border: Border.all(
+                color: selected ? colors.cta : colors.cardBorder,
+              ),
               borderRadius: AppRadii.pillBorderRadius,
             ),
             child: Text(
