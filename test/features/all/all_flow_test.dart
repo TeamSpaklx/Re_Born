@@ -181,13 +181,35 @@ void main() {
     expect(find.text('20일'), findsOneWidget, reason: '샘플 최장 20일');
   });
 
+  testWidgets('프로필 편집: 편집 시트에는 사진 옵션이 없고, 사진(연필)을 누르면 옵션 시트가 뜬다', (
+    tester,
+  ) async {
+    await pumpAll(tester, signedIn: true);
+    await tester.tap(find.text('규리'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile-camera')), findsNothing);
+    expect(find.byKey(const Key('profile-gallery')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('profile-photo')));
+    await tester.pumpAndSettle();
+    expect(find.text('프로필 사진'), findsOneWidget);
+    expect(find.byKey(const Key('profile-camera')), findsOneWidget);
+    expect(find.byKey(const Key('profile-gallery')), findsOneWidget);
+    expect(
+      find.byKey(const Key('profile-reset')),
+      findsNothing,
+      reason: '사진이 없으면 되돌리기는 없다',
+    );
+  });
+
   testWidgets('프로필 편집: 앨범에서 사진을 고르면 저장되고, 기본 캐릭터로 되돌릴 수 있다', (tester) async {
     final picker = _FakePicker(path: '/tmp/none.jpg');
     final container = await pumpAll(tester, signedIn: true, picker: picker);
     await tester.tap(find.text('규리'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('profile-reset')), findsNothing);
 
+    await tester.tap(find.byKey(const Key('profile-photo')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-gallery')));
     await tester.pumpAndSettle();
     expect(picker.picked, [PhotoSource.gallery]);
@@ -196,6 +218,8 @@ void main() {
       '/tmp/none.jpg',
     );
 
+    await tester.tap(find.byKey(const Key('profile-photo')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-reset')));
     await tester.pumpAndSettle();
     expect(
@@ -211,6 +235,8 @@ void main() {
       picker: _FakePicker(fail: true),
     );
     await tester.tap(find.text('규리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-photo')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-camera')));
     await tester.pump();
