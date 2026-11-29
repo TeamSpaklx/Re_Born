@@ -17,6 +17,8 @@ import '../../../shared/widgets/segmented_control.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/tab_page_scaffold.dart';
 import '../../analysis/emotion_stats_builder.dart';
+import '../../analysis/factor_stats_builder.dart';
+import '../../entries/models/factor.dart';
 import '../../entries/models/entry.dart';
 import '../../entries/models/intensity_level.dart';
 import '../../entries/presentation/entries_providers.dart';
@@ -70,7 +72,10 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                       onAction: () => context.push(AppRoutes.recordNew),
                     );
                   }
-                  return _StatsBody(stats: stats);
+                  return _StatsBody(
+                    stats: stats,
+                    factors: buildFactorStats(all, now, _period),
+                  );
                 },
                 loading: () => const SkeletonList(count: 3),
                 error: (e, st) =>
@@ -85,9 +90,10 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
 }
 
 class _StatsBody extends StatelessWidget {
-  const _StatsBody({required this.stats});
+  const _StatsBody({required this.stats, required this.factors});
 
   final EmotionStats stats;
+  final FactorStats factors;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +147,46 @@ class _StatsBody extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.space16),
         AppCard.white(
+          key: const Key('factor-stats'),
+          padding: const EdgeInsets.all(AppSpacing.space20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('무엇이 마음을 움직였나요', style: title()),
+              const SizedBox(height: 4),
+              Text(
+                '${FactorStats.minCount}번 이상 고른 영향 요인의 평균 감정 수치예요.',
+                style: caption(),
+              ),
+              if (factors.isEmpty) ...[
+                const SizedBox(height: AppSpacing.space16),
+                Text(
+                  '기록할 때 영향 요인을 고르면 여기에 모여요.',
+                  key: const Key('factor-stats-empty'),
+                  style: AppTextStyles.body.copyWith(color: colors.emptyText),
+                ),
+              ],
+              if (factors.best.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.space16),
+                _FactorGroup(
+                  key: const Key('factor-stats-best'),
+                  title: '기분이 좋았던 때',
+                  stats: factors.best,
+                ),
+              ],
+              if (factors.hard.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.space16),
+                _FactorGroup(
+                  key: const Key('factor-stats-hard'),
+                  title: '힘들었던 때',
+                  stats: factors.hard,
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.space16),
+        AppCard.white(
           key: const Key('intensity-distribution'),
           padding: const EdgeInsets.all(AppSpacing.space20),
           child: Column(
@@ -176,6 +222,61 @@ class _StatsBody extends StatelessWidget {
               child: _FeedbackCard(entry: e),
             ),
         ],
+      ],
+    );
+  }
+}
+
+/// 요인 묶음: 제목 아래 "📚 공부 · 평균 −2.0 · 3번" 줄들.
+class _FactorGroup extends StatelessWidget {
+  const _FactorGroup({super.key, required this.title, required this.stats});
+
+  final String title;
+  final List<FactorStat> stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    String signed(double v) =>
+        v > 0 ? '+${v.toStringAsFixed(1)}' : v.toStringAsFixed(1);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: AppTextStyles.caption.copyWith(
+            color: colors.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.space8),
+        for (final s in stats)
+          Semantics(
+            label: '${s.label}, 평균 ${signed(s.average)}, ${s.count}번',
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.space8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${Factor.resolve(s.label).emoji} ${s.label}',
+                      style: AppTextStyles.body.copyWith(
+                        color: colors.textBlack,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '평균 ${signed(s.average)} · ${s.count}번',
+                    style: AppTextStyles.caption.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }
