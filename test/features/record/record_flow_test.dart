@@ -288,6 +288,59 @@ void main() {
     expect(added.source, TodoSource.suggestion);
   });
 
+  testWidgets('결과 화면: 제안을 담은 뒤 토스트의 "되돌리기"를 누르면 체크리스트에서 빠진다', (tester) async {
+    final container = await pumpApp(tester);
+    await openRecordForm(tester);
+    await tester.enterText(find.byKey(const Key('record-body')), '과제가 많아 지쳤다');
+    await pickEmotionAndIntensity(tester);
+    await tapSave(tester);
+    final before =
+        (await container.read(todosRepositoryProvider).list()).length;
+
+    final firstSuggestion = find.byKey(const Key('ai-suggestion-0'));
+    await tester.tap(
+      find.descendant(of: firstSuggestion, matching: find.text('체크리스트에 담기')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      (await container.read(todosRepositoryProvider).list()).length,
+      before + 1,
+    );
+    expect(find.text('되돌리기'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('toast-action')));
+    await tester.pumpAndSettle();
+
+    expect(
+      (await container.read(todosRepositoryProvider).list()).length,
+      before,
+    );
+    expect(
+      find.descendant(of: firstSuggestion, matching: find.text('체크리스트에 담기')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('목록: 일기가 없는 달이면 "일기 쓰기"만 있고 떠 있는 "기록하기"는 숨는다', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('목록'));
+    await tester.pumpAndSettle();
+    expect(find.text('기록하기'), findsOneWidget);
+
+    // 샘플 일기는 9·10월뿐이라 8월은 비어 있다.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.bySemanticsLabel('이전 달'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('2026년 8월'), findsOneWidget);
+    expect(find.text('이 달에 쓴 일기가 없어요'), findsOneWidget);
+    expect(find.text('일기 쓰기'), findsOneWidget);
+    expect(find.text('기록하기'), findsNothing);
+  });
+
   testWidgets('T-33: 위기 표현이면 안내를 보여 주고 저장은 그대로 진행한다', (tester) async {
     final container = await pumpApp(tester);
     await openRecordForm(tester);

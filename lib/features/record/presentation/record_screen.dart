@@ -123,9 +123,22 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       ),
     );
 
+    // 목록에서 보고 있는 달에 일기가 없으면 빈 화면의 "일기 쓰기"만 남기고 떠 있는 버튼은 숨긴다(버튼 두 개 겹침 방지).
+    final listMonthEmpty =
+        _view == RecordView.list &&
+        !(entries.value ?? const <Entry>[]).any(
+          (e) =>
+              !_removed.contains(e.id) &&
+              e.createdAt.year == month.year &&
+              e.createdAt.month == month.month,
+        );
+
     return TabPageScaffold(
       title: '기록',
-      floating: entries.value?.isEmpty == true || _view == RecordView.checklist
+      floating:
+          entries.value?.isEmpty == true ||
+              _view == RecordView.checklist ||
+              listMonthEmpty
           ? null
           : AppFab(
               label: '기록하기',
