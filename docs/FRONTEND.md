@@ -28,7 +28,7 @@ test/features/<기능>/   lib과 같은 구조
 |---|---|---|---|
 | 홈 (`/today`) | 인사, 기록 카드(전: 기록 유도 / 후: 연속 기록 + 오늘 일기의 AI 코멘트), 이번 주 감정 흐름, 오늘 해볼까요?(최근 일기의 AI 제안) | Figma 있음(관계 신호 섹션은 뺌) | 구현됨 |
 | 분석 (`/analysis`) | 기간(1주·1달), 감정 수치 그래프(날짜별 평균 점수 −5~+5), 감정 분포, 강도 1~5단계 분포, 최근 AI 코멘트 (F-09) | 레퍼런스 해석(Figma 없음, 추정) | 구현됨 |
-| 기록 (`/record`) | 달력 / 목록 / 체크리스트 칸. 달력·목록은 같은 달을 보고, 달은 `<` `>`·좌우 밀기(달력)·제목을 눌러 년·월 시트·"오늘"로 바꿈. 목록은 그 달 일기만, 위의 감정 칩(전체 n · 슬픔 3 …)으로 거를 수 있음. 작성(감정·강도 1~5단계 기준표·본문), 저장 직후 결과 화면(AI 코멘트·제안 담기), 상세, 밀어서 삭제 (F-03, F-04) | 레퍼런스 해석 | 구현됨 |
+| 기록 (`/record`) | 달력 / 목록 / 체크리스트 칸. 달력·목록은 같은 달을 보고, 달은 `<` `>`·좌우 밀기(달력)·제목을 눌러 년·월 시트·"오늘"로 바꿈. 목록은 그 달 일기만, 위의 감정 칩(전체 n · 슬픔 3 …)으로 거를 수 있음. 그 달이 비면 빈 화면의 "일기 쓰기"만 두고 떠 있는 "기록하기"는 숨김. 체크리스트는 담은 날짜별(오늘·어제·"11월 27일 금요일") + 완료 묶음, 연필로 제목 고치기. 작성(감정·강도 1~5단계 기준표·본문), 저장 직후 결과 화면(AI 코멘트·제안 담기), 상세, 밀어서 삭제 (F-03, F-04) | 레퍼런스 해석 | 구현됨 |
 | 마이 (`/all`) | 프로필·요약(총 기록·연속 기록·최장 연속), 설정(앱 사용: 알림·알림 설정·화면 모드·앱 잠금 / AI 코멘트: 말투 / 계정: 로그아웃·기록 전체 삭제·계정 삭제) (F-10, F-11) | 레퍼런스 해석(아이콘 목록형 설정) | 구현됨 |
 
 탭 위로 쌓이는 화면: 스플래시, 로그인, 알림 목록·설정, 계정 삭제(재인증), 기록 작성·결과(`/record/:id/result`)·상세, 위기 안내(시트). 홈의 "체크리스트 보기"는 `AppRoutes.checklist`(`/record?view=checklist`)로 기록 탭 체크리스트 칸을 엽니다.
@@ -170,7 +170,7 @@ abstract interface class HomeRepository {
 | 인터페이스 (파일) | 테이블 | 하는 일 |
 |---|---|---|
 | `EntriesRepository` (`lib/features/entries/data/entries_repository.dart`) | `entries` (+ `ai_feedback`) | 일기 목록·조회·추가(pending)·수정(분석 결과·AI 코멘트 포함)·삭제 |
-| `TodosRepository` (`lib/features/todos/data/todos_repository.dart`) | `todos` | 체크리스트 목록·추가(`entryId`)·수정(완료)·삭제 |
+| `TodosRepository` (`lib/features/todos/data/todos_repository.dart`) | `todos` | 체크리스트 목록·추가(`entryId`)·수정(완료·제목)·삭제 |
 | `SettingsRepository` (`lib/features/settings/data/settings_repository.dart`) | `profiles` | 닉네임·사진·알림 설정·AI 코멘트 말투 |
 | `AiCommentService` (`lib/features/ai_comment/data/ai_comment_service.dart`) | (백엔드 API) | 일기 → 코멘트·행동 제안 |
 
@@ -202,7 +202,7 @@ abstract interface class HomeRepository {
 - 글자 크기 배율 1.0 고정, 세로 방향만. 라이트/다크는 설정의 "화면 모드"로 고릅니다(`themeModeProvider`, 저장은 `ThemeModeStore`의 `theme_mode`). 기본값은 기기 설정 따르기(`ThemeMode.system`)라 기기에서 라이트·다크를 바꾸면 앱도 바로 바뀝니다. 예전 `dark_mode`(bool)가 켬이면 다크로 이어받고, 끔(예전 기본값)이면 기기 설정을 따릅니다. 색은 `context.colors`로만 읽습니다.
 - **쌓이는 화면 등록:** 탭 위로 쌓이는 새 화면은 `lib/app/router.dart`에서 `pageBuilder: (context, state) => _swipe(state, 화면)`으로 등록합니다(`SwipeBackPage`). 그래야 iOS·Android 모두 화면 어디서나 오른쪽으로 밀어 뒤로 갈 수 있습니다. 밀어서 나가면 안 되는 화면(저장 중 등)은 `PopScope(canPop: false)`로 막습니다.
 - **로딩 상태:** 데이터를 불러오는 동안 빈 화면을 두지 않고 스켈레톤(`lib/shared/widgets/skeleton.dart`)으로 내용 자리를 보여 줍니다. 홈은 Figma 홈 스켈레톤(`834:2351`)을 그대로 옮긴 `HomeSkeleton`, 목록은 `SkeletonList`(아이콘형·아바타형 카드)를 씁니다. 한 화면에 `SkeletonPulse`는 하나만 둡니다.
-- **토스트:** 저장·완료 같은 성공 알림은 `showAppToast(context, 문구, success: true)`(체크 표시), 오류·권한·안내 문구는 `success` 없이 씁니다.
+- **토스트:** 저장·완료 같은 성공 알림은 `showAppToast(context, 문구, success: true)`(체크 표시), 오류·권한·안내 문구는 `success` 없이 씁니다. AI 제안을 체크리스트에 담으면(결과·상세·홈) `actionLabel: '되돌리기'`로 방금 담은 항목을 지울 수 있게 합니다.
 - 디자인(Figma)이 없는 화면은 `docs/design/references/INDEX.md`의 레퍼런스를 해석해 `docs/DESIGN_SYSTEM.md`의 컴포넌트로 만들고, Figma가 나오면 Figma 기준으로 고칩니다.
 - **햅틱 피드백:** `lib/core/utils/app_haptics.dart`만 씁니다(`HapticFeedback`을 화면에서 직접 부르지 않음). 탭이 다른 탭으로 바뀔 때 `selection()`, 버튼·링크를 누를 때 `tap()`(가벼운 톡). 같은 탭 다시 누르기, 동작 없는 요소(알림, 카드 등)에는 울리지 않습니다.
 - iOS와 Android 둘 다 잘 동작해야 합니다. 플랫폼 전용 설정은 항상 양쪽을 같이 처리합니다.
