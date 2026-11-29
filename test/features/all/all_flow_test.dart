@@ -12,7 +12,6 @@ import 'package:reborn_app/features/auth/data/in_memory_auth_repository.dart';
 import 'package:reborn_app/features/ai_comment/models/ai_feedback.dart';
 import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
-import 'package:reborn_app/shared/widgets/app_toggle.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
 
