@@ -16,6 +16,7 @@ import 'tinted_svg.dart';
 /// - [centerTitle]: 높이 44 바의 가운데에 제목(22 Bold)을 둔다
 ///   (Figma 알림 `834:1149`). 오른쪽에는 보통 [PageIconAction]을 놓는다. 뒤로 버튼은 두 바 모두 [PageBackButton].
 /// - [subtitle]: 큰 제목 아래 보조 설명(회색).
+/// - [titleTrailing]: 큰 제목 줄의 오른쪽 끝에 놓는 위젯(예: 저장 완료 체크). 제목 줄 세로 가운데에 놓는다.
 /// - [progress]: 바 아래·제목 위에 놓는 진행 표시(보통 [StepProgressBar]).
 /// - [showBack]: false면 뒤로 가기 버튼을 그리지 않는다(로그인처럼 돌아갈 곳이 없는 화면).
 /// - [bottom]: 화면 맨 아래에 고정되는 영역(보통 [BottomCtaBar]).
@@ -31,6 +32,7 @@ class PageScaffold extends StatelessWidget {
     this.progress,
     this.showBack = true,
     this.bottom,
+    this.titleTrailing,
   });
 
   final String title;
@@ -42,6 +44,7 @@ class PageScaffold extends StatelessWidget {
   final Widget? progress;
   final bool showBack;
   final Widget? bottom;
+  final Widget? titleTrailing;
 
   @override
   Widget build(BuildContext context) {
@@ -102,27 +105,36 @@ class PageScaffold extends StatelessWidget {
                     AppSpacing.pageMargin,
                     AppSpacing.space16,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          style: AppTextStyles.greeting.copyWith(
-                            color: colors.textBlack,
-                            height: 1.3,
-                          ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                title,
+                                style: AppTextStyles.greeting.copyWith(
+                                  color: colors.textBlack,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ),
+                            if (subtitle != null) ...[
+                              const SizedBox(height: AppSpacing.space8),
+                              Text(
+                                subtitle!,
+                                style: AppTextStyles.recordCardSubtitle
+                                    .copyWith(color: colors.textSecondary),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: AppSpacing.space8),
-                        Text(
-                          subtitle!,
-                          style: AppTextStyles.recordCardSubtitle.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
+                      if (titleTrailing != null) ...[
+                        const SizedBox(width: AppSpacing.space12),
+                        titleTrailing!,
                       ],
                     ],
                   ),

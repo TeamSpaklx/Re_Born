@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/entries/models/emotion.dart';
 import '../features/all/presentation/all_screen.dart';
 import '../features/analysis_tab/presentation/analysis_screen.dart';
 import '../features/auth/presentation/account_delete_screen.dart';
@@ -50,6 +51,10 @@ abstract final class AppRoutes {
 
   // 탭 위로 쌓이는 전체 화면
   static const recordNew = '/record/new';
+
+  /// 새 기록을 [emotion]을 고른 채로 연다.
+  static String recordNewWith(Emotion emotion) =>
+      '/record/new?emotion=${emotion.name}';
   static String recordDetail(String id) => '/record/$id';
   static String recordEdit(String id) => '/record/$id/edit';
 
@@ -110,8 +115,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.recordNew,
-        pageBuilder: (context, state) =>
-            _swipe(state, const RecordFormScreen()),
+        // `?emotion=joy`로 열면 그 감정을 고른 채 시작한다(홈에서 감정을 바로 누른 경우).
+        pageBuilder: (context, state) => _swipe(
+          state,
+          RecordFormScreen(
+            initialEmotion: Emotion.values
+                .where((e) => e.name == state.uri.queryParameters['emotion'])
+                .firstOrNull,
+          ),
+        ),
       ),
       GoRoute(
         path: '/record/:id/edit',

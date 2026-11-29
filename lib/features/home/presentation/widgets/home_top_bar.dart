@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -28,25 +26,17 @@ class HomeTopBar extends ConsumerWidget {
 
     return SizedBox(
       height: heightOf(context),
-      child: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: AppSpacing.topBarBlurSigma,
-            sigmaY: AppSpacing.topBarBlurSigma,
-          ),
-          child: ColoredBox(
-            color: context.colors.topBarTint,
-            child: Column(
-              children: [
-                SizedBox(height: safeTop),
-                HomeHeader(
-                  onLogoTap: onLogoTap,
-                  onBellTap: () => context.push(AppRoutes.notifications),
-                  unreadCount: ref.watch(unreadNotificationCountProvider),
-                ),
-              ],
+      child: ColoredBox(
+        color: context.colors.background,
+        child: Column(
+          children: [
+            SizedBox(height: safeTop),
+            HomeHeader(
+              onLogoTap: onLogoTap,
+              onBellTap: () => context.push(AppRoutes.notifications),
+              unreadCount: ref.watch(unreadNotificationCountProvider),
             ),
-          ),
+          ],
         ),
       ),
     );

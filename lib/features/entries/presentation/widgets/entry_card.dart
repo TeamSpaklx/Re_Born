@@ -4,14 +4,16 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radii.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
-import '../../../../core/utils/korean_date.dart';
+import '../../../../core/utils/day_part.dart';
 import '../../../../shared/widgets/pressable.dart';
 import '../../models/entry.dart';
 import '../../models/intensity_level.dart';
 import 'emotion_chip.dart';
 import 'emotion_face.dart';
+import 'factor_pills.dart';
 
-/// 기록 목록의 카드 한 장: 감정 캐릭터 + 감정 이름·강도·시각, 분석 상태 칩, 본문 미리보기.
+/// 기록 목록의 카드 한 장: 감정 캐릭터 + 감정 이름·강도·시간대와 시각, 분석 상태 칩, 영향 요인(최대 3개 + n),
+/// 본문 미리보기.
 /// 배경은 감정 대표색을 옅게 깐다(Mentry식 감정색 카드).
 class EntryCard extends StatelessWidget {
   const EntryCard({super.key, required this.entry, required this.onTap});
@@ -23,11 +25,12 @@ class EntryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final tint = emotionColor(entry.emotion, colors);
-    final time = formatKoreanTime(entry.createdAt);
+    final time = formatDayPartTime(entry.createdAt);
     return Semantics(
       button: true,
       label:
           '${entry.emotion.label} ${IntensityLevel.of(entry.intensity)?.label ?? ''}, $time, '
+          '${entry.factors.isEmpty ? '' : '${entry.factors.join(', ')}, '}'
           '${entry.body}',
       excludeSemantics: true,
       onTap: onTap,
@@ -91,6 +94,10 @@ class EntryCard extends StatelessWidget {
                             ),
                         ],
                       ),
+                    ],
+                    if (entry.factors.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.space8),
+                      FactorPills(labels: entry.factors, max: 3),
                     ],
                     const SizedBox(height: AppSpacing.space8),
                     Text(

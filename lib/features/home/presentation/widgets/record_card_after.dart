@@ -10,10 +10,15 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/centered_line.dart';
 import '../../../../shared/widgets/cta_button.dart';
+import '../../../entries/models/emotion.dart';
+import '../../../entries/models/intensity_level.dart';
+import '../../../entries/presentation/widgets/emotion_face.dart';
 import '../../models/record_streak.dart';
 
 /// 오늘 기록을 마쳤을 때의 핑크 카드 (Figma `UnWrite` After, docs/DESIGN_HOME.md 5.3).
-/// 캐릭터 · 완료 문구 · 오늘 일기의 AI 코멘트 · "오늘 기록 보기" · (출석 체크 패널은 [HomeLayout.showAttendance]가 켜졌을 때만).
+/// 오늘 감정 요약(캐릭터 · 감정 · 강도 · 오늘 n개) · 완료 문구 · 오늘 일기의 AI 코멘트 · "오늘 기록 보기"
+/// · (출석 체크 패널은 [HomeLayout.showAttendance]가 켜졌을 때만).
+/// 2026-11-29 개선: 기본 캐릭터 대신 오늘 고른 감정 캐릭터와 요약을 보여 준다(감정이 없으면 기본 캐릭터).
 class RecordCardAfter extends StatelessWidget {
   const RecordCardAfter({
     super.key,
@@ -21,7 +26,15 @@ class RecordCardAfter extends StatelessWidget {
     required this.onViewToday,
     this.comment,
     this.commentPending = false,
+    this.emotion,
+    this.intensity,
+    this.count = 0,
   });
+
+  /// 오늘 가장 최근 일기의 감정·강도와 오늘 쓴 개수.
+  final Emotion? emotion;
+  final int? intensity;
+  final int count;
 
   final RecordStreak streak;
   final VoidCallback onViewToday;
@@ -59,10 +72,14 @@ class RecordCardAfter extends StatelessWidget {
               children: [
                 Positioned(
                   left: 0,
-                  child: CharacterAvatar(
-                    seed: 'today-0',
+                  top: 0,
+                  bottom: 0,
+                  right: _avatarSize + AppSpacing.space8,
+                  child: _TodaySummary(
+                    emotion: emotion,
+                    intensity: intensity,
+                    count: count,
                     size: _avatarSize,
-                    borderColor: colors.cardWhite,
                   ),
                 ),
                 Positioned(
@@ -253,6 +270,77 @@ class _CommentBubble extends StatelessWidget {
                   ? colors.textSecondary
                   : colors.textStrong,
               height: 1.45,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 기록 완료 카드 맨 위 왼쪽: 오늘 감정 캐릭터 + "기쁨 · 영향 있음" + (2개 이상이면) "오늘 2개".
+class _TodaySummary extends StatelessWidget {
+  const _TodaySummary({
+    required this.emotion,
+    required this.intensity,
+    required this.count,
+    required this.size,
+  });
+
+  final Emotion? emotion;
+  final int? intensity;
+  final int count;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final e = emotion;
+    if (e == null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: CharacterAvatar(
+          seed: 'today-0',
+          size: size,
+          borderColor: colors.cardWhite,
+        ),
+      );
+    }
+    final level = IntensityLevel.of(intensity);
+    final detail = [
+      if (level != null) level.label,
+      if (count > 1) '오늘 $count개',
+    ].join(' · ');
+    return Semantics(
+      label: '오늘 감정 ${e.label}${detail.isEmpty ? '' : ', $detail'}',
+      excludeSemantics: true,
+      child: Row(
+        key: const Key('home-today-summary'),
+        children: [
+          EmotionFace(emotion: e, size: size),
+          const SizedBox(width: AppSpacing.space12),
+          Flexible(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  e.label,
+                  maxLines: 1,
+                  style: AppTextStyles.groupTitle.copyWith(
+                    color: colors.textBlack,
+                  ),
+                ),
+                if (detail.isNotEmpty)
+                  Text(
+                    detail,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+              ],
             ),
           ),
         ],

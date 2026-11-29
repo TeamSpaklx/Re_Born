@@ -69,6 +69,9 @@ abstract final class HomeLayout {
   static const ctaButtonHeightBefore = 52.0;
   static const ctaButtonHeightAfter = 48.0;
   static const graphCardHeight = 180.0;
+
+  /// 그래프 설명 둘째 줄이 있으면 카드에 더하는 높이(2026-11-29, 추정).
+  static const graphDetailLineHeight = 22.0;
   static const actionCardHeight = 90.0;
 
   // 세로 간격 (Before). 위 요소의 아래 끝에서 다음 요소의 위까지.

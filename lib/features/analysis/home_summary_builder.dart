@@ -61,5 +61,8 @@ HomeSummary buildHomeSummary({
     todayCommentPending:
         latestToday != null &&
         latestToday.analysisStatus == AnalysisStatus.pending,
+    todayEmotion: latestToday?.emotion,
+    todayIntensity: latestToday?.intensity,
+    todayCount: todayEntries.length,
   );
 }

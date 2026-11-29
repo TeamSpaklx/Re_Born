@@ -16,6 +16,12 @@ abstract final class AppHaptics {
   /// 버튼·링크를 눌렀을 때 가벼운 톡.
   static Future<void> tap() => _play('tap', HapticFeedback.lightImpact);
 
+  /// 기록 저장처럼 "해냈다"를 알릴 때 한 번 묵직하게. Android는 기기 기본 클릭 효과를 쓴다.
+  static Future<void> success() =>
+      defaultTargetPlatform == TargetPlatform.android
+      ? _play('tap', HapticFeedback.mediumImpact)
+      : HapticFeedback.mediumImpact();
+
   static Future<void> _play(
     String kind,
     Future<void> Function() fallback,

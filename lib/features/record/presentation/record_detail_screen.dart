@@ -7,6 +7,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../core/utils/day_part.dart';
 import '../../../core/utils/korean_date.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_dialogs.dart';
@@ -18,6 +19,7 @@ import '../../entries/presentation/entries_providers.dart';
 import '../../entries/presentation/widgets/emotion_chip.dart';
 import '../../entries/presentation/widgets/emotion_face.dart';
 import '../../entries/presentation/widgets/entry_card.dart';
+import '../../entries/presentation/widgets/factor_pills.dart';
 import '../../ai_comment/presentation/ai_feedback_card.dart';
 
 /// 기록 상세 (F-03): 감정 캐릭터와 강도, 본문, 분석 결과. 수정·삭제(삭제하면 그 인물의 지수를 다시 계산한다).
@@ -105,7 +107,7 @@ class RecordDetailScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${formatKoreanDate(entry.createdAt)} · ${formatKoreanTime(entry.createdAt)}',
+                          '${formatKoreanDate(entry.createdAt)} · ${formatDayPartTime(entry.createdAt)}',
                           style: AppTextStyles.body.copyWith(
                             color: colors.textSecondary,
                           ),
@@ -116,6 +118,13 @@ class RecordDetailScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            if (entry.factors.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.space16),
+              FactorPills(
+                key: const Key('detail-factors'),
+                labels: entry.factors,
+              ),
+            ],
             const SizedBox(height: AppSpacing.space24),
             Text(
               entry.body,

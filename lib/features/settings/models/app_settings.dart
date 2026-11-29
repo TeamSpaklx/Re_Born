@@ -1,4 +1,5 @@
 import '../../ai_comment/models/ai_feedback.dart';
+import '../../entries/models/factor.dart';
 
 /// 알림 설정 (SPEC F-10, 확장 범위). 앱 안에서 보여 주는 알림 목록의 종류를 켜고 끈다.
 class NotificationPrefs {
@@ -37,6 +38,7 @@ class AppSettings {
     this.notifications = const NotificationPrefs(),
     this.profileImagePath,
     this.commentTone = CommentTone.warm,
+    this.customFactors = const [],
   });
 
   final String nickname;
@@ -48,12 +50,16 @@ class AppSettings {
   final String? profileImagePath;
   final NotificationPrefs notifications;
 
+  /// 사용자가 직접 만든 영향 요인(작성 화면에서 기본 요인 뒤에 보인다).
+  final List<Factor> customFactors;
+
   AppSettings copyWith({
     String? nickname,
     NotificationPrefs? notifications,
     String? profileImagePath,
     bool clearProfileImage = false,
     CommentTone? commentTone,
+    List<Factor>? customFactors,
   }) {
     return AppSettings(
       nickname: nickname ?? this.nickname,
@@ -62,6 +68,7 @@ class AppSettings {
           ? null
           : (profileImagePath ?? this.profileImagePath),
       commentTone: commentTone ?? this.commentTone,
+      customFactors: customFactors ?? this.customFactors,
     );
   }
 }

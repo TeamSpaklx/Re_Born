@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/data_providers.dart';
 import '../../../app/data_revision.dart';
-import '../../settings/models/app_settings.dart';
 import '../models/auth_user.dart';
 
 /// 지금 로그인한 사용자. null이면 로그인 화면으로 보낸다.

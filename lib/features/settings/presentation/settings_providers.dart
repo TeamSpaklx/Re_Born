@@ -6,6 +6,7 @@ import '../../../app/data_revision.dart';
 import '../../security/presentation/app_lock_controller.dart';
 import '../data/theme_mode_store.dart';
 import '../../ai_comment/models/ai_feedback.dart';
+import '../../entries/models/factor.dart';
 import '../models/app_settings.dart';
 
 /// 화면 모드: 기기 설정 따르기([ThemeMode.system]) / 라이트 / 다크.
@@ -53,6 +54,35 @@ class SettingsActions {
     final repo = _ref.read(settingsRepositoryProvider);
     final current = await repo.get();
     await repo.save(current.copyWith(commentTone: tone));
+    _ref.read(dataRevisionProvider.notifier).bump();
+  }
+
+  /// 직접 만든 영향 요인을 더한다(같은 이름이면 그대로).
+  Future<void> addCustomFactor(String label) async {
+    final repo = _ref.read(settingsRepositoryProvider);
+    final current = await repo.get();
+    final name = label.trim();
+    if (current.customFactors.any((f) => f.label == name)) return;
+    await repo.save(
+      current.copyWith(
+        customFactors: [...current.customFactors, Factor.custom(name)],
+      ),
+    );
+    _ref.read(dataRevisionProvider.notifier).bump();
+  }
+
+  /// 직접 만든 영향 요인을 지운다. 이미 쓴 일기의 요인 글자는 남는다.
+  Future<void> removeCustomFactor(String label) async {
+    final repo = _ref.read(settingsRepositoryProvider);
+    final current = await repo.get();
+    await repo.save(
+      current.copyWith(
+        customFactors: [
+          for (final f in current.customFactors)
+            if (f.label != label) f,
+        ],
+      ),
+    );
     _ref.read(dataRevisionProvider.notifier).bump();
   }
 

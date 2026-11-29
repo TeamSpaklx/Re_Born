@@ -98,6 +98,107 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     if (next != null && next != oldWidget.initialView) _view = next;
   }
 
+  /// 목록 보기의 위(달 머리줄 + 감정 칩, 스크롤하면 제목 아래에 붙음)와 아래(날짜별 일기).
+  ({Widget header, double headerHeight, Widget body}) _listParts({
+    required List<Entry> list,
+    required DateTime month,
+    required DateTime today,
+    required DateTime oldest,
+    required Widget Function(Entry) cardFor,
+    required AppColors colors,
+  }) {
+    final inMonth = [
+      for (final e in list)
+        if (e.createdAt.year == month.year && e.createdAt.month == month.month)
+          e,
+    ];
+    final emotionCounts = <Emotion, int>{};
+    for (final e in inMonth) {
+      emotionCounts[e.emotion] = (emotionCounts[e.emotion] ?? 0) + 1;
+    }
+    final filter = emotionCounts.containsKey(_emotionFilter)
+        ? _emotionFilter
+        : null;
+    final shown = [
+      for (final e in inMonth)
+        if (filter == null || e.emotion == filter) e,
+    ];
+    final shownByDay = <DateTime, List<Entry>>{};
+    for (final e in shown) {
+      shownByDay.putIfAbsent(dateOnly(e.createdAt), () => []).add(e);
+    }
+    final days = shownByDay.keys.toList()..sort((a, b) => b.compareTo(a));
+    return (
+      header: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MonthHeader(
+              month: month,
+              today: today,
+              earliest: oldest,
+              onMonthChanged: _changeMonth,
+              onToday: () => _goToday(today),
+            ),
+            if (emotionCounts.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.space8),
+              _EmotionFilterBar(
+                total: inMonth.length,
+                counts: emotionCounts,
+                selected: filter,
+                onChanged: (e) => setState(() => _emotionFilter = e),
+              ),
+            ],
+          ],
+        ),
+      ),
+      headerHeight:
+          AppSpacing.minTouchTarget +
+          (emotionCounts.isEmpty ? 0 : AppSpacing.space8 + _filterBarHeight) +
+          AppSpacing.space8,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (shown.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.space24),
+                child: EmptyState(
+                  message: '이 달에 쓴 일기가 없어요',
+                  hint: '다른 달을 보거나, 오늘의 마음을 남겨 보세요.',
+                  actionLabel: '일기 쓰기',
+                  onAction: () => context.push(AppRoutes.recordNew),
+                ),
+              ),
+            for (final day in days) ...[
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.space12,
+                  bottom: AppSpacing.space8,
+                ),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    formatKoreanDate(day),
+                    style: AppTextStyles.sectionLabel.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+              for (final entry in shownByDay[day]!) cardFor(entry),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 감정 칩 줄 높이(칩 약 38 + 여유).
+  static const _filterBarHeight = 40.0;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -133,8 +234,29 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
               e.createdAt.month == month.month,
         );
 
+    // 목록 보기: 달 머리줄 + 감정 칩은 스크롤하면 제목 아래에 붙어 있고, 날짜별 일기만 지나간다.
+    final visible = [
+      for (final e in entries.value ?? const <Entry>[])
+        if (!_removed.contains(e.id)) e,
+    ];
+    final listParts = _view == RecordView.list && visible.isNotEmpty
+        ? _listParts(
+            list: visible,
+            month: month,
+            today: today,
+            oldest: visible
+                .map((e) => e.createdAt)
+                .reduce((a, b) => a.isBefore(b) ? a : b),
+            cardFor: cardFor,
+            colors: colors,
+          )
+        : null;
+
     return TabPageScaffold(
       title: '기록',
+      pinned: listParts?.header,
+      pinnedHeight: listParts?.headerHeight ?? 0,
+      belowPinned: [?listParts?.body],
       floating:
           entries.value?.isEmpty == true ||
               _view == RecordView.checklist ||
@@ -158,11 +280,15 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                 selectedIndex: _view.index,
                 onChanged: (i) => setState(() => _view = RecordView.values[i]),
               ),
-              const SizedBox(height: AppSpacing.space16),
+              SizedBox(
+                height: listParts == null
+                    ? AppSpacing.space16
+                    : AppSpacing.space8,
+              ),
               // 체크리스트는 일기가 없어도 보여야 하므로 일기 불러오기 밖에서 그린다.
               if (_view == RecordView.checklist)
                 const ChecklistSection()
-              else
+              else if (listParts == null)
                 entries.when(
                   skipLoadingOnReload: true,
                   data: (all) {
@@ -186,89 +312,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                     final oldest = list
                         .map((e) => e.createdAt)
                         .reduce((a, b) => a.isBefore(b) ? a : b);
-                    if (_view == RecordView.list) {
-                      final inMonth = [
-                        for (final e in list)
-                          if (e.createdAt.year == month.year &&
-                              e.createdAt.month == month.month)
-                            e,
-                      ];
-                      final emotionCounts = <Emotion, int>{};
-                      for (final e in inMonth) {
-                        emotionCounts[e.emotion] =
-                            (emotionCounts[e.emotion] ?? 0) + 1;
-                      }
-                      final filter = emotionCounts.containsKey(_emotionFilter)
-                          ? _emotionFilter
-                          : null;
-                      final shown = [
-                        for (final e in inMonth)
-                          if (filter == null || e.emotion == filter) e,
-                      ];
-                      final shownByDay = <DateTime, List<Entry>>{};
-                      for (final e in shown) {
-                        shownByDay
-                            .putIfAbsent(dateOnly(e.createdAt), () => [])
-                            .add(e);
-                      }
-                      final days = shownByDay.keys.toList()
-                        ..sort((a, b) => b.compareTo(a));
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          MonthHeader(
-                            month: month,
-                            today: today,
-                            earliest: oldest,
-                            onMonthChanged: _changeMonth,
-                            onToday: () => _goToday(today),
-                          ),
-                          if (emotionCounts.isNotEmpty) ...[
-                            const SizedBox(height: AppSpacing.space8),
-                            _EmotionFilterBar(
-                              total: inMonth.length,
-                              counts: emotionCounts,
-                              selected: filter,
-                              onChanged: (e) =>
-                                  setState(() => _emotionFilter = e),
-                            ),
-                          ],
-                          if (shown.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.space24,
-                              ),
-                              child: EmptyState(
-                                message: '이 달에 쓴 일기가 없어요',
-                                hint: '다른 달을 보거나, 오늘의 마음을 남겨 보세요.',
-                                actionLabel: '일기 쓰기',
-                                onAction: () =>
-                                    context.push(AppRoutes.recordNew),
-                              ),
-                            ),
-                          for (final day in days) ...[
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.space12,
-                                bottom: AppSpacing.space8,
-                              ),
-                              child: Semantics(
-                                header: true,
-                                child: Text(
-                                  formatKoreanDate(day),
-                                  style: AppTextStyles.sectionLabel.copyWith(
-                                    color: colors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            for (final entry in shownByDay[day]!)
-                              cardFor(entry),
-                          ],
-                        ],
-                      );
-                    }
-
                     final counts = <Emotion, int>{};
                     for (final e in list) {
                       if (e.createdAt.year == month.year &&
@@ -394,27 +437,30 @@ class _EmotionFilterBar extends StatelessWidget {
       for (final e in Emotion.values)
         if (counts.containsKey(e)) e,
     ];
-    return SingleChildScrollView(
-      key: const Key('emotion-filter'),
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          ChoiceChipButton(
-            key: const Key('emotion-filter-all'),
-            label: '전체 $total',
-            selected: selected == null,
-            onTap: () => onChanged(null),
-          ),
-          for (final e in emotions) ...[
-            const SizedBox(width: AppSpacing.space8),
+    return SizedBox(
+      height: _RecordScreenState._filterBarHeight,
+      child: SingleChildScrollView(
+        key: const Key('emotion-filter'),
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
             ChoiceChipButton(
-              key: Key('emotion-filter-${e.name}'),
-              label: '${e.label} ${counts[e]}',
-              selected: selected == e,
-              onTap: () => onChanged(e),
+              key: const Key('emotion-filter-all'),
+              label: '전체 $total',
+              selected: selected == null,
+              onTap: () => onChanged(null),
             ),
+            for (final e in emotions) ...[
+              const SizedBox(width: AppSpacing.space8),
+              ChoiceChipButton(
+                key: Key('emotion-filter-${e.name}'),
+                label: '${e.label} ${counts[e]}',
+                selected: selected == e,
+                onTap: () => onChanged(e),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

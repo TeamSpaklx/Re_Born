@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/main_shell.dart';
-import 'package:reborn_app/app/theme/app_assets.dart';
 import 'package:reborn_app/app/theme/app_colors.dart';
 import 'package:reborn_app/app/theme/app_motion.dart';
 import 'package:reborn_app/core/errors/app_error_log.dart';
@@ -128,10 +127,10 @@ void main() {
       '10월 22일 목요일',
       '규리님, 오늘도 즐거운\n하루 보내세요!',
       '아직 오늘의 마음을 기록하지 않았어요',
-      '1분만 천천히 돌아볼까요?',
+      '5일 연속 기록 중이에요. 오늘 쓰면 6일째!',
       '감정 기록하기',
       '이번 주 감정 흐름',
-      '✦ 10월',
+      '✦ 10월 넷째 주',
       '오늘 해볼까요?',
       latestSuggestions()[0],
       latestSuggestions()[1],
@@ -140,7 +139,8 @@ void main() {
     }
     expect(find.text('최근 관계 신호'), findsNothing, reason: '인물 기능은 없앴다');
     expect(find.byType(RecordCardAfter), findsNothing);
-    expect(find.textContaining('긍정적인 감정이', findRichText: true), findsOneWidget);
+    expect(find.textContaining('주 초보다 평균', findRichText: true), findsOneWidget);
+    expect(find.byKey(const Key('weekly-detail')), findsOneWidget);
   });
 
   testWidgets('402×874에서 위쪽은 Figma 좌표와 같고, 아래는 정한 간격으로 이어진다', (tester) async {
@@ -166,7 +166,9 @@ void main() {
         HomeLayout.recordCardHeightBefore +
         HomeLayout.recordCardToGraph;
     expectY('그래프 카드', find.byType(WeeklyEmotionCard), graphY);
-    const shift = HomeLayout.graphCardY - graphY;
+    // 그래프 설명이 두 줄이면(2026-11-29) 카드가 한 줄만큼 길어져 아래가 그만큼 내려간다.
+    const shift =
+        HomeLayout.graphCardY - graphY - HomeLayout.graphDetailLineHeight;
     expectY(
       '오늘 해볼까요 제목',
       find.text('오늘 해볼까요?'),
@@ -192,7 +194,11 @@ void main() {
       find.byType(RecordCardBefore),
       HomeLayout.recordCardHeightBefore,
     );
-    expectSize(find.byType(WeeklyEmotionCard), HomeLayout.graphCardHeight);
+    // 샘플은 이번 주 기록이 여러 날이라 설명이 두 줄이다.
+    expectSize(
+      find.byType(WeeklyEmotionCard),
+      HomeLayout.graphCardHeight + HomeLayout.graphDetailLineHeight,
+    );
     expectSize(
       find.byType(ActionSuggestionCard).first,
       HomeLayout.actionCardHeight,
@@ -223,12 +229,13 @@ void main() {
         reason: 'bar $i',
       );
     }
+    // 월 0점 → 수 −3점: 주 초보다 3점 낮아짐, 월이 가장 좋고 화(−4)가 가장 힘듦.
     expect(
-      find.text('긍정적인 감정이 조금씩 줄고 있어요.', findRichText: true),
+      find.text('주 초보다 평균 3.0점 낮아졌어요.', findRichText: true),
       findsOneWidget,
       reason: '첫 3일은 평균이 내려가는 흐름',
     );
-    expect(find.textContaining('조금씩 줄고', findRichText: true), findsOneWidget);
+    expect(find.text('월요일이 가장 좋았고, 화요일이 가장 힘들었어요.'), findsOneWidget);
     // 최신 안에는 그래프 위 이모지가 없다(데이터의 peakEmoji는 있지만 화면에 그리지 않는다).
     expect(find.text('🙂'), findsNothing);
     expect(find.text('😁'), findsNothing);
@@ -339,7 +346,8 @@ void main() {
       closeTo(21, 0.5),
     );
     expect(
-      tester.getTopLeft(find.text('1분만 천천히 돌아볼까요?')).dx - cardLeft,
+      tester.getTopLeft(find.byKey(const Key('home-before-subtitle'))).dx -
+          cardLeft,
       closeTo(21, 0.5),
     );
 
@@ -355,32 +363,18 @@ void main() {
     expect(label.style!.fontSize, 16);
   });
 
-  testWidgets('기록 카드(Before)에는 버튼 뒤로 얼굴만 내민 여우원숭이가 있다 (151×98, 위쪽만 보임)', (
-    tester,
-  ) async {
+  testWidgets('기록 카드(Before)에는 여우원숭이 자리에 감정 캐릭터 7개가 한 줄로 있다', (tester) async {
     useDesignScreen(tester);
     await pumpHome(tester);
 
     final card = tester.getRect(find.byType(RecordCardBefore));
-    final mascot = find.byWidgetPredicate(
-      (w) =>
-          w is Image &&
-          w.image is AssetImage &&
-          (w.image as AssetImage).assetName == AppAssets.mascotLemur,
-    );
-    expect(mascot, findsOneWidget);
-    // 보이는 영역은 151×98, 이미지 자체는 정사각(높이 ≈151)이라 아래가 잘린다.
-    final visible = tester.getRect(
-      find.ancestor(of: mascot, matching: find.byType(ClipRect)).first,
-    );
-    expect(visible.size, const Size(151, 98));
-    expect(
-      tester.getSize(mascot),
-      const Size(HomeLayout.mascotWidth, HomeLayout.mascotImageHeight),
-    );
-    // 카드 위에서 96, 가로 가운데, 버튼은 그 바로 아래(194)에서 시작한다.
-    expect(visible.top - card.top, closeTo(96, 0.5));
-    expect(visible.center.dx, closeTo(card.center.dx, 0.5));
+    for (final e in Emotion.values) {
+      final pick = tester.getRect(find.byKey(Key('home-emotion-${e.name}')));
+      // 카드 위에서 96~194 사이(예전 여우원숭이 자리), 버튼 위.
+      expect(pick.top - card.top, greaterThanOrEqualTo(96 - 0.5));
+      expect(pick.bottom - card.top, lessThanOrEqualTo(194 + 0.5));
+      expect(pick.width, greaterThanOrEqualTo(40), reason: '누르기 쉬운 폭');
+    }
     final button = tester.getRect(
       find
           .ancestor(of: find.text('감정 기록하기'), matching: find.byType(Container))
@@ -388,7 +382,18 @@ void main() {
     );
     expect(button.top - card.top, closeTo(194, 0.5));
     expect(button.height, 52);
-    expect(button.left - card.left, closeTo(21, 0.5));
+  });
+
+  testWidgets('이번 주 감정 흐름 제목은 분석 탭으로 간다고 읽힌다', (tester) async {
+    useDesignScreen(tester);
+    await pumpHome(tester);
+    expect(find.bySemanticsLabel('이번 주 감정 흐름, 분석 보기'), findsOneWidget);
+  });
+
+  testWidgets('기록 전 카드는 어제까지 이어진 연속 기록을 알려 준다', (tester) async {
+    useDesignScreen(tester);
+    await pumpHome(tester);
+    expect(find.text('5일 연속 기록 중이에요. 오늘 쓰면 6일째!'), findsOneWidget);
   });
 
   testWidgets('폭 360에서도 오버플로 없이 카드가 폭을 채운다', (tester) async {
@@ -410,11 +415,14 @@ void main() {
     const removedSignalSection = 32 + 12 + 104 + 22;
     expect(
       scrollable.position.maxScrollExtent,
-      closeTo(1288 - 874 - removedSignalSection, 1),
+      closeTo(
+        1288 - 874 - removedSignalSection + HomeLayout.graphDetailLineHeight,
+        1,
+      ),
     );
   });
 
-  testWidgets('상단 바는 스크롤해도 화면 위에 고정되고 블러 배경을 가진다', (tester) async {
+  testWidgets('상단 바는 스크롤해도 화면 위에 고정되고 블러 없이 배경색을 깐다', (tester) async {
     useDesignScreen(tester);
     await pumpHome(tester);
 
@@ -423,7 +431,7 @@ void main() {
     expect(tester.getSize(bar).height, 62 + HomeLayout.headerHeight);
     expect(
       find.descendant(of: bar, matching: find.byType(BackdropFilter)),
-      findsOneWidget,
+      findsNothing,
     );
     final headerY = tester.getTopLeft(find.byType(HomeHeader)).dy;
     final recordCardY = tester.getTopLeft(find.byType(RecordCardBefore)).dy;
@@ -677,6 +685,9 @@ void main() {
 
       expect(find.byType(RecordCardBefore), findsNothing);
       expect(find.byType(RecordCardAfter), findsOneWidget);
+      // 오늘 감정 요약: 기본 캐릭터 대신 기쁨 캐릭터 + "기쁨 · 의식됨".
+      expect(find.byKey(const Key('home-today-summary')), findsOneWidget);
+      expect(find.text('의식됨'), findsOneWidget);
       if (HomeLayout.showAttendance) {
         expect(
           tester.getSize(find.byType(RecordCardAfter)).height,

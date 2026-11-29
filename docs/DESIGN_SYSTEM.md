@@ -225,7 +225,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | 하단 CTA 바 `BottomCtaBar` | `bottom_cta_bar.dart` | 주요 버튼 하나 + 아래 보조 링크(선택) | 좌우 24, 위 12, 아래 16(+홈 인디케이터), 버튼 52. `PageScaffold(bottom:)`에 넣음 | 버튼과 같음 | ✅ |
 | 글자 버튼 `AppTextButton` | `app_text_button.dart` | 색을 지정, 눌림 흐려짐 | 최소 44×44 | `button`, label | ✅ |
 | 입력창 `AppTextField` | `app_text_field.dart` | 기본 · 포커스(`brand`) · 오류(`danger` + 문구) · 비활성 · 비밀번호(가림 + `suffix` "보기") · 라벨 · 도움말 · 글자 수 | 모서리 12, 테두리 1.5, 안쪽 16, 글자 16 | TextField 기본 | ✅ |
-| 선택 칩 `ChoiceChipButton` | `choice_chip_button.dart` | 선택(핑크 채움) / 미선택(`chip`) | 알약, 세로 9·가로 16, 글자 14 SemiBold, 햅틱 `selection` | `button`, `selected` | 🟡 높이 36 규칙 정리, 감정 칩과 구분 |
+| 선택 칩 `ChoiceChipButton` | `choice_chip_button.dart` | 선택(핑크 채움) / 미선택(`cardWhite` + 테두리 1 `cardBorder` — 라이트 배경과 `chip`이 거의 같아 칩이 안 보여서 바꿈) / 꺼짐(흐리게 40%). `leading`에 이모지(영향 요인), `onLongPress`(직접 만든 요인 지우기) | 알약, 세로 9·가로 16, 글자 14 SemiBold, 햅틱 `selection` | `button`, `selected` | 🟡 높이 36 규칙 정리, 감정 칩과 구분 |
 | 세그먼트 `SegmentedControl` | `segmented_control.dart` | 글자(기본) · 아이콘(`.icons`, 예: 토끼·웃는 얼굴 — 쓰는 화면은 미정) 2~4칸, 선택 칸 회색 알약이 200ms로 이동 | Figma `834:1248`: 흰 알약 트랙, 안쪽 좌우 6·상하 5, 칸 36 높이, 칸 사이 20, 글자 12 SemiBold, 아이콘 24 | 칸마다 `button`+`selected` | ✅ (Figma) |
 | 토글 `AppToggle` | `app_toggle.dart` | 켜짐(`toggleOn`) / 꺼짐(`toggleOff`) / 비활성 | Figma `834:1399`: 64×28 알약, 흰 손잡이 38×24(안쪽 2), 터치 44, 200ms. iOS·Android 같은 모양 | `toggled`, `enabled` | ✅ (Figma) |
 | 체크 행 `CheckRow` | `check_row.dart` | 미완료(빈 원) / 완료(핑크 채움 + 체크 + 취소선 + 흐림), 보조 문구·trailing | 원 24, 행 최소 56, 200ms, 행 전체가 터치 영역 | `checked` | ✅ |
@@ -247,8 +247,8 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 |---|---|---|---|
 | 페이지 틀 `PageScaffold` | `page_scaffold.dart` | 뒤로가기 + 가운데 제목(20) + 오른쪽 `PageAction`. `largeTitle: true`면 제목을 바 아래 26 ExtraBold로(토스식), `centerTitle: true`면 높이 44 바 가운데 22 Bold + 오른쪽 `PageIconAction`(24 아이콘, Figma 알림 `834:1149`). 뒤로 가기는 두 바 모두 `PageBackButton`(회색 꺾쇠 `chevronSignal`, 터치 44, 왼쪽 16)이고, 화면을 오른쪽으로 밀어도 뒤로 감(5장), `bottom:`에 `BottomCtaBar`(높이 60) | ✅ |
 | 알림 종 버튼 `NotificationBellButton` | `notification_bell_button.dart` | Figma `828:959`: 회색 10% 원 44 + 종 24, 안 읽은 알림이 있으면 분홍 점 종(`bellUnread`). 읽지 않은 수를 접근성 라벨로 | ✅ (Figma) |
-| 탭 화면 틀 `TabPageScaffold` | `tab_page_scaffold.dart` | 홈형 고정 블러 상단 바 + 큰 제목. 분석·기록·마이가 임시로 씀 | 🟡 큰 제목형으로 정리 필요 |
-| 홈 상단 바 | `home_top_bar.dart` | 블러 + 로고(누르면 맨 위로) + 벨 | ✅ (Figma) |
+| 탭 화면 틀 `TabPageScaffold` | `tab_page_scaffold.dart` | 홈형 고정 상단 바(블러 없이 배경색, 2026-11-29) + 큰 제목. 분석·기록·마이가 임시로 씀 | 🟡 큰 제목형으로 정리 필요 |
+| 홈 상단 바 | `home_top_bar.dart` | 배경색(블러 없음, 2026-11-29 요청) + 로고(누르면 맨 위로) + 벨 | ✅ (Figma) |
 | 하단 탭 바 | `app_bottom_nav_bar.dart` | iOS 26+ 네이티브, 그 외 Flutter(블러). [DESIGN_HOME.md](./DESIGN_HOME.md) 5.8 | ✅ (Figma) |
 
 ### 7.4 오버레이
@@ -283,7 +283,15 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `CharacterAvatar` · `UserAvatar` | `shared/widgets/` | 캐릭터 기반 임시 프로필 · 사용자 사진/기본 캐릭터 |
 | `EmotionPicker`, `EmotionRatioBar` | `emotion_picker.dart` | 기록 작성의 감정 선택(4열×2행), 감정 비율 막대 |
 | `MonthCalendar` | `shared/widgets/month_calendar.dart` | 기록 탭 달력(날짜 아래 마커 28, 미래 날짜 비활성). 격자를 좌우로 밀면(300px/s 이상) 이전·다음 달, 미래 달은 막음. 바뀔 때 민 방향에서 0.25만큼 밀려 들어오며 서서히 나타남(`AppMotion.normal`, 동작 줄이기면 즉시) |
+| `TabPageScaffold.pinned` | `shared/widgets/tab_page_scaffold.dart` | 탭 화면에서 스크롤하다 제목 바 바로 아래에 붙는 줄(`pinned` + `pinnedHeight`, 그 아래는 `belowPinned`). 붙는 줄은 화면 배경색을 깔아 뒤로 지나가는 카드를 가림. 기록 탭 목록의 달 머리줄 + 감정 칩에 씀 |
 | `MonthHeader` | `shared/widgets/month_header.dart` | 달 머리줄: 왼쪽 "2026년 11월 ▾"(▾는 Iconsax arrow-right 18을 아래로 돌림), 오른쪽 `<` `>`(각 44). 제목을 누르면 년·월 시트, 다른 달을 볼 때만 화살표 왼쪽에 "오늘" 알약(높이 32, `chip` 배경, 터치 44). 달력과 기록 목록이 같이 씀(추정 디자인) |
+| 날짜·시각 고르기 시트 | `showAppDateTimePickerSheet` (`app_date_time_picker_sheet.dart`) | 시각 선택 시트와 같은 모양에 날짜 휠을 앞에 더함: 날짜(최근 30일, "오늘"·"어제"·"11월 27일 (금)") · 오전/오후 · 시 · 분 + "확인". 미래를 고르면 지금으로 맞춤. 추정 디자인 |
+| 단계형 작성 화면 | `record_form_screen.dart` | 새 기록 3단계: `PageScaffold(largeTitle, progress: StepProgressBar)` + 단계별 큰 제목, 내용은 `AnimatedSwitcher`로 옆에서 밀려 들어옴(동작 줄이기면 바로), 하단 `BottomCtaBar` "다음"/"저장" + 남은 것 안내. 수정은 한 페이지. 추정 디자인 |
+| `LeaveConfirmScope.onStepBack` | `leave_confirm_scope.dart` | 단계형 화면에서 첫 단계가 아니면 뒤로 가기가 확인 없이 이전 단계로 감 |
+| `AiCommentPending` | `features/ai_comment/presentation/ai_comment_pending.dart` | AI 코멘트를 기다리는 동안: 로딩 아이콘 + 문구(0초 "일기를 읽고 있어요…", 5초 "코멘트를 정리하고 있어요…", 15초 "조금 오래 걸리네요. 닫아도 도착하면 알려 드릴게요.", liveRegion) + 도착할 모양의 스켈레톤(코멘트 두 줄 + 제안 세 칸, `SkeletonPulse`). 도착하면 `AnimatedSize`로 바뀌고 코멘트 → 제안이 차례로 올라옴 + 가벼운 햅틱. 추정 디자인 |
+| `SuccessBurst` | `shared/widgets/success_burst.dart` | 해냈을 때 한 번 재생하는 체크(Lottie, 112, 약 1초 그린 뒤 정지): 진한 장미색 원 `#792A42` + 리본 핑크 체크 `#FF6090`. 처음 나타날 때 성공 햅틱(`AppHaptics.success`), 낭독기에 "저장했어요" 알림, '동작 줄이기'면 완성된 체크만. 기록 저장 결과 화면의 큰 제목 줄 오른쪽 끝(`PageScaffold.titleTrailing`, 80)에 놓고, 아래 카드들은 뒤따라 살짝 올라오며 나타남. 출처: LottieFiles "Free Success Check Animation"(작가 Babaleo, Lottie Simple License), 색만 바꿈 |
+| `RecordedAtPicker` | `features/record/presentation/recorded_at_picker.dart` | `compact`면 칩 없이 줄만(2·3단계). 작성 화면 "언제의 마음인가요?": `cardWhite` + 테두리 `cardBorder` 줄(52) "오늘 · 저녁 7:30" + 연필, 아래 시간대 칩 4개(아직 안 온 시간대는 꺼짐). 추정 디자인 |
+| `FactorPicker` / `FactorPills` | `record/presentation/factor_picker.dart`, `entries/presentation/widgets/factor_pills.dart` | 영향 요인: 이모지+글자 `ChoiceChipButton` 묶음(1~5개) + "＋ 직접 추가" 시트. 카드·상세에는 작은 알약(`chipLabel`, 카드는 최대 3개 + "+n"). 이모지는 기기 글꼴이라 iOS·Android 모양이 다를 수 있음. 추정 디자인 |
 | 년·월 고르기 시트 | `showAppMonthPickerSheet` (`app_month_picker_sheet.dart`) | 시각 선택 시트와 같은 모양: 년 · 월 휠(행 40, 가운데 선택 줄 `chip`) + "이동" 버튼(52). 가장 이른 일기 달~이번 달만 고를 수 있음. 추정 디자인 |
 | `DonutChart` | `donut_chart.dart` | 감정 분포(지금은 갤러리에서만) |
 | `EmotionLineChart` | `shared/widgets/emotion_line_chart.dart` | 분석 탭 감정 수치 곡선(−5~+5, 0 기준선). 선·영역은 회색(`iconMuted`), 마지막 점과 값만 `brand` |
@@ -301,7 +309,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 
 ## 8. 화면 패턴
 
-1. **탭 화면(홈·분석·기록·마이):** 고정 상단 바(블러) + 세로 스크롤 + 아래 탭 바 여백 148. 큰 제목은 `greeting`(26). 좌우 24.
+1. **탭 화면(홈·분석·기록·마이):** 고정 상단 바(배경색, 블러 없음) + 세로 스크롤 + 아래 탭 바 여백 148. 큰 제목은 `greeting`(26). 좌우 24.
 2. **푸시 화면(작성·상세·설정 하위):** `PageScaffold`. 정보가 많은 상세는 가운데 제목형, **질문·입력·선택 화면은 큰 제목형 + 하단 고정 CTA**(`largeTitle` + `bottom: BottomCtaBar`). 뒤로가기는 항상 왼쪽 위.
 3. **목록:** 구획 머리글(`ListSectionHeader`: 오늘 / 어제 / 날짜) 아래에 흰 카드 또는 행을 12 간격으로. 항목이 없으면 빈 상태, 많으면 스크롤.
 4. **폼:** 큰 제목(질문) → 입력/선택 → 하단 고정 버튼. 입력 오류는 해당 입력창 아래에 빨간 문구로 바로 보여 주고, 저장 실패는 토스트. 키보드가 올라오면 하단 버튼이 위로 밀립니다(`PageScaffold`가 처리).

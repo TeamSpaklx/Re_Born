@@ -71,6 +71,16 @@ void main() {
       expect(find.text('${l.value} ${l.label}'), findsOneWidget);
     }
     expect(find.text('최근 AI 코멘트'), findsOneWidget);
+    // 최근 1주: 공부·학교를 고른 날이 힘들었다(평균 −3.5).
+    expect(find.byKey(const Key('factor-stats')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('factor-stats-hard')),
+        matching: find.text('📚 공부'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('평균 -3.5 · 2번'), findsNWidgets(2));
     // 막대는 가장 많은 단계 대비 비율만큼 실제로 채워진다(높이 10).
     final bars = IntensityLevel.values
         .map((l) => find.byKey(Key('level-bar-${l.value}')))
