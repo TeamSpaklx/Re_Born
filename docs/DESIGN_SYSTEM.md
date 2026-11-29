@@ -256,6 +256,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | 모달 | `showAppDialog` · `showAppConfirmDialog` (`app_dialogs.dart`) | 흰 둥근 창(28, 안쪽 24, 좌우 24), 왼쪽 정렬 제목·본문, 버튼 높이 52. 2개 이하 가로(취소 `secondary` + 확인 `brand`), 3개 이상 세로. `destructive`는 연한 빨강 + 빨간 글자. 페이드 + 0.96→1 | ✅ |
 | 나가기 확인 | `LeaveConfirmScope` (`leave_confirm_scope.dart`) | 입력 화면을 감싼다. 입력이 처음과 달라졌으면 뒤로 버튼·화면 밀기·Android 뒤로 가기 때 "작성 중인 내용을 버릴까요?"(계속 쓰기 / 나가기) 확인 창. 저장 후 `pop()`은 막지 않는다. 기록 작성 화면에 적용 | ✅ |
 | 바텀시트 | `showAppBottomSheet` · `SheetActionRow` · `SheetOptionRow` (`app_bottom_sheet.dart`) | Figma `834:1374`·`828:115`: 화면 좌우 24 띄운 떠 있는 카드(34), 아래는 안전 영역(없으면 24)만큼 띄움, 안쪽 위 12·좌우 20·아래 20, 손잡이 40×4(아래 24), 제목 20 Bold. 행동 행 56(아이콘 24 + 간격 16 + 16 Medium `sheetRowText`, 위험 행은 빨강·추정). 선택 행은 같은 높이·글자 + 선택되면 핑크 + 체크(추정). 가림막 검정 50%, 최대 높이 90%, 열기 300ms·닫기 200ms. **끌기(토스식, 추정 값):** 시트 어디를 잡아도 손가락을 따라 움직이고, 놓았을 때 높이의 25% 넘게 내렸거나 아래로 초당 700 넘게 튕기면 닫힘, 아니면 스프링(`AppMotion.sheetSpring`)으로 제자리. 위로는 고무줄처럼 최대 24. 끌어내린 만큼 가림막이 옅어짐. 긴 내용은 맨 위에서 더 끌어내리면 시트가 내려가고, 내려간 상태에서 위로 밀면 시트가 먼저 올라온 뒤 스크롤 | ✅ (Figma) |
+| 시간 고르기 시트 | `showAppTimePickerSheet` (`app_time_picker_sheet.dart`) | 바텀시트 안에 iOS식 휠 세 개(`CupertinoPicker`: 오전/오후 · 1~12시 · 00~59분, 행 40, 높이 200, 글자 `groupTitle`·`textBlack`, 가운데 선택 줄 `chip`). `CupertinoDatePicker`는 앱에 한국어 지역화가 없어 AM/PM으로 나와서 쓰지 않음 + 아래 "저장" `CtaButton`(52). 바깥을 누르면 바꾸지 않고 닫힘. 머티리얼 `showTimePicker` 대신 씀. 기록 리마인드 알림 시간에 사용 | 추정 |
 | 토스트 | `showAppToast(context, 문구, success:)` (`app_dialogs.dart`) | Figma `834:2088`: 흰 알약(테두리 1 `toastBorder`, 그림자 6%), 좌우 16, 간격 12, 문구 14 Medium, 오른쪽 '확인'(14 SemiBold `toastAccent`, 누르면 바로 닫힘). `success: true`(저장·완료)면 왼쪽에 체크 원 28, 오류·안내 문구는 체크 없음. 탭 바 위 16, 3초(추정), 새 토스트가 이전 것을 대체, 토스트 바깥 터치는 통과 | ✅ (Figma) |
 | 날짜 선택 휠 시트 · 내보내기 시트 | — | 레퍼런스: 분석 컨셉 시안 | ⬜ |
 
@@ -331,6 +332,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `SnackBar` | `showAppToast` |
 | `AlertDialog` · `Dialog` + `TextButton` | `showAppDialog` · `showAppConfirmDialog` |
 | `showModalBottomSheet` + `ListTile` | `showAppBottomSheet` + `SheetActionRow` · `SheetOptionRow` |
+| `showTimePicker` | `showAppTimePickerSheet` |
 | `TextButton` · `ElevatedButton` | `AppTextButton` · `CtaButton` |
 | `InkWell`(번짐) · `ListTile` | `Pressable` · `SettingsRow`/`ProfileRow`/`CheckRow` |
 

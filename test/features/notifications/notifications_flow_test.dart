@@ -51,6 +51,14 @@ void main() {
     return ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   }
 
+  test('알림 시간 글자: 분이 있으면 분까지', () {
+    expect(NotificationSettingsScreen.labelOf('00:00'), '오전 12시');
+    expect(NotificationSettingsScreen.labelOf('07:15'), '오전 7시 15분');
+    expect(NotificationSettingsScreen.labelOf('12:05'), '오후 12시 5분');
+    expect(NotificationSettingsScreen.labelOf('21:30'), '오후 9시 30분');
+    expect(NotificationSettingsScreen.labelOf('21:00'), '오후 9시');
+  });
+
   test('상대 시각 글자', () {
     final now = DateTime(2026, 10, 22, 12);
     expect(formatRelativeTime(now, now), '방금 전');
@@ -156,15 +164,34 @@ void main() {
     expect(service.scheduled, [(21, 0)]);
     expect(find.byKey(const Key('notify-time')), findsOneWidget);
 
+    // 바깥을 눌러 닫으면 그대로.
     await tester.tap(find.byKey(const Key('notify-time')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('오후 8시'));
+    expect(find.byKey(const Key('time-picker-wheel')), findsOneWidget);
+    await tester.tapAt(const Offset(201, 80));
     await tester.pumpAndSettle();
     expect(
       (await c.read(settingsProvider.future)).notifications.reminderTime,
-      '20:00',
+      '21:00',
     );
-    expect(service.scheduled.last, (20, 0), reason: '시간을 바꾸면 다시 예약');
+
+    // 휠에서 시·분을 직접 골라 저장한다(9시 → 10시, 0분 → 2분).
+    await tester.tap(find.byKey(const Key('notify-time')));
+    await tester.pumpAndSettle();
+    expect(find.text('오후'), findsWidgets, reason: '오전/오후는 한국어로');
+    expect(find.text('PM'), findsNothing);
+    await tester.drag(find.text('9시').last, const Offset(0, -40));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('00분').last, const Offset(0, -80));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('time-picker-save')));
+    await tester.pumpAndSettle();
+    expect(
+      (await c.read(settingsProvider.future)).notifications.reminderTime,
+      '22:02',
+    );
+    expect(service.scheduled.last, (22, 2), reason: '시간을 바꾸면 다시 예약');
+    expect(find.text('오후 10시 2분'), findsOneWidget);
 
     await c
         .read(settingsActionsProvider)

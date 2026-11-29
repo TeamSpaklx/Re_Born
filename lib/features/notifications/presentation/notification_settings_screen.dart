@@ -6,7 +6,7 @@ import '../../../app/data_providers.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
-import '../../../shared/widgets/app_bottom_sheet.dart';
+import '../../../shared/widgets/app_time_picker_sheet.dart';
 import '../../../shared/widgets/app_dialogs.dart';
 import '../../../shared/widgets/page_scaffold.dart';
 import '../../../shared/widgets/settings_group.dart';
@@ -18,36 +18,38 @@ import '../../settings/presentation/settings_providers.dart';
 class NotificationSettingsScreen extends ConsumerWidget {
   const NotificationSettingsScreen({super.key});
 
-  static const _times = ['18:00', '19:00', '20:00', '21:00', '22:00', '23:00'];
-
+  /// "21:30" → "오후 9시 30분", "07:00" → "오전 7시".
   static String labelOf(String hhmm) {
-    final hour = int.parse(hhmm.split(':').first);
+    final parts = hhmm.split(':');
+    final hour = int.parse(parts[0]);
+    final minute = parts.length > 1 ? int.parse(parts[1]) : 0;
     final period = hour < 12 ? '오전' : '오후';
     final h = hour % 12 == 0 ? 12 : hour % 12;
-    return '$period $h시';
+    return minute == 0 ? '$period $h시' : '$period $h시 $minute분';
   }
+
+  static TimeOfDay _parse(String hhmm) {
+    final parts = hhmm.split(':');
+    return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+  }
+
+  static String _format(TimeOfDay t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   Future<void> _pickTime(
     BuildContext context,
     WidgetRef ref,
     NotificationPrefs prefs,
   ) async {
-    final picked = await showAppBottomSheet<String>(
+    final picked = await showAppTimePickerSheet(
       context,
       title: '언제 알려 드릴까요?',
-      builder: (context) => Column(
-        children: [
-          for (final t in _times)
-            SheetOptionRow(
-              title: labelOf(t),
-              selected: prefs.reminderTime == t,
-              onTap: () => Navigator.of(context).pop(t),
-            ),
-        ],
-      ),
+      initial: _parse(prefs.reminderTime),
     );
     if (picked == null) return;
-    await ref.read(settingsActionsProvider).setReminderTime(picked);
+    final hhmm = _format(picked);
+    if (hhmm == prefs.reminderTime) return;
+    await ref.read(settingsActionsProvider).setReminderTime(hhmm);
   }
 
   /// 디버그 전용: 알림음·배너를 바로 확인한다. 권한이 없으면 먼저 요청한다.
