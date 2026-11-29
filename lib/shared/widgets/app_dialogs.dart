@@ -6,7 +6,6 @@ import '../../app/theme/app_shadows.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../app/theme/bottom_nav_tokens.dart';
-import '../../core/utils/app_haptics.dart';
 import 'pressable.dart';
 
 /// 모달 버튼의 모양: 주요(브랜드 핑크) / 보조(연한 회색) / 위험(연한 빨강 + 빨간 글자).
@@ -232,15 +231,11 @@ OverlayEntry? _activeToast;
 /// 흰 알약에 문구와 오른쪽 '확인'. [success]가 true면(저장·완료 같은 성공 알림) 왼쪽에 분홍 체크 원을 붙이고,
 /// 오류·권한·안내 문구는 체크 없이 띄운다. 아래에서 올라오며 나타나고 약 3초 뒤 사라지며,
 /// '확인'을 누르면 바로 사라진다. 새 토스트가 오면 이전 것은 바로 바뀐다.
-/// [actionLabel]·[onAction]을 주면 '확인' 자리에 그 버튼(예: '되돌리기')이 오고, 누르면 [onAction]을 부른 뒤 사라진다.
-/// 되돌릴 시간을 주도록 버튼이 있는 토스트는 조금 더(5초) 머문다.
 /// 머티리얼 `SnackBar`를 대신한다. 토스트 바깥 터치는 아래 화면으로 그대로 통과한다.
 void showAppToast(
   BuildContext context,
   String message, {
   bool success = false,
-  String? actionLabel,
-  VoidCallback? onAction,
 }) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
@@ -250,8 +245,6 @@ void showAppToast(
     builder: (context) => _AppToast(
       message: message,
       success: success,
-      actionLabel: onAction == null ? '확인' : (actionLabel ?? '확인'),
-      onAction: onAction,
       onDone: () {
         if (_activeToast == entry) _activeToast = null;
         entry.remove();
@@ -266,15 +259,11 @@ class _AppToast extends StatefulWidget {
   const _AppToast({
     required this.message,
     required this.success,
-    required this.actionLabel,
     required this.onDone,
-    this.onAction,
   });
 
   final String message;
   final bool success;
-  final String actionLabel;
-  final VoidCallback? onAction;
   final VoidCallback onDone;
 
   @override
@@ -285,10 +274,7 @@ class _AppToastState extends State<_AppToast>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
-  late final _total = widget.onAction == null
-      ? ComponentLayout.toastTotal
-      : ComponentLayout.toastWithActionTotal;
-  late final _totalMs = _total.inMilliseconds;
+  static final _totalMs = ComponentLayout.toastTotal.inMilliseconds;
   static final _fadeMs = ComponentLayout.toastFade.inMilliseconds;
 
   @override
@@ -296,11 +282,12 @@ class _AppToastState extends State<_AppToast>
     super.initState();
     // 시간 흐름(나타남 → 머묾 → 사라짐)을 컨트롤러 하나로 만든다. 별도 타이머가 없어서
     // 화면이 먼저 사라져도 남는 것이 없다.
-    _controller = AnimationController(vsync: this, duration: _total)
-      ..addStatusListener((status) {
-        if (status == AnimationStatus.completed) widget.onDone();
-      })
-      ..forward();
+    _controller =
+        AnimationController(vsync: this, duration: ComponentLayout.toastTotal)
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed) widget.onDone();
+          })
+          ..forward();
   }
 
   /// '확인': 머무는 시간을 건너뛰고 사라지는 구간부터 이어서 재생한다.
@@ -310,15 +297,6 @@ class _AppToastState extends State<_AppToast>
       _controller
         ..value = exitStart
         ..forward();
-    }
-  }
-
-  void _onActionTap() {
-    final action = widget.onAction;
-    _dismiss();
-    if (action != null) {
-      AppHaptics.tap();
-      action();
     }
   }
 
@@ -416,21 +394,17 @@ class _AppToastState extends State<_AppToast>
                   Semantics(
                     container: true,
                     button: true,
-                    label: widget.actionLabel,
+                    label: '확인',
                     excludeSemantics: true,
-                    onTap: _onActionTap,
+                    onTap: _dismiss,
                     child: Pressable(
-                      key: const Key('toast-action'),
-                      onTap: _onActionTap,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: ComponentLayout.toastActionWidth,
-                          minHeight: AppSpacing.minTouchTarget,
-                        ),
+                      onTap: _dismiss,
+                      child: SizedBox(
+                        width: ComponentLayout.toastActionWidth,
+                        height: AppSpacing.minTouchTarget,
                         child: Center(
-                          widthFactor: 1,
                           child: Text(
-                            widget.actionLabel,
+                            '확인',
                             maxLines: 1,
                             softWrap: false,
                             overflow: TextOverflow.visible,

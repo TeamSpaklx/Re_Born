@@ -9,7 +9,6 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/platform/image_picker_service.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_card.dart';
-import '../../../../shared/widgets/pressable.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/cta_button.dart';
@@ -93,8 +92,7 @@ class ProfileSection extends ConsumerWidget {
   }
 }
 
-/// 프로필 편집 시트: 아바타(사진 또는 캐릭터) + 닉네임. 아바타(연필)를 누르면 사진 찍기·앨범에서 선택·
-/// 기본으로 되돌리기를 고르는 작은 시트가 뜬다.
+/// 프로필 편집 시트: 아바타(사진 또는 캐릭터) + 사진 찍기·앨범에서 선택·기본으로 되돌리기 + 닉네임.
 /// 사진은 고르는 즉시 저장되고, 닉네임은 "저장"을 눌러야 시트가 닫히며 저장된다.
 class _ProfileEditSheet extends ConsumerStatefulWidget {
   const _ProfileEditSheet({
@@ -149,50 +147,6 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
     }
   }
 
-  /// 아바타(연필)를 눌렀을 때: 사진을 어떻게 바꿀지 고르는 시트.
-  Future<void> _openPhotoOptions(String? photo) async {
-    if (_busy) return;
-    final choice = await showAppBottomSheet<_PhotoChoice>(
-      context,
-      title: '프로필 사진',
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SheetActionRow(
-            key: const Key('profile-camera'),
-            iconAsset: AppAssets.ixCamera,
-            label: '사진 찍기',
-            onTap: () => Navigator.of(context).pop(_PhotoChoice.camera),
-          ),
-          SheetActionRow(
-            key: const Key('profile-gallery'),
-            iconAsset: AppAssets.ixGallery,
-            label: '앨범에서 선택',
-            onTap: () => Navigator.of(context).pop(_PhotoChoice.gallery),
-          ),
-          if (photo != null)
-            SheetActionRow(
-              key: const Key('profile-reset'),
-              iconAsset: AppAssets.trash,
-              label: '기본 캐릭터로 되돌리기',
-              destructive: true,
-              onTap: () => Navigator.of(context).pop(_PhotoChoice.reset),
-            ),
-        ],
-      ),
-    );
-    switch (choice) {
-      case _PhotoChoice.camera:
-        await _pick(PhotoSource.camera);
-      case _PhotoChoice.gallery:
-        await _pick(PhotoSource.gallery);
-      case _PhotoChoice.reset:
-        await ref.read(settingsActionsProvider).saveProfileImage(null);
-      case null:
-        break;
-    }
-  }
-
   void _submit() {
     final error = AuthValidator.validateNickname(_controller.text);
     setState(() => _error = error);
@@ -216,47 +170,59 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
-          child: Semantics(
-            button: true,
-            label: '프로필 사진 바꾸기',
-            excludeSemantics: true,
-            onTap: () => _openPhotoOptions(photo),
-            child: Pressable(
-              key: const Key('profile-photo'),
-              onTap: () => _openPhotoOptions(photo),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  UserAvatar(photoPath: photo, size: 96),
-                  Positioned(
-                    right: -2,
-                    bottom: -2,
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: colors.cta,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colors.cardWhite, width: 2),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: SvgPicture.asset(
-                          AppAssets.ixEdit,
-                          colorFilter: ColorFilter.mode(
-                            colors.onCta,
-                            BlendMode.srcIn,
-                          ),
-                        ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              UserAvatar(photoPath: photo, size: 96),
+              Positioned(
+                right: -2,
+                bottom: -2,
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: colors.cta,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: colors.cardWhite, width: 2),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: SvgPicture.asset(
+                      AppAssets.ixEdit,
+                      colorFilter: ColorFilter.mode(
+                        colors.onCta,
+                        BlendMode.srcIn,
                       ),
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
-        const SizedBox(height: AppSpacing.space24),
+        const SizedBox(height: AppSpacing.space16),
+        SheetActionRow(
+          key: const Key('profile-camera'),
+          iconAsset: AppAssets.ixCamera,
+          label: '사진 찍기',
+          onTap: () => _pick(PhotoSource.camera),
+        ),
+        SheetActionRow(
+          key: const Key('profile-gallery'),
+          iconAsset: AppAssets.ixGallery,
+          label: '앨범에서 선택',
+          onTap: () => _pick(PhotoSource.gallery),
+        ),
+        if (photo != null)
+          SheetActionRow(
+            key: const Key('profile-reset'),
+            iconAsset: AppAssets.trash,
+            label: '기본 캐릭터로 되돌리기',
+            destructive: true,
+            onTap: () =>
+                ref.read(settingsActionsProvider).saveProfileImage(null),
+          ),
+        const SizedBox(height: AppSpacing.space16),
         AppTextField(
           fieldKey: const Key('nickname-field'),
           controller: _controller,
@@ -275,9 +241,6 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
     );
   }
 }
-
-/// 프로필 사진 시트에서 고른 것.
-enum _PhotoChoice { camera, gallery, reset }
 
 class _ProfileEditResult {
   const _ProfileEditResult({

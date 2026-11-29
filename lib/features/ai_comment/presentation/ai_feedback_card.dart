@@ -29,23 +29,17 @@ class AiFeedbackCard extends ConsumerWidget {
     WidgetRef ref,
     String title,
   ) async {
-    // 되돌리기는 카드가 사라진 뒤에 눌릴 수도 있어서 동작 객체를 먼저 잡아 둔다.
-    final actions = ref.read(todoActionsProvider);
     try {
-      final todo = await actions.add(
-        title: title,
-        source: TodoSource.suggestion,
-        entryId: entry.id,
-        now: ref.read(clockProvider)(),
-      );
+      await ref
+          .read(todoActionsProvider)
+          .add(
+            title: title,
+            source: TodoSource.suggestion,
+            entryId: entry.id,
+            now: ref.read(clockProvider)(),
+          );
       if (context.mounted) {
-        showAppToast(
-          context,
-          '체크리스트에 담았어요',
-          success: true,
-          actionLabel: '되돌리기',
-          onAction: () => actions.delete(todo.id),
-        );
+        showAppToast(context, '체크리스트에 담았어요', success: true);
       }
     } catch (error, stack) {
       ref.read(appErrorLogProvider).record(error, stack, where: 'add-todo');

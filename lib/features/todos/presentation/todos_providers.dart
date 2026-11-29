@@ -10,7 +10,7 @@ final todosProvider = FutureProvider<List<Todo>>((ref) {
   return ref.watch(todosRepositoryProvider).list();
 });
 
-/// 체크리스트 추가·체크·고치기·삭제. 저장에 실패하면 예외가 그대로 나가고 화면 상태는 바뀌지 않는다(원래대로 유지).
+/// 체크리스트 추가·체크·삭제. 저장에 실패하면 예외가 그대로 나가고 화면 상태는 바뀌지 않는다(원래대로 유지).
 class TodoActions {
   TodoActions(this._ref);
 
@@ -38,14 +38,6 @@ class TodoActions {
     await _ref
         .read(todosRepositoryProvider)
         .update(todo.copyWith(done: done, doneAt: done ? now : null));
-    _ref.read(dataRevisionProvider.notifier).bump();
-  }
-
-  /// 제목 고치기(앞뒤 공백 제거). 체크 상태·완료 시각은 그대로 둔다.
-  Future<void> rename(Todo todo, String title) async {
-    await _ref
-        .read(todosRepositoryProvider)
-        .update(todo.copyWith(title: title.trim()));
     _ref.read(dataRevisionProvider.notifier).bump();
   }
 

@@ -273,9 +273,6 @@ abstract final class ComponentLayout {
   // 토스트 (Figma `834:2088`): 흰 알약, 좌우 16, 간격 12, 체크 원 28, '확인' 터치 영역 32×44.
   // 시간(전체 3초 안에 나타남 → 머묾 → 사라짐)은 추정.
   static const toastTotal = Duration(milliseconds: 3000);
-
-  /// '되돌리기'처럼 버튼이 있는 토스트가 머무는 시간(누를 여유를 둔다).
-  static const toastWithActionTotal = Duration(milliseconds: 5000);
   static const toastFade = Duration(milliseconds: 250);
   static const toastGapAboveNav = 16.0;
   static const toastHeight = 64.0;
