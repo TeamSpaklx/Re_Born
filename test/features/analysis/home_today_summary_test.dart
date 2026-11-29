@@ -31,29 +31,4 @@ void main() {
     expect(summary.todayIntensity, 2);
     expect(summary.todayCount, 2);
   });
-
-  test('이번 주 막대 위 감정: 요일마다 그날 가장 최근 일기의 감정, 없는 날은 null', () {
-    final summary = buildHomeSummary(
-      nickname: '규리',
-      now: now,
-      entries: [
-        e(DateTime(2026, 11, 23, 8), Emotion.neutral, 1), // 월
-        e(DateTime(2026, 11, 23, 22), Emotion.love, 3), // 월(더 늦게)
-        e(DateTime(2026, 11, 25, 21), Emotion.sadness, 3), // 수
-        e(DateTime(2026, 11, 20, 21), Emotion.joy, 3), // 지난주 금
-      ],
-      todos: const [],
-    );
-    expect(summary.weeklyEmotion.dayEmotions, [
-      Emotion.love,
-      null,
-      Emotion.sadness,
-      null,
-      null,
-      null,
-      null,
-    ]);
-    expect(summary.todayEmotion, isNull);
-    expect(summary.todayCount, 0);
-  });
 }

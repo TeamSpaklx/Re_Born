@@ -1,5 +1,4 @@
 import '../../core/utils/dates.dart';
-import '../entries/models/emotion.dart';
 import '../entries/models/entry.dart';
 import '../home/models/weekly_emotion_flow.dart';
 
@@ -11,15 +10,8 @@ WeeklyEmotionFlow buildWeeklyEmotion(List<Entry> entries, DateTime today) {
   final monday = base.subtract(Duration(days: base.weekday - 1));
 
   final days = <double?>[];
-  final dayEmotions = <Emotion?>[];
   for (var i = 0; i < 7; i++) {
     final day = DateTime(monday.year, monday.month, monday.day + i);
-    Entry? latest;
-    for (final e in entries) {
-      if (dateOnly(e.createdAt) != day) continue;
-      if (latest == null || e.createdAt.isAfter(latest.createdAt)) latest = e;
-    }
-    dayEmotions.add(latest?.emotion);
     final scores = [
       for (final e in entries)
         if (dateOnly(e.createdAt) == day) e.score,
@@ -41,7 +33,6 @@ WeeklyEmotionFlow buildWeeklyEmotion(List<Entry> entries, DateTime today) {
       days: days,
       summary: '이번 주 기록이 쌓이면 흐름을 보여 드려요.',
       todayIndex: base.weekday - 1,
-      dayEmotions: dayEmotions,
     );
   }
 
@@ -85,6 +76,5 @@ WeeklyEmotionFlow buildWeeklyEmotion(List<Entry> entries, DateTime today) {
     summary: summary,
     summaryEmphasis: emphasis,
     todayIndex: base.weekday - 1,
-    dayEmotions: dayEmotions,
   );
 }

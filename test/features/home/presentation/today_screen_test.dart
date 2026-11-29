@@ -376,14 +376,9 @@ void main() {
     expect(button.height, 52);
   });
 
-  testWidgets('이번 주 막대 위에 그날 감정 캐릭터가 얹힌다', (tester) async {
+  testWidgets('이번 주 감정 흐름 제목은 분석 탭으로 간다고 읽힌다', (tester) async {
     useDesignScreen(tester);
     await pumpHome(tester);
-    // 샘플 기준 이번 주 월·화·수에 기록이 있다.
-    for (var i = 0; i < 3; i++) {
-      expect(find.byKey(Key('week-emotion-$i')), findsOneWidget);
-    }
-    expect(find.byKey(const Key('week-emotion-3')), findsNothing);
     expect(find.bySemanticsLabel('이번 주 감정 흐름, 분석 보기'), findsOneWidget);
   });
 
