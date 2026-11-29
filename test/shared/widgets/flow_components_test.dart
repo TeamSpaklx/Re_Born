@@ -83,16 +83,90 @@ void main() {
       DateTime? selected,
       ValueChanged<DateTime>? onSelected,
       ValueChanged<DateTime>? onMonthChanged,
+      VoidCallback? onToday,
     }) => MonthCalendar(
       month: month,
       selected: selected ?? today,
       today: today,
       onSelected: onSelected ?? (_) {},
       onMonthChanged: onMonthChanged ?? (_) {},
+      onToday: onToday,
+      earliest: DateTime(2025, 6),
       markerFor: (d) => d.day == 21
           ? const EmotionFace(emotion: Emotion.joy, size: 20)
           : null,
     );
+
+    testWidgets('격자를 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달, 이번 달에서 더 미래로는 안 간다', (
+      tester,
+    ) async {
+      final changed = <DateTime>[];
+      await pump(
+        tester,
+        calendar(month: DateTime(2026, 9), onMonthChanged: changed.add),
+      );
+      await tester.fling(
+        find.byKey(const Key('month-grid')),
+        const Offset(-300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      await tester.fling(
+        find.byKey(const Key('month-grid')),
+        const Offset(300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(changed, [DateTime(2026, 10), DateTime(2026, 8)]);
+
+      changed.clear();
+      await pump(
+        tester,
+        calendar(month: DateTime(2026, 10), onMonthChanged: changed.add),
+      );
+      await tester.fling(
+        find.byKey(const Key('month-grid')),
+        const Offset(-300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(changed, isEmpty, reason: '이번 달(10월)이라 다음 달로 못 간다');
+    });
+
+    testWidgets('제목을 누르면 년·월 시트가 열리고, 고른 달로 이동한다', (tester) async {
+      final changed = <DateTime>[];
+      await pump(
+        tester,
+        calendar(month: DateTime(2026, 10), onMonthChanged: changed.add),
+      );
+      await tester.tap(find.byKey(const Key('month-title')));
+      await tester.pumpAndSettle();
+      expect(find.text('언제로 갈까요?'), findsOneWidget);
+      expect(find.text('11월'), findsNothing, reason: '이번 달(10월) 뒤는 고를 수 없다');
+
+      // 월 휠을 아래로 세 칸 끌면 10월 → 7월.
+      await tester.drag(find.text('10월').last, const Offset(0, 120));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('month-picker-go')));
+      await tester.pumpAndSettle();
+      expect(changed, [DateTime(2026, 7)]);
+    });
+
+    testWidgets('다른 달을 볼 때만 "오늘"이 보이고, 누르면 onToday', (tester) async {
+      var todayTaps = 0;
+      await pump(
+        tester,
+        calendar(month: DateTime(2026, 10), onToday: () => todayTaps++),
+      );
+      expect(find.byKey(const Key('month-today')), findsNothing);
+
+      await pump(
+        tester,
+        calendar(month: DateTime(2026, 8), onToday: () => todayTaps++),
+      );
+      await tester.tap(find.byKey(const Key('month-today')));
+      expect(todayTaps, 1);
+    });
 
     testWidgets('제목·요일·날짜가 나오고 날짜 표시(마커)가 붙는다', (tester) async {
       await pump(tester, calendar(month: DateTime(2026, 10)));

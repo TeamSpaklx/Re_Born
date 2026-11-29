@@ -117,15 +117,22 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
     Future<void>.delayed(HomeLayout.suggestionSwapDelay, () {
       if (mounted) setState(() => _justAdded.remove(suggestion.id));
     });
-    await ref
-        .read(todoActionsProvider)
-        .add(
-          title: suggestion.title,
-          source: TodoSource.suggestion,
-          entryId: suggestion.entryId,
-          now: ref.read(clockProvider)(),
-        );
-    if (context.mounted) showAppToast(context, '체크리스트에 담았어요', success: true);
+    final actions = ref.read(todoActionsProvider);
+    final todo = await actions.add(
+      title: suggestion.title,
+      source: TodoSource.suggestion,
+      entryId: suggestion.entryId,
+      now: ref.read(clockProvider)(),
+    );
+    if (context.mounted) {
+      showAppToast(
+        context,
+        '체크리스트에 담았어요',
+        success: true,
+        actionLabel: '되돌리기',
+        onAction: () => actions.delete(todo.id),
+      );
+    }
   }
 
   /// 화면에 보일 제안: 새로 계산된 제안 앞에 방금 담은 카드를 제자리에 끼워 넣고 두 장으로 자른다.

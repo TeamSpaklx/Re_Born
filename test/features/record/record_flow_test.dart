@@ -6,6 +6,7 @@ import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/main_shell.dart';
 import 'package:reborn_app/core/providers/clock_provider.dart';
 import 'package:reborn_app/features/entries/models/emotion.dart';
+import 'package:reborn_app/features/entries/presentation/widgets/entry_card.dart';
 import 'package:reborn_app/features/record/presentation/record_form_screen.dart';
 import 'package:reborn_app/features/record/presentation/record_result_screen.dart';
 import 'package:reborn_app/features/todos/models/todo.dart';
@@ -93,6 +94,60 @@ void main() {
 
     expect(find.text('10월 21일 수요일'), findsOneWidget);
     expect(find.text('과제가 많아 지쳤다. 아무것도 하기 싫었다.'), findsWidgets);
+  });
+
+  testWidgets('목록: 그 달 일기만 보이고, 이전 달로 가면 그 달 일기가 보인다', (tester) async {
+    final container = await pumpApp(tester);
+    final all = await container.read(entriesRepositoryProvider).list();
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('목록'));
+    await tester.pumpAndSettle();
+
+    final october = all.where((e) => e.createdAt.month == 10).length;
+    expect(find.text('2026년 10월'), findsOneWidget);
+    expect(find.text('전체 $october'), findsOneWidget);
+    expect(find.text('9월 30일 수요일'), findsNothing, reason: '9월 일기는 안 보인다');
+
+    await tester.tap(find.bySemanticsLabel('이전 달'));
+    await tester.pumpAndSettle();
+    final september = all.where((e) => e.createdAt.month == 9).length;
+    expect(find.text('2026년 9월'), findsOneWidget);
+    expect(find.text('전체 $september'), findsOneWidget);
+    expect(find.text('9월 30일 수요일'), findsOneWidget);
+
+    // 달력과 같은 달을 본다.
+    await tester.tap(find.text('달력'));
+    await tester.pumpAndSettle();
+    expect(find.text('2026년 9월'), findsOneWidget);
+
+    // "오늘"을 누르면 이번 달로 돌아온다.
+    await tester.tap(find.byKey(const Key('month-today')));
+    await tester.pumpAndSettle();
+    expect(find.text('2026년 10월'), findsOneWidget);
+  });
+
+  testWidgets('목록: 감정 칩을 누르면 그 감정 일기만 보이고 "전체"로 돌아온다', (tester) async {
+    final container = await pumpApp(tester);
+    final october = (await container.read(entriesRepositoryProvider).list())
+        .where((e) => e.createdAt.month == 10)
+        .toList();
+    final sadness = october.where((e) => e.emotion == Emotion.sadness).toList();
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('목록'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('emotion-filter-sadness')));
+    await tester.pumpAndSettle();
+    expect(find.byType(EntryCard), findsNWidgets(sadness.length));
+
+    await tester.tap(find.byKey(const Key('emotion-filter-all')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(EntryCard, skipOffstage: false),
+      findsNWidgets(october.length),
+    );
   });
 
   testWidgets('기록 탭: 카드를 밀면 확인 팝업 뒤에 삭제된다', (tester) async {
@@ -231,6 +286,59 @@ void main() {
         (await container.read(entriesRepositoryProvider).list()).first;
     final added = todos.firstWhere((t) => t.entryId == saved.id);
     expect(added.source, TodoSource.suggestion);
+  });
+
+  testWidgets('결과 화면: 제안을 담은 뒤 토스트의 "되돌리기"를 누르면 체크리스트에서 빠진다', (tester) async {
+    final container = await pumpApp(tester);
+    await openRecordForm(tester);
+    await tester.enterText(find.byKey(const Key('record-body')), '과제가 많아 지쳤다');
+    await pickEmotionAndIntensity(tester);
+    await tapSave(tester);
+    final before =
+        (await container.read(todosRepositoryProvider).list()).length;
+
+    final firstSuggestion = find.byKey(const Key('ai-suggestion-0'));
+    await tester.tap(
+      find.descendant(of: firstSuggestion, matching: find.text('체크리스트에 담기')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      (await container.read(todosRepositoryProvider).list()).length,
+      before + 1,
+    );
+    expect(find.text('되돌리기'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('toast-action')));
+    await tester.pumpAndSettle();
+
+    expect(
+      (await container.read(todosRepositoryProvider).list()).length,
+      before,
+    );
+    expect(
+      find.descendant(of: firstSuggestion, matching: find.text('체크리스트에 담기')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('목록: 일기가 없는 달이면 "일기 쓰기"만 있고 떠 있는 "기록하기"는 숨는다', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('목록'));
+    await tester.pumpAndSettle();
+    expect(find.text('기록하기'), findsOneWidget);
+
+    // 샘플 일기는 9·10월뿐이라 8월은 비어 있다.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.bySemanticsLabel('이전 달'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('2026년 8월'), findsOneWidget);
+    expect(find.text('이 달에 쓴 일기가 없어요'), findsOneWidget);
+    expect(find.text('일기 쓰기'), findsOneWidget);
+    expect(find.text('기록하기'), findsNothing);
   });
 
   testWidgets('T-33: 위기 표현이면 안내를 보여 주고 저장은 그대로 진행한다', (tester) async {
