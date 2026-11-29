@@ -8,10 +8,14 @@ class WeeklyEmotionFlow {
     this.peakEmoji,
     this.summaryEmphasis,
     this.todayIndex,
+    this.weekOfMonth,
   }) : assert(days.length == 7, '월~일 7개');
 
-  /// "✦ 9월"의 9.
+  /// "✦ 9월"의 9. 이번 주가 두 달에 걸치면 목요일이 있는 달.
   final int month;
+
+  /// 그 달의 몇째 주인지(1~5). 있으면 "✦ 11월 넷째 주"로 보인다.
+  final int? weekOfMonth;
 
   /// 월~일 7개. 0.0~1.0이고 null이면 막대를 그리지 않는다.
   /// (값이 무엇의 수치인지는 백엔드와 정해야 한다: docs/FRONTEND.md)

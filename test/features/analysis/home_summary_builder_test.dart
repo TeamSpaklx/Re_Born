@@ -31,6 +31,7 @@ void main() {
       expect(flow.days[1], 0.5);
       expect(flow.days.sublist(2), everyElement(isNull));
       expect(flow.month, 10);
+      expect(flow.weekOfMonth, 4, reason: '10월 19~25일은 넷째 주');
       expect(flow.peakIndex, 0);
       expect(flow.peakEmoji, '😁');
     });

@@ -8,6 +8,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/centered_line.dart';
 import '../../../../shared/widgets/pressable.dart';
+import '../../../../core/utils/dates.dart';
 import '../../models/weekly_emotion_flow.dart';
 import '../../../../shared/widgets/tinted_svg.dart';
 
@@ -82,7 +83,9 @@ class WeeklyEmotionCard extends StatelessWidget {
                 child: CenteredLine(
                   height: 16,
                   child: Text(
-                    '✦ ${flow.month}월',
+                    flow.weekOfMonth == null
+                        ? '✦ ${flow.month}월'
+                        : '✦ ${flow.month}월 ${koreanOrdinal(flow.weekOfMonth!)} 주',
                     style: AppTextStyles.graphMonth.copyWith(
                       color: colors.textStrong,
                     ),

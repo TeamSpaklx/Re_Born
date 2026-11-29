@@ -9,6 +9,7 @@ WeeklyEmotionFlow buildWeeklyEmotion(List<Entry> entries, DateTime today) {
   final base = dateOnly(today);
   final monday = base.subtract(Duration(days: base.weekday - 1));
 
+  final week = weekOfMonth(base);
   final days = <double?>[];
   for (var i = 0; i < 7; i++) {
     final day = DateTime(monday.year, monday.month, monday.day + i);
@@ -29,7 +30,8 @@ WeeklyEmotionFlow buildWeeklyEmotion(List<Entry> entries, DateTime today) {
   ];
   if (recorded.isEmpty) {
     return WeeklyEmotionFlow(
-      month: today.month,
+      month: week.month,
+      weekOfMonth: week.week,
       days: days,
       summary: '이번 주 기록이 쌓이면 흐름을 보여 드려요.',
       todayIndex: base.weekday - 1,
@@ -69,7 +71,8 @@ WeeklyEmotionFlow buildWeeklyEmotion(List<Entry> entries, DateTime today) {
   }
 
   return WeeklyEmotionFlow(
-    month: today.month,
+    month: week.month,
+    weekOfMonth: week.week,
     days: days,
     peakIndex: peak,
     peakEmoji: emoji,
