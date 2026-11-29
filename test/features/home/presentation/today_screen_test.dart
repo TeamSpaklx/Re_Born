@@ -363,18 +363,15 @@ void main() {
     expect(label.style!.fontSize, 16);
   });
 
-  testWidgets('기록 카드(Before)에는 여우원숭이 자리에 감정 캐릭터 7개가 한 줄로 있다', (tester) async {
+  testWidgets('기록 카드(Before)에는 캐릭터 이미지가 버튼 위에 있다', (tester) async {
     useDesignScreen(tester);
     await pumpHome(tester);
 
     final card = tester.getRect(find.byType(RecordCardBefore));
-    for (final e in Emotion.values) {
-      final pick = tester.getRect(find.byKey(Key('home-emotion-${e.name}')));
-      // 카드 위에서 96~194 사이(예전 여우원숭이 자리), 버튼 위.
-      expect(pick.top - card.top, greaterThanOrEqualTo(96 - 0.5));
-      expect(pick.bottom - card.top, lessThanOrEqualTo(194 + 0.5));
-      expect(pick.width, greaterThanOrEqualTo(40), reason: '누르기 쉬운 폭');
-    }
+    final mascot = tester.getRect(find.byKey(const Key('home-record-mascot')));
+    expect(mascot.top - card.top, greaterThanOrEqualTo(96 - 0.5));
+    expect(mascot.bottom - card.top, lessThanOrEqualTo(194 + 0.5));
+    expect(mascot.center.dx, closeTo(card.center.dx, 0.5));
     final button = tester.getRect(
       find
           .ancestor(of: find.text('감정 기록하기'), matching: find.byType(Container))
@@ -388,6 +385,27 @@ void main() {
     useDesignScreen(tester);
     await pumpHome(tester);
     expect(find.bySemanticsLabel('이번 주 감정 흐름, 분석 보기'), findsOneWidget);
+  });
+
+  testWidgets('AI 코멘트 제안을 펼치고 접으면 나머지 제안이 나타난다', (tester) async {
+    useDesignScreen(tester);
+    await pumpHome(tester);
+
+    final toggle = find.byKey(const Key('home-suggestions-toggle'));
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text(latestSuggestions()[2]), findsNothing);
+
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(find.text('AI 코멘트 제안 접기'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text(latestSuggestions()[2]), findsOneWidget);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text(latestSuggestions()[2]), findsNothing);
+    expect(find.text('AI 코멘트 제안 펼치기'), findsOneWidget);
   });
 
   testWidgets('기록 전 카드는 어제까지 이어진 연속 기록을 알려 준다', (tester) async {
@@ -410,13 +428,17 @@ void main() {
     await pumpHome(tester);
 
     final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
-    // 내용 높이 1288(Figma 최신 프레임) − 화면 874에서, 없앤 관계 신호 묶음 170
-    // (제목 32 + 간격 12 + 카드 104 + 간격 22)만큼 짧아졌다.
+    // 기존 높이에 AI 코멘트 제안 펼치기 버튼과 위 간격이 추가됐다.
     const removedSignalSection = 32 + 12 + 104 + 22;
     expect(
       scrollable.position.maxScrollExtent,
       closeTo(
-        1288 - 874 - removedSignalSection + HomeLayout.graphDetailLineHeight,
+        1288 -
+            874 -
+            removedSignalSection +
+            HomeLayout.graphDetailLineHeight +
+            AppSpacing.space16 +
+            48,
         1,
       ),
     );
@@ -504,6 +526,11 @@ void main() {
       final barBottom = tester.getBottomLeft(find.byType(HomeTopBar)).dy;
       expect(tester.getTopLeft(spinner).dy, greaterThan(barBottom));
       expect(entries.calls, before + 1);
+      expect(
+        find.text(GreetingPool.format(0, '규리')),
+        findsNothing,
+        reason: '새로고침할 때 직전 문구와 다른 인사말을 고른다',
+      );
       // 새로고침 중에도 내용은 그대로 보인다.
       expect(find.byType(RecordCardBefore), findsOneWidget);
       expect(find.byType(HomeSkeleton), findsNothing);

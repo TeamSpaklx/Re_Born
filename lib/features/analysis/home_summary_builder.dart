@@ -54,7 +54,7 @@ HomeSummary buildHomeSummary({
     todayRecorded: latestToday != null,
     streak: calculateRecordStreak(entries.map((e) => e.createdAt), now),
     weeklyEmotion: buildWeeklyEmotion(entries, now),
-    suggestions: suggestions.take(2).toList(),
+    suggestions: suggestions,
     suggestionsDone: source != null && suggestions.isEmpty,
     todayEntryId: latestToday?.id,
     todayComment: latestToday?.feedback?.comment,

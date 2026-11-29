@@ -86,6 +86,8 @@ abstract final class AppAssets {
   /// 인트로 끝 화면의 기울어진 앱 화면 목업 (1295×1257, Figma 8877:1967 안의 이미지).
   static const startPreview = 'assets/images/onboarding/start_preview.png';
 
+  static const homeRecordMascot = 'assets/images/home_record_mascot.png';
+
   /// 감정 캐릭터 7종 (RebornMood 시안에서 캐릭터별로 잘라 번짐을 정리한 PNG, 320×320 투명 배경).
   static const _emotions = 'assets/images/emotions';
   static const emotionJoy = '$_emotions/joy.png';

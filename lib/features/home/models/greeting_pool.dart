@@ -20,7 +20,7 @@ abstract final class GreetingPool {
       messages[index % messages.length].replaceAll('{n}', nickname);
 }
 
-/// 앱을 켤 때 한 번 뽑는 인사말 번호. 같은 실행 동안은 바뀌지 않아 화면이 다시 그려져도 깜빡이지 않는다.
+/// 앱을 켤 때 뽑는 첫 인사말 번호. 이후 새로고침은 HomeGreeting이 다른 문구를 고른다.
 final greetingIndexProvider = Provider<int>(
   (ref) => Random().nextInt(GreetingPool.messages.length),
 );

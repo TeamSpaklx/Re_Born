@@ -3,6 +3,12 @@ import 'package:flutter/animation.dart';
 /// 움직임의 길이와 곡선. 화면 코드에 `Duration(milliseconds: …)`를 직접 쓰지 않고 이 값을 쓴다
 /// (docs/DESIGN_SYSTEM.md 5장). 값은 토스 같은 앱의 느낌(짧고 부드러움)을 참고한 **추정**이다.
 abstract final class AppMotion {
+  /// 홈 인사말: 글자마다 시작을 늦추고 흐림을 걷어 낸다.
+  static const greetingLetter = Duration(milliseconds: 400);
+  static const greetingStagger = Duration(milliseconds: 25);
+  static const greetingBlur = 6.0;
+  static const greetingTravel = 12.0;
+
   /// 눌림 반응(불투명도).
   static const press = Duration(milliseconds: 100);
 

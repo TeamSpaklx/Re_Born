@@ -78,6 +78,8 @@ class _HomeContent extends ConsumerStatefulWidget {
 
 class _HomeContentState extends ConsumerState<_HomeContent> {
   final _scrollController = ScrollController();
+  int _greetingRevision = 0;
+  bool _suggestionsExpanded = false;
 
   /// 방금 담은 제안: 채워진 원을 잠깐 보여 준 뒤 목록에서 뺀다(자리 번호와 함께 보관).
   final _justAdded = <String, ({ActionSuggestion suggestion, int slot})>{};
@@ -135,7 +137,7 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
     }
   }
 
-  /// 화면에 보일 제안: 새로 계산된 제안 앞에 방금 담은 카드를 제자리에 끼워 넣고 두 장으로 자른다.
+  /// 화면에 보일 제안: 새로 계산된 제안 앞에 방금 담은 카드를 제자리에 끼워 넣는다.
   List<ActionSuggestion> _visibleSuggestions() {
     final shown = [...summary.suggestions];
     final kept = _justAdded.values.toList()
@@ -143,13 +145,14 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
     for (final k in kept) {
       shown.insert(k.slot.clamp(0, shown.length), k.suggestion);
     }
-    return shown.take(2).toList();
+    return shown;
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     const margin = EdgeInsets.symmetric(horizontal: AppSpacing.pageMargin);
+    final suggestions = _visibleSuggestions();
 
     Widget card(Widget child) => Padding(padding: margin, child: child);
 
@@ -168,7 +171,12 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
               pinned: true,
               delegate: _TopBarSpace(HomeTopBar.heightOf(context)),
             ),
-            AppRefreshControl(onRefresh: widget.onRefresh),
+            AppRefreshControl(
+              onRefresh: () {
+                setState(() => _greetingRevision++);
+                return widget.onRefresh();
+              },
+            ),
             SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,6 +185,7 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                   HomeGreeting(
                     today: summary.today,
                     nickname: summary.nickname,
+                    revision: _greetingRevision,
                   ),
                   const SizedBox(height: HomeLayout.greetingToRecordCard),
                   card(
@@ -199,8 +208,6 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                             streak: summary.streak.current,
                             // 기록 탭을 거치지 않고 작성 화면을 바로 연다.
                             onRecord: () => context.push(AppRoutes.recordNew),
-                            onPick: (e) =>
-                                context.push(AppRoutes.recordNewWith(e)),
                           ),
                   ),
                   const SizedBox(height: HomeLayout.recordCardToGraph),
@@ -217,7 +224,7 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                     onTitleTap: () => context.go(AppRoutes.checklist),
                   ),
                   const SizedBox(height: HomeLayout.sectionTitleToCard),
-                  if (_visibleSuggestions().isEmpty)
+                  if (suggestions.isEmpty)
                     card(
                       summary.suggestionsDone
                           ? _SuggestionsDone(
@@ -231,7 +238,7 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                               ),
                             ),
                     ),
-                  for (final (i, s) in _visibleSuggestions().indexed) ...[
+                  for (final (i, s) in suggestions.take(2).indexed) ...[
                     if (i > 0) const SizedBox(height: AppSpacing.actionCardGap),
                     card(
                       AnimatedSwitcher(
@@ -244,6 +251,59 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                               context.push(AppRoutes.recordDetail(s.entryId)),
                           onAdd: () => _add(context, ref, s, i),
                         ),
+                      ),
+                    ),
+                  ],
+                  if (suggestions.length > 2) ...[
+                    const SizedBox(height: AppSpacing.space16),
+                    card(
+                      CtaButton(
+                        key: const Key('home-suggestions-toggle'),
+                        label: _suggestionsExpanded
+                            ? 'AI 코멘트 제안 접기'
+                            : 'AI 코멘트 제안 펼치기',
+                        height: 48,
+                        variant: CtaVariant.secondary,
+                        onPressed: () => setState(
+                          () => _suggestionsExpanded = !_suggestionsExpanded,
+                        ),
+                      ),
+                    ),
+                    ClipRect(
+                      child: AnimatedSize(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : AppMotion.normal,
+                        curve: AppMotion.enter,
+                        alignment: Alignment.topCenter,
+                        child: _suggestionsExpanded
+                            ? Padding(
+                                padding: const EdgeInsets.only(
+                                  top: AppSpacing.actionCardGap,
+                                ),
+                                child: Column(
+                                  children: [
+                                    for (final (i, s)
+                                        in suggestions.indexed.skip(2)) ...[
+                                      if (i > 2)
+                                        const SizedBox(
+                                          height: AppSpacing.actionCardGap,
+                                        ),
+                                      card(
+                                        ActionSuggestionCard(
+                                          key: ValueKey(s.id),
+                                          suggestion: s,
+                                          onTap: () => context.push(
+                                            AppRoutes.recordDetail(s.entryId),
+                                          ),
+                                          onAdd: () => _add(context, ref, s, i),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              )
+                            : const SizedBox(width: double.infinity),
                       ),
                     ),
                   ],

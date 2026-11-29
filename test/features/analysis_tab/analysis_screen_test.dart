@@ -70,6 +70,17 @@ void main() {
     for (final l in IntensityLevel.values) {
       expect(find.text('${l.value} ${l.label}'), findsOneWidget);
     }
+    final guideButton = find.byKey(const Key('analysis-intensity-guide'));
+    await tester.ensureVisible(guideButton);
+    await tester.pumpAndSettle();
+    await tester.tap(guideButton);
+    await tester.pumpAndSettle();
+    expect(find.text('감정 강도 기준표'), findsOneWidget);
+    for (final level in IntensityLevel.values) {
+      expect(find.text(level.description), findsOneWidget);
+    }
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
     expect(find.text('최근 AI 코멘트'), findsOneWidget);
     // 최근 1주: 공부·학교를 고른 날이 힘들었다(평균 −3.5).
     expect(find.byKey(const Key('factor-stats')), findsOneWidget);
