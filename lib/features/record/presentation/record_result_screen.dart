@@ -19,7 +19,7 @@ import '../../entries/presentation/widgets/emotion_face.dart';
 
 /// 일기를 저장한 직후 화면: 고른 감정·강도 요약과 AI 코멘트(받는 중 → 도착), 행동 제안.
 /// 제안은 바로 체크리스트에 담을 수 있다. "확인"을 누르면 원래 탭으로 돌아간다.
-/// 열리면 맨 위에서 체크 애니메이션([SuccessBurst])이 한 번 재생되고, 그 사이 아래 카드들이
+/// 열리면 제목 옆에서 체크 애니메이션([SuccessBurst])이 한 번 재생되고, 그 사이 아래 카드들이
 /// 살짝 올라오며 나타난다('동작 줄이기'면 바로 보임). 이 화면은 새 기록 저장 직후에만 온다.
 class RecordResultScreen extends ConsumerStatefulWidget {
   const RecordResultScreen({super.key, required this.entryId});
@@ -96,6 +96,12 @@ class _RecordResultScreenState extends ConsumerState<RecordResultScreen>
     return PageScaffold(
       title: '오늘의 마음을\n기록했어요',
       largeTitle: true,
+      // 제목 옆에서 체크가 한 번 그려진다.
+      titleTrailing: const SuccessBurst(
+        key: Key('record-success'),
+        size: 80,
+        semanticLabel: '오늘의 마음을 저장했어요',
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageMargin,
@@ -106,13 +112,6 @@ class _RecordResultScreenState extends ConsumerState<RecordResultScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Center(
-              child: SuccessBurst(
-                key: Key('record-success'),
-                semanticLabel: '오늘의 마음을 저장했어요',
-              ),
-            ),
-            const SizedBox(height: AppSpacing.space16),
             _rise(
               0.3,
               AppCard.white(
