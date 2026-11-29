@@ -44,7 +44,6 @@ abstract final class AppAssets {
 
   // 전체 탭 설정 행 아이콘 (Iconsax Linear).
   static const ixMessageText = '$_icons/ix_message_text.svg';
-  static const ixCall = '$_icons/ix_call.svg';
   static const ixLock = '$_icons/ix_lock.svg';
   static const ixNotification = '$_icons/ix_notification.svg';
   static const ixMoon = '$_icons/ix_moon.svg';

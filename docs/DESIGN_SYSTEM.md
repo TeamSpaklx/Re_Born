@@ -208,7 +208,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 
 ## 6. 아이콘·일러스트
 
-- **아이콘:** 하단 탭 홈·분석(`chart-line-up`)·기록은 Phosphor(fill), 마이는 Figma `account_circle`. **앱에 새 아이콘이 필요하면 Iconsax(Linear)를 씁니다**: Iconsax 공개 저장소(`lusaxweb/iconsax`)의 SVG를 받아 `assets/icons/ui/ix_*.svg`로 넣고 `AppAssets`에 상수를 추가합니다(아이콘 패키지는 쓰지 않음). 지금 쓰는 것: add, edit, camera, gallery, eye, eye-off, trash, setting, 그리고 마이 탭 설정 행의 lock, notification, moon, message-text(AI 코멘트 말투), logout, profile-delete, call(도움받을 곳), 설정 행 꺾쇠 arrow-right-1. 크기 20(행 화살표·체크), 24(체크 원), 28(탭·벨).
+- **아이콘:** 하단 탭 홈·분석(`chart-line-up`)·기록은 Phosphor(fill), 마이는 Figma `account_circle`. **앱에 새 아이콘이 필요하면 Iconsax(Linear)를 씁니다**: Iconsax 공개 저장소(`lusaxweb/iconsax`)의 SVG를 받아 `assets/icons/ui/ix_*.svg`로 넣고 `AppAssets`에 상수를 추가합니다(아이콘 패키지는 쓰지 않음). 지금 쓰는 것: add, edit, camera, gallery, eye, eye-off, trash, setting, 그리고 마이 탭 설정 행의 lock, notification, moon, message-text(AI 코멘트 말투), logout, profile-delete, 설정 행 꺾쇠 arrow-right-1. 크기 20(행 화살표·체크), 24(체크 원), 28(탭·벨).
 - **마스코트(여우원숭이, `AppAssets.mascotLemur`):** 홈 기록 카드(버튼 뒤에서 얼굴만), 빈·오류 상태(120×120, `EmptyState(showMascot: true)`).
 - **감정 캐릭터 7종:** `assets/images/emotions/`의 PNG(`AppAssets.emotionImages`)를 `EmotionFace`로 그립니다(달력 20, 카드 44, 상세 64, 선택 격자 칸). 정식 에셋이 오면 같은 파일 이름으로 교체합니다.
 - 이모지는 쓰지 않습니다(8장 글자 규칙).
@@ -314,7 +314,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 - 버튼은 동사형 2~6자("저장", "감정 기록하기", "다시 시도"). 취소는 "취소" 또는 "나중에".
 - 오류는 원인보다 **다음 행동**: "불러오지 못했어요 / 잠시 뒤에 다시 시도해 주세요".
 - 부정 감정이나 위기 표현은 평가하지 않고 곁에 있는 말투로("마음이 많이 힘드신 것 같아요").
-- 알림·잠금 화면 문구에는 일기 본문을 넣지 않습니다. 의료·상담 서비스가 아니라는 안내를 설정 화면 하단과 위기 안내(마이 > 도움받을 곳)에 둡니다.
+- 알림·잠금 화면 문구에는 일기 본문을 넣지 않습니다. 의료·상담 서비스가 아니라는 안내를 설정 화면 하단과 위기 안내(기록 저장 시 시트)에 둡니다.
 
 ### 접근성
 - 눌리는 모든 요소는 44×44 이상. 시각 크기가 작으면 투명 영역으로 확장(`AppToggle`, `AppTextButton`).

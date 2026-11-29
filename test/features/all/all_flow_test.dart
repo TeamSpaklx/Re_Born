@@ -74,12 +74,13 @@ void main() {
     expect(find.text('체크리스트'), findsNothing);
     expect(find.byKey(const Key('todo-title')), findsNothing);
     // 설정은 카드 밖 소제목으로 묶인다(레퍼런스 설정 화면 구조).
-    for (final title in ['앱 사용', 'AI 코멘트', '계정', '도움']) {
+    for (final title in ['앱 사용', 'AI 코멘트', '계정']) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
     // 동의 관련 항목은 없앴다(2026-11-28 회의).
     expect(find.text('개인정보 보호 및 보안'), findsNothing);
     expect(find.text('동의 관리'), findsNothing);
+    expect(find.text('도움받을 곳'), findsNothing);
     expect(find.byKey(const Key('app-lock')), findsOneWidget);
   });
 
@@ -100,19 +101,6 @@ void main() {
     final settings = await container.read(settingsRepositoryProvider).get();
     expect(settings.commentTone, CommentTone.plain);
     expect(find.text('담백하게'), findsOneWidget);
-  });
-
-  testWidgets('도움받을 곳을 누르면 위기 상담 연락처가 열린다', (tester) async {
-    await pumpAll(tester);
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('open-help')),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.byKey(const Key('open-help')));
-    await tester.pumpAndSettle();
-    expect(find.text('자살예방 상담전화'), findsOneWidget);
-    expect(find.text('109'), findsOneWidget);
   });
 
   testWidgets('F-11: 기록 전체 삭제는 확인 후 일기를 지우고 체크리스트는 남긴다', (tester) async {

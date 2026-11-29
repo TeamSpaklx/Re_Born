@@ -14,7 +14,6 @@ import '../../../../shared/widgets/settings_group.dart';
 import '../../../auth/presentation/auth_providers.dart';
 import '../../../ai_comment/models/ai_feedback.dart';
 import '../../../notifications/presentation/notifications_providers.dart';
-import '../../../record/presentation/crisis_notice.dart';
 import '../../../security/presentation/app_lock_controller.dart';
 import '../../../settings/presentation/settings_providers.dart';
 
@@ -22,7 +21,6 @@ import '../../../settings/presentation/settings_providers.dart';
 /// - 앱 사용: 알림, 알림 설정, 화면 모드(기기 설정 / 라이트 / 다크), 앱 잠금
 /// - AI 코멘트: 말투(다정하게 / 담백하게)
 /// - 계정: 로그아웃, 기록 전체 삭제(확인 팝업), 계정 삭제(재인증 화면)
-/// - 도움: 도움받을 곳(위기 상담 연락처)
 /// 맨 아래에 의료 서비스 아님 안내.
 class SettingsSection extends ConsumerWidget {
   const SettingsSection({super.key});
@@ -108,15 +106,6 @@ class SettingsSection extends ConsumerWidget {
     await ref.read(settingsActionsProvider).saveCommentTone(picked);
   }
 
-  void _openHelp(BuildContext context) {
-    showAppBottomSheet<void>(
-      context,
-      title: '도움받을 곳',
-      message: '힘든 마음이 계속되면 혼자 견디지 말고 전문 기관에 이야기해 보세요.',
-      builder: (context) => const CrisisContacts(),
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
@@ -188,18 +177,6 @@ class SettingsSection extends ConsumerWidget {
               iconAsset: AppAssets.ixProfileDelete,
               title: '계정 삭제',
               onTap: () => context.push(AppRoutes.accountDelete),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.space24),
-        SettingsGroup(
-          title: '도움',
-          children: [
-            SettingsRow.link(
-              key: const Key('open-help'),
-              iconAsset: AppAssets.ixCall,
-              title: '도움받을 곳',
-              onTap: () => _openHelp(context),
             ),
           ],
         ),
