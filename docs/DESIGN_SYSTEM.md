@@ -282,7 +282,9 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `EmotionFace` | `features/entries/.../emotion_face.dart` | 감정 캐릭터 이미지 7종 |
 | `CharacterAvatar` · `UserAvatar` | `shared/widgets/` | 캐릭터 기반 임시 프로필 · 사용자 사진/기본 캐릭터 |
 | `EmotionPicker`, `EmotionRatioBar` | `emotion_picker.dart` | 기록 작성의 감정 선택(4열×2행), 감정 비율 막대 |
-| `MonthCalendar` | `shared/widgets/month_calendar.dart` | 기록 탭 달력(날짜 아래 마커, 미래 날짜 비활성) |
+| `MonthCalendar` | `shared/widgets/month_calendar.dart` | 기록 탭 달력(날짜 아래 마커 28, 미래 날짜 비활성). 격자를 좌우로 밀면(300px/s 이상) 이전·다음 달, 미래 달은 막음. 바뀔 때 민 방향에서 0.25만큼 밀려 들어오며 서서히 나타남(`AppMotion.normal`, 동작 줄이기면 즉시) |
+| `MonthHeader` | `shared/widgets/month_header.dart` | 달 머리줄 `<` · "2026년 11월 ▾" · `>`(각 44). 제목을 누르면 년·월 시트, 다른 달을 볼 때만 오른쪽에 "오늘"(`brand` 글자 버튼). 달력과 기록 목록이 같이 씀 |
+| 년·월 고르기 시트 | `showAppMonthPickerSheet` (`app_month_picker_sheet.dart`) | 시각 선택 시트와 같은 모양: 년 · 월 휠(행 40, 가운데 선택 줄 `chip`) + "이동" 버튼(52). 가장 이른 일기 달~이번 달만 고를 수 있음. 추정 디자인 |
 | `DonutChart` | `donut_chart.dart` | 감정 분포(지금은 갤러리에서만) |
 | `EmotionLineChart` | `shared/widgets/emotion_line_chart.dart` | 분석 탭 감정 수치 곡선(−5~+5, 0 기준선). 선·영역은 회색(`iconMuted`), 마지막 점과 값만 `brand` |
 | `AiFeedbackCard` | `features/ai_comment/presentation/ai_feedback_card.dart` | AI 코멘트(받는 중·실패/다시 분석·코멘트+제안 담기). 결과 화면·기록 상세 |
