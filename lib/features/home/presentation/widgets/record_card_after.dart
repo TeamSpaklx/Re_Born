@@ -42,7 +42,7 @@ class RecordCardAfter extends StatelessWidget {
         ? streak.current
         : streak.longest;
 
-    return AppCard.pink(
+    return AppCard.white(
       height: HomeLayout.recordCardHeightAfter,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.recordCardPadding,
@@ -84,10 +84,7 @@ class RecordCardAfter extends StatelessWidget {
               ),
               children: [
                 const TextSpan(text: '오늘도 기록 완료!\n'),
-                TextSpan(
-                  text: '${streak.current}',
-                  style: TextStyle(color: colors.brand),
-                ),
+                TextSpan(text: '${streak.current}'),
                 const TextSpan(text: '일 연속 마음을 기록하고 있어요.'),
               ],
             ),
@@ -97,9 +94,11 @@ class RecordCardAfter extends StatelessWidget {
             _CommentBubble(comment: comment, pending: commentPending),
           ],
           const SizedBox(height: _gap),
+          // 기록은 이미 마쳤으니 보조 버튼(회색)으로 둔다. 화면의 채운 핑크는 인증 마크 하나만.
           CtaButton(
             label: '오늘 기록 보기',
             height: HomeLayout.ctaButtonHeightAfter,
+            variant: CtaVariant.secondary,
             onPressed: onViewToday,
           ),
           if (HomeLayout.showAttendance) ...[
@@ -234,7 +233,7 @@ class _CommentBubble extends StatelessWidget {
         vertical: AppSpacing.space12,
       ),
       decoration: BoxDecoration(
-        color: colors.cardWhite,
+        color: colors.background,
         borderRadius: BorderRadius.circular(AppRadii.card - 8),
       ),
       child: Column(
@@ -242,7 +241,7 @@ class _CommentBubble extends StatelessWidget {
         children: [
           Text(
             'AI 코멘트',
-            style: AppTextStyles.caption.copyWith(color: colors.brand),
+            style: AppTextStyles.caption.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: 4),
           Text(

@@ -181,7 +181,7 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: colors.brand,
+                    color: colors.cta,
                     shape: BoxShape.circle,
                     border: Border.all(color: colors.cardWhite, width: 2),
                   ),

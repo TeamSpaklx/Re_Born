@@ -160,7 +160,7 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
                   alignment: Alignment.centerLeft,
                   heightFactor: 1,
                   widthFactor: rate / 100,
-                  child: ColoredBox(color: colors.brand),
+                  child: ColoredBox(color: colors.iconMuted),
                 ),
               ],
             ),
@@ -186,7 +186,12 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
             const SizedBox(width: AppSpacing.space8),
             SizedBox(
               width: 72,
-              child: CtaButton(label: '추가', height: 52, onPressed: _add),
+              child: CtaButton(
+                label: '추가',
+                height: 52,
+                variant: CtaVariant.secondary,
+                onPressed: _add,
+              ),
             ),
           ],
         ),

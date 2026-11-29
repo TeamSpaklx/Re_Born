@@ -21,19 +21,20 @@ void main() {
     const c = AppColors.light;
 
     test('주요 색', () {
-      expect(c.brand, const Color(0xFFFF6090));
-      expect(c.cta, const Color(0xFFFF6090));
+      // 2026-11-29 디자인 리뷰: 글자·버튼 대비 4.5:1을 맞추려고 Figma #FF6090에서 진하게 바꿨다.
+      expect(c.brand, const Color(0xFFBE3763));
+      expect(c.cta, const Color(0xFFBE3763));
       expect(c.cardPink, const Color(0xFFFEDAE5));
       expect(c.cardBorder, const Color(0xFFEEE6E9));
       expect(c.attendancePanel, const Color(0xFFFFB2CA));
       expect(c.background, const Color(0xFFF2F2F4));
-      expect(c.recordCardSubtitle, const Color(0xFF7D8492));
+      expect(c.recordCardSubtitle, const Color(0xFF5F6672));
       expect(c.ctaSoft, const Color(0xFFFFAFC7));
       expect(c.onCtaSoft, const Color(0xFF000000));
-      expect(c.barStrong, const Color(0xFFD94F79));
-      expect(c.barMid, const Color(0xFFFF80A6));
-      expect(c.barLight, const Color(0xFFFFB3CA));
-      expect(c.ctaPrimary, const Color(0xFFFF80A6));
+      expect(c.barStrong, const Color(0xFFBE3763));
+      expect(c.barMid, const Color(0xFF8C929E));
+      expect(c.barLight, const Color(0xFF8C929E));
+      expect(c.ctaPrimary, const Color(0xFFBE3763));
       expect(c.toggleOn, const Color(0xFFFFAFC7));
       expect(c.segmentTrack, const Color(0xFFFFFFFF));
       expect(c.segmentSelected, const Color(0xFFF2F2F4));
@@ -42,11 +43,11 @@ void main() {
       expect(c.sheetRowText, const Color(0xFF4B5260));
       expect(c.toastBorder, const Color(0xFFE9E9EE));
       expect(c.toastText, const Color(0xFF22232A));
-      expect(c.toastAccent, const Color(0xFFD94F79));
+      expect(c.toastAccent, const Color(0xFFBE3763));
       expect(c.toastCheckFill, const Color(0xFFFBE8EF));
       expect(c.skeleton, const Color(0xFFE4E4E4));
-      expect(c.emptyText, const Color(0xFFB3B3B3));
-      expect(c.danger, const Color(0xFFE5484D));
+      expect(c.emptyText, const Color(0xFF5F6672));
+      expect(c.danger, const Color(0xFFD1242F));
       expect(c.dangerTile, const Color(0xFFFDECEE));
     });
 
@@ -61,8 +62,8 @@ void main() {
       expectRgba(c.toggleOff, 60, 60, 67, 0.3);
       expectRgba(c.scrim, 0, 0, 0, 0.5);
       expectRgba(c.topBarTint, 255, 255, 255, 0.1);
-      expectRgba(c.textSecondary, 76, 83, 95, 0.8);
-      expectRgba(c.textDate, 68, 68, 68, 0.6);
+      expectRgba(c.textSecondary, 95, 102, 114, 1);
+      expectRgba(c.textDate, 68, 68, 68, 0.8);
       expectRgba(c.iconTile, 217, 217, 217, 0.5);
       expectRgba(c.gridLine, 160, 167, 180, 0.5);
       expectRgba(c.onAttendancePanel, 255, 255, 255, 0.8);
@@ -281,7 +282,7 @@ void main() {
     });
 
     test('그래프 막대는 6개이고 간격이 일정하다', () {
-      expect(GraphLayout.barLefts, hasLength(6));
+      expect(GraphLayout.barLefts, hasLength(7), reason: '월~일 일곱 칸');
       for (var i = 1; i < GraphLayout.barLefts.length; i++) {
         expect(
           GraphLayout.barLefts[i] - GraphLayout.barLefts[i - 1],
@@ -330,7 +331,7 @@ void main() {
           ),
         ),
       );
-      expect(read.brand, const Color(0xFFFF6090));
+      expect(read.brand, const Color(0xFFBE3763));
     });
   });
 
@@ -365,13 +366,37 @@ void main() {
       expect(dark.splashBackground, dark.background);
     });
 
-    test('브랜드·감정·카카오 색은 라이트와 같다', () {
-      expect(dark.brand, light.brand);
+    test('버튼·감정·카카오 색은 라이트와 같다(글자용 brand만 다크에서 밝다)', () {
+      expect(dark.cta, light.cta);
       expect(dark.ctaPrimary, light.ctaPrimary);
       expect(dark.ctaSoft, light.ctaSoft);
       expect(dark.kakaoYellow, light.kakaoYellow);
       expect(dark.emotionJoy, light.emotionJoy);
       expect(dark.emotionSadness, light.emotionSadness);
+    });
+
+    test('라이트·다크 모두 글자·버튼 글자 명암비가 4.5:1 이상이다', () {
+      // 반투명 색은 아래 면과 섞은 색으로 잰다.
+      Color over(Color top, Color bottom) => Color.alphaBlend(top, bottom);
+      for (final p in [light, dark]) {
+        for (final bg in [p.background, p.cardWhite]) {
+          expect(contrast(over(p.textSecondary, bg), bg), greaterThan(4.5));
+          expect(contrast(over(p.textDate, bg), bg), greaterThan(4.5));
+          expect(contrast(p.brand, bg), greaterThan(4.5), reason: '핑크 글자');
+          expect(contrast(p.danger, bg), greaterThan(4.5), reason: '빨간 글자');
+          expect(contrast(p.emptyText, bg), greaterThan(4.5));
+        }
+        expect(contrast(p.onCta, p.cta), greaterThan(4.5), reason: '버튼 글자');
+        expect(contrast(p.onCta, p.ctaPrimary), greaterThan(4.5));
+        expect(
+          contrast(p.navActive, over(p.navFill, p.background)),
+          greaterThan(4.5),
+          reason: '선택된 탭 라벨',
+        );
+        // 그래프 막대는 그림이라 3:1.
+        expect(contrast(p.barMid, p.cardWhite), greaterThan(3));
+        expect(contrast(p.barStrong, p.cardWhite), greaterThan(3));
+      }
     });
 
     test('주요 글자는 배경과 명암비 4.5:1 이상이다', () {

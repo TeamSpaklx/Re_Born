@@ -109,7 +109,9 @@ abstract final class GraphLayout {
   static const barWidth = 27.437;
 
   /// 막대 x 좌표(월~일). 간격은 47.76.
-  static const barLefts = [20.0, 67.76, 115.52, 163.28, 211.04, 258.8];
+  /// 막대 왼쪽 x(월~일). Figma 샘플은 일요일 막대가 없어 6개였는데, 일요일 기록도 보여야 해서
+  /// 같은 간격(47.76)으로 7번째(306.56)를 더했다(2026-11-29, 추정).
+  static const barLefts = [20.0, 67.76, 115.52, 163.28, 211.04, 258.8, 306.56];
 
   /// 막대가 서는 바닥선 y (카드 안쪽), 선 x=18, 폭 314. 위쪽 격자선 3개(y 61/82/103)는 최신 안에서 숨겨져 있다.
   static const baselineY = 124.0;
@@ -119,12 +121,6 @@ abstract final class GraphLayout {
   /// 막대가 서는 바닥 y와 가장 높은 막대(금요일 예시)의 높이.
   static const barBottomY = 126.0;
   static const maxBarHeight = 75.806;
-
-  /// 막대 색 구간(값 0~1): 이 값 이하는 진한 색, 그다음 이 값 이하는 중간 색, 그 위는 연한 색.
-  /// Figma(`8632:1470`)에 규칙이 없어 샘플 막대(월·화·목 ≤0.48 진함, 수·토 0.63~0.87 중간,
-  /// 금 1.0 연함)에서 정했다. (추정, 확인 필요)
-  static const barStrongMax = 0.5;
-  static const barMidMax = 0.9;
 
   static const weekdayLabelY = 135.5;
 

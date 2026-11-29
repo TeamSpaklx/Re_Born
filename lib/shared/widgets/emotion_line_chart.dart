@@ -15,7 +15,7 @@ class ChartPoint {
 /// 감정 수치 곡선 그래프 (SPEC F-09). 패키지 없이 직접 그린다.
 /// 세로축은 [min]~[max]이고 가운데(0)에 기준선을 긋는다. 점이 1개면 가운데 한 점만,
 /// 여러 개면 날짜 간격에 맞춰 부드러운 곡선으로 잇고 선 아래를 옅게 채운다.
-/// 마지막 점은 크게 그리고 값을 위에 적는다.
+/// 선은 회색이고, 마지막 점은 크게 강조색으로 그리고 값을 위에 적는다.
 class EmotionLineChart extends StatelessWidget {
   const EmotionLineChart({
     super.key,
@@ -42,7 +42,8 @@ class EmotionLineChart extends StatelessWidget {
           points: points,
           min: min,
           max: max,
-          line: colors.brand,
+          line: colors.iconMuted,
+          accent: colors.brand,
           grid: colors.gridLine,
           label: colors.textSecondary,
           background: colors.cardWhite,
@@ -58,6 +59,7 @@ class _ChartPainter extends CustomPainter {
     required this.min,
     required this.max,
     required this.line,
+    required this.accent,
     required this.grid,
     required this.label,
     required this.background,
@@ -67,6 +69,9 @@ class _ChartPainter extends CustomPainter {
   final double min;
   final double max;
   final Color line;
+
+  /// 마지막 점과 그 값(지금 상태)만 강조색으로 그린다.
+  final Color accent;
   final Color grid;
   final Color label;
   final Color background;
@@ -127,7 +132,7 @@ class _ChartPainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [line.withValues(alpha: 0.22), line.withValues(alpha: 0)],
+            colors: [line.withValues(alpha: 0.12), line.withValues(alpha: 0)],
           ).createShader(plot),
       );
     }
@@ -148,11 +153,11 @@ class _ChartPainter extends CustomPainter {
       }
     }
     final end = offsets.last;
-    canvas.drawCircle(end, 6, Paint()..color = line.withValues(alpha: 0.25));
-    canvas.drawCircle(end, 4.5, Paint()..color = line);
+    canvas.drawCircle(end, 6, Paint()..color = accent.withValues(alpha: 0.25));
+    canvas.drawCircle(end, 4.5, Paint()..color = accent);
     canvas.drawCircle(end, 2, Paint()..color = background);
     final valueText = _format(points.last.value);
-    final tp = _layout(valueText, line, 12, FontWeight.w700);
+    final tp = _layout(valueText, accent, 12, FontWeight.w700);
     tp.paint(
       canvas,
       Offset(
@@ -221,6 +226,7 @@ class _ChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _ChartPainter old) =>
       old.points != points ||
       old.line != line ||
+      old.accent != accent ||
       old.min != min ||
       old.max != max;
 }

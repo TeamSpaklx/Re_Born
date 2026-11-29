@@ -71,6 +71,19 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
     super.dispose();
   }
 
+  /// 아직 채우지 않은 항목 안내. 다 채웠으면 null.
+  String? get _missingLabel {
+    final parts = [
+      if (_emotion == null) '감정',
+      if (_intensity == null) '강도',
+      if (_body.text.trim().isEmpty) '내용',
+    ];
+    if (parts.isEmpty) return null;
+    // 마지막 낱말 받침에 맞춰 을/를(강도 → 를, 감정·내용 → 을).
+    final particle = parts.last == '강도' ? '를' : '을';
+    return '${parts.join('·')}$particle 채워 주세요';
+  }
+
   /// 처음(새 기록이면 빈 값, 수정이면 불러온 값)과 달라졌는지. 달라졌으면 나갈 때 묻는다.
   bool get _dirty {
     final editing = _editing;
@@ -220,9 +233,27 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
           ],
         ),
       ),
-      bottom: BottomCtaBar(
-        label: _saving ? '저장 중…' : '저장',
-        onPressed: _saving ? null : _save,
+      // 감정·강도·본문을 다 채워야 눌린다. 비활성일 때는 무엇이 남았는지 버튼 아래에 알려 준다.
+      bottom: ListenableBuilder(
+        listenable: _body,
+        builder: (context, _) {
+          final missing = _missingLabel;
+          return BottomCtaBar(
+            key: const Key('record-save'),
+            label: _saving ? '저장 중…' : '저장',
+            onPressed: _saving || missing != null ? null : _save,
+            // 흐린 버튼 글자는 읽기 어려워서, 무엇이 남았는지는 버튼 아래 회색 글자로 알린다.
+            secondary: missing == null
+                ? null
+                : Text(
+                    missing,
+                    key: const Key('record-save-hint'),
+                    style: AppTextStyles.caption.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+          );
+        },
       ),
     );
   }

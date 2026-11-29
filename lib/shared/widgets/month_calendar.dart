@@ -23,6 +23,7 @@ class MonthCalendar extends StatelessWidget {
     required this.onSelected,
     required this.onMonthChanged,
     this.markerFor,
+    this.markerLabelFor,
   });
 
   /// 보여 줄 달(아무 날짜나 넣으면 그 달).
@@ -32,6 +33,9 @@ class MonthCalendar extends StatelessWidget {
   final ValueChanged<DateTime> onSelected;
   final ValueChanged<DateTime> onMonthChanged;
   final Widget? Function(DateTime day)? markerFor;
+
+  /// 화면 낭독기가 날짜 뒤에 읽을 표시 설명(예: "슬픔"). 표시가 그림뿐이라 따로 받는다.
+  final String? Function(DateTime day)? markerLabelFor;
 
   static const _weekdays = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -111,7 +115,7 @@ class MonthCalendar extends StatelessWidget {
   }
 
   Widget _cell(BuildContext context, int day, int daysInMonth) {
-    const height = 58.0;
+    const height = 66.0;
     if (day < 1 || day > daysInMonth) return const SizedBox(height: height);
     final colors = context.colors;
     final date = DateTime(month.year, month.month, day);
@@ -123,7 +127,9 @@ class MonthCalendar extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: '${date.month}월 $day일${isToday ? ', 오늘' : ''}',
+      label:
+          '${date.month}월 $day일${isToday ? ', 오늘' : ''}'
+          '${markerLabelFor?.call(date) == null ? '' : ', ${markerLabelFor!(date)}'}',
       excludeSemantics: true,
       onTap: isFuture ? null : () => onSelected(date),
       child: GestureDetector(
@@ -147,7 +153,7 @@ class MonthCalendar extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isSelected ? colors.brand : Colors.transparent,
+                  color: isSelected ? colors.cta : Colors.transparent,
                 ),
                 child: Text(
                   '$day',
@@ -166,7 +172,7 @@ class MonthCalendar extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              SizedBox(height: 20, child: marker),
+              SizedBox(height: 28, child: marker),
             ],
           ),
         ),

@@ -28,6 +28,9 @@ class TabPageScaffold extends StatelessWidget {
   /// 탭 바 위 오른쪽에 떠 있는 버튼(예: [AppFab]).
   final Widget? floating;
 
+  /// 떠 있는 버튼(높이 52) + 위아래 간격.
+  static const _floatingClearance = 52.0 + AppSpacing.space16 * 2;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -44,7 +47,12 @@ class TabPageScaffold extends StatelessWidget {
               children: [
                 SizedBox(height: barHeight),
                 ...children,
-                const SizedBox(height: BottomNavTokens.scrollBottomPadding),
+                // 떠 있는 버튼이 있으면 그 높이만큼 더 내려야 마지막 내용이 버튼에 가리지 않는다.
+                SizedBox(
+                  height:
+                      BottomNavTokens.scrollBottomPadding +
+                      (floating == null ? 0 : _floatingClearance),
+                ),
               ],
             ),
           ),

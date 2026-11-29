@@ -32,6 +32,7 @@ WeeklyEmotionFlow buildWeeklyEmotion(List<Entry> entries, DateTime today) {
       month: today.month,
       days: days,
       summary: '이번 주 기록이 쌓이면 흐름을 보여 드려요.',
+      todayIndex: base.weekday - 1,
     );
   }
 
@@ -74,5 +75,6 @@ WeeklyEmotionFlow buildWeeklyEmotion(List<Entry> entries, DateTime today) {
     peakEmoji: emoji,
     summary: summary,
     summaryEmphasis: emphasis,
+    todayIndex: base.weekday - 1,
   );
 }

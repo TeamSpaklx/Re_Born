@@ -127,7 +127,7 @@ class AiFeedbackCard extends ConsumerWidget {
         children: [
           Text(
             'AI 코멘트',
-            style: AppTextStyles.groupTitle.copyWith(color: colors.brand),
+            style: AppTextStyles.groupTitle.copyWith(color: colors.textBlack),
           ),
           const SizedBox(height: AppSpacing.space12),
           body,
@@ -182,7 +182,7 @@ class _SuggestionRow extends StatelessWidget {
                 )
               : AppTextButton(
                   label: '체크리스트에 담기',
-                  color: colors.brand,
+                  color: colors.textStrong,
                   onTap: onAdd,
                 ),
         ],

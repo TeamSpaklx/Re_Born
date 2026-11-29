@@ -36,7 +36,7 @@ class ChoiceChipButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? colors.brand : colors.chip,
+            color: selected ? colors.cta : colors.chip,
             borderRadius: AppRadii.pillBorderRadius,
           ),
           child: Text(

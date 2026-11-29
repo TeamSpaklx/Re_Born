@@ -209,9 +209,11 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                               if (dayList == null) return null;
                               return EmotionFace(
                                 emotion: dayList.first.emotion,
-                                size: 20,
+                                size: 28,
                               );
                             },
+                            markerLabelFor: (day) =>
+                                byDay[dateOnly(day)]?.first.emotion.label,
                           ),
                         ),
                         if (counts.isNotEmpty) ...[

@@ -223,7 +223,7 @@ class _LevelBars extends StatelessWidget {
                               alignment: Alignment.centerLeft,
                               widthFactor: counts[level]! / most,
                               heightFactor: 1,
-                              child: ColoredBox(color: colors.barStrong),
+                              child: ColoredBox(color: colors.barMid),
                             ),
                         ],
                       ),

@@ -35,6 +35,7 @@ import 'package:reborn_app/shared/widgets/skeleton.dart';
 import 'package:reborn_app/features/home/presentation/widgets/home_top_bar.dart';
 import 'package:reborn_app/features/home/presentation/widgets/record_card_after.dart';
 import 'package:reborn_app/features/home/presentation/widgets/record_card_before.dart';
+import 'package:reborn_app/features/home/models/weekly_emotion_flow.dart';
 import 'package:reborn_app/features/home/presentation/widgets/weekly_emotion_card.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:reborn_app/shared/widgets/centered_line.dart';
@@ -208,7 +209,8 @@ void main() {
       if (w is! DecoratedBox) return false;
       final d = w.decoration;
       return d is BoxDecoration &&
-          d.color == AppColors.light.barStrong &&
+          (d.color == AppColors.light.barMid ||
+              d.color == AppColors.light.barStrong) &&
           d.borderRadius == AppRadii.graphBarBorderRadius;
     });
     // (평균+5)/10: 월(무표정 강도1 → 0 → 0.5), 화(불안 강도4 → −4 → 0.1), 수(슬픔 강도3 → −3 → 0.2)
@@ -245,18 +247,48 @@ void main() {
     );
   });
 
-  test('막대 색은 값이 낮을수록 진하고 높을수록 연하다 (Figma 수정안 샘플 막대 기준)', () {
+  testWidgets('일요일 기록도 막대로 그려지고, 오늘 막대만 강조색이다', (tester) async {
     const c = AppColors.light;
-    // 샘플 막대 높이/최대(75.806): 월 9 → 0.12, 화 21 → 0.28, 목 36 → 0.47 (진함)
-    for (final v in [0.12, 0.28, 0.47, 0.5]) {
-      expect(WeeklyEmotionCard.barColor(v, c), c.barStrong, reason: '$v');
-    }
-    // 수 48 → 0.63, 토 66 → 0.87 (중간)
-    for (final v in [0.63, 0.87, 0.9]) {
-      expect(WeeklyEmotionCard.barColor(v, c), c.barMid, reason: '$v');
-    }
-    // 금 75.8 → 1.0 (연함)
-    expect(WeeklyEmotionCard.barColor(1.0, c), c.barLight);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 354,
+              child: WeeklyEmotionCard(
+                flow: WeeklyEmotionFlow(
+                  month: 11,
+                  days: [0.5, null, null, null, null, null, 0.8],
+                  summary: '요약',
+                  todayIndex: 6,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    Finder bar(Color color) => find.byWidgetPredicate(
+      (w) =>
+          w is DecoratedBox &&
+          w.decoration is BoxDecoration &&
+          (w.decoration as BoxDecoration).color == color &&
+          (w.decoration as BoxDecoration).borderRadius ==
+              AppRadii.graphBarBorderRadius,
+    );
+    expect(bar(c.barStrong), findsOneWidget, reason: '일요일(오늘) 막대');
+    expect(bar(c.barMid), findsOneWidget, reason: '월요일 막대');
+    expect(
+      tester.getTopLeft(bar(c.barStrong)).dx,
+      greaterThan(tester.getTopLeft(bar(c.barMid)).dx),
+    );
+  });
+
+  test('막대 색: 오늘만 강조색, 나머지는 회색 한 가지', () {
+    const c = AppColors.light;
+    expect(WeeklyEmotionCard.barColor(isToday: true, colors: c), c.barStrong);
+    expect(WeeklyEmotionCard.barColor(isToday: false, colors: c), c.barMid);
   });
 
   testWidgets('화면 배경은 #F2F2F4이고 상단에 핑크 그라디언트가 없다', (tester) async {

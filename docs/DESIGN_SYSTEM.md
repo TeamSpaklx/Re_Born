@@ -26,8 +26,8 @@
 ### 1.1 브랜드·행동
 | 용도 | 필드 | 값 | 출처 |
 |---|---|---|---|
-| 브랜드 핑크 (선택·강조·막대·활성 탭) | `brand` | `#FF6090` | Figma |
-| 주요 버튼 배경 | `cta` | `#FF6090` (`brand`와 같지만 나중에 달라질 수 있어 분리) | Figma |
+| 브랜드 핑크 (핑크 글자·얇은 강조·선택 테두리) | `brand` | `#BE3763` (다크 `#FF6090`). Figma `#FF6090`에서 대비 때문에 진하게 바꿈(2026-11-29) | Figma 변형 |
+| 흰 글자·아이콘을 얹는 핑크 면(버튼·FAB·선택 날짜·체크) | `cta` | `#BE3763` (라이트·다크 같음, 흰 글자 5.4:1) | Figma 변형 |
 | 주요 버튼 글자 | `onCta` | `#FFFFFF` | Figma |
 | 소프트 버튼 배경 / 글자 | `ctaSoft` / `onCtaSoft` | `#FFAFC7` / `#000000` | Figma 수정안 |
 
@@ -48,35 +48,35 @@
 |---|---|---|---|
 | 제목·강조 | `textBlack` | `#000000` | Figma |
 | 본문(진한 회색) | `textStrong` | `#1A1A1A` | Figma |
-| 보조 설명 | `textSecondary` | `rgba(76,83,95,0.8)` | Figma |
+| 보조 설명 | `textSecondary` | `#5F6672` (Figma `rgba(76,83,95,0.8)`은 배경 위 4.3:1이라 바꿈) | Figma 변형 |
 | 날짜 | `textDate` | `rgba(68,68,68,0.6)` | Figma |
 | 그래프 설명 | `textGraphCaption` | `#70757F` | Figma |
-| 기록 카드 부제 | `recordCardSubtitle` | `#7D8492` | Figma 수정안 |
+| 기록 카드 부제 | `recordCardSubtitle` | `#5F6672` (Figma `#7D8492`는 3.8:1) | Figma 변형 |
 
 ### 1.4 상태·오버레이
 | 용도 | 필드 | 값 | 출처 |
 |---|---|---|---|
-| 위험·오류·읽지 않음 | `danger` | `#E5484D` | 추정 |
+| 위험·오류·읽지 않음 | `danger` | `#D1242F` (다크 `#FF6B70`) | 추정 |
 | 위험 버튼 배경 | `dangerTile` | `#FDECEE` | 추정 |
 | 모달·시트 뒤 가림막 | `scrim` | 검정 50% | 추정 |
-| 토스트 테두리 / 문구 / 강조(✓·확인) / 체크 원 | `toastBorder` / `toastText` / `toastAccent` / `toastCheckFill` | `#E9E9EE` / `#22232A` / `#D94F79` / `#FBE8EF` | Figma `834:2088` (배경은 `cardWhite`) |
+| 토스트 테두리 / 문구 / 강조(✓·확인) / 체크 원 | `toastBorder` / `toastText` / `toastAccent` / `toastCheckFill` | `#E9E9EE` / `#22232A` / `#BE3763` / `#FBE8EF` | Figma `834:2088` (배경은 `cardWhite`) |
 | 스켈레톤 막대 | `skeleton` | `#E4E4E4` | Figma `834:2351` |
-| 빈 화면 안내 문구 | `emptyText` | `#B3B3B3` | Figma `834:1161` |
+| 빈 화면 안내 문구 | `emptyText` | `#5F6672` (Figma `#B3B3B3`은 1.9:1, 다크 `#9A9FAD`) | Figma 변형 |
 
 (성공·경고 색은 쓸 곳이 생길 때 추가합니다.)
 
 ### 1.5 컨트롤·그래프
 | 용도 | 필드 | 값 | 출처 |
 |---|---|---|---|
-| 주요 CTA 배경 | `ctaPrimary` | `#FF80A6` | Figma `862:2951` |
+| 주요 CTA 배경 | `ctaPrimary` | `#BE3763` (Figma `#FF80A6` + 흰 글자는 2.4:1) | Figma 변형 |
 | 토글 켜짐 / 꺼짐 | `toggleOn` / `toggleOff` | `#FFAFC7` / `rgba(60,60,67,0.3)` | Figma `834:1399` |
 | 세그먼트 트랙 / 선택 칸 | `segmentTrack` / `segmentSelected` | `#FFFFFF` / `#F2F2F4` | Figma `834:1248` |
 | 바텀시트 손잡이 / 제목 / 행 글자 | `sheetHandle` / `sheetTitle` / `sheetRowText` | `#E4E4E4` / `#22252C` / `#4B5260` | Figma `834:1374` |
 | 알림 버튼 배경 | `bellButton` | `rgba(153,153,153,0.1)` | Figma |
 | 탭 바 배경/테두리/그림자/선택 | `navFill` / `navBorder` / `navShadow` / `navSelection` | `rgba(255,255,255,0.7)` / `#D0D0D0` / `rgba(0,0,0,0.1)` / `#EDEDED` | Figma |
-| 선택된 탭 아이콘·라벨 | `navActive` | `#D94F79` (다크 모드도 같음) | Figma `749:1100` |
+| 선택된 탭 아이콘·라벨 | `navActive` | `#BE3763` (다크 `#FF6090`), 아이콘 `tab_*_active.svg`도 `#BE3763` | Figma 변형 |
 | 그래프 바닥선 | `gridLine` | `rgba(160,167,180,0.5)` | Figma |
-| 그래프 막대 3단계 | `barStrong` / `barMid` / `barLight` | `#D94F79` / `#FF80A6` / `#FFB3CA` | Figma 수정안 |
+| 그래프 막대 | `barStrong`(오늘) / `barMid`(나머지) / `barLight`(안 씀, barMid와 같음) | `#BE3763` / `#8C929E` (다크 `#FF6090` / `#6B7080`) | 디자인 리뷰 |
 | 출석 패널 / 그 위 글자 | `attendancePanel` / `onAttendancePanel` | `#FFB2CA` / `rgba(255,255,255,0.8)` | Figma |
 | 그래프 이모지 (지금은 안 씀) | `emoji` | `#A0A7B4` | Figma |
 
@@ -98,7 +98,8 @@
 - 핑크(`brand`)는 **행동·선택·강조**에만 씁니다(버튼, 선택된 칩, 체크, 활성 탭, 막대). 본문 글자를 핑크로 칠하지 않습니다(링크처럼 눌리는 글자와 선택 상태만 예외).
 - 한 화면에 핑크 면적이 크면(핑크 카드 + 핑크 버튼) 위계가 사라집니다. 핑크 카드 안의 버튼은 `cta`, 흰 카드 안의 버튼은 `ctaSoft`를 씁니다.
 - 위험 색(`danger`)은 삭제·로그아웃처럼 되돌릴 수 없는 동작과 오류·읽지 않음 표시에만 씁니다.
-- **대비(확인 필요):** 흰 글자 on `brand`(`#FF6090`)와 `brand` on 흰색은 대비비가 약 3:1이라 작은 글자의 WCAG AA(4.5:1)에 못 미칩니다. 버튼 글자는 16 SemiBold 이상으로 쓰고, 핑크 글자는 큰 글자·아이콘에만 씁니다.
+- **대비 규칙(2026-11-29 디자인 리뷰):** 글자는 라이트·다크 모두 배경과 **4.5:1 이상**, 그래프 막대 같은 그림은 **3:1 이상**입니다. `test/app/theme/app_theme_test.dart`가 주요 쌍(보조 글자, 핑크 글자, 빨간 글자, 버튼 글자, 탭 라벨, 막대)을 검사하니, 색을 바꿀 때 이 테스트가 통과해야 합니다. Figma 핑크(`#FF6090`·`#FF80A6`)는 흰 글자와 2.4~2.9:1이라 버튼·글자에 쓰지 않고 진한 `#BE3763`을 씁니다.
+- **핑크 예산:** 한 화면에서 핑크로 **채운** 것은 그 화면의 주요 버튼 하나만 둡니다. 나머지 핑크는 작은 표시(선택된 탭, 오늘 날짜·오늘 막대, 체크 완료, 안 읽음 점, 그래프 마지막 점, 선택 테두리)에만 씁니다. 제목·데이터·보조 버튼·요약 숫자는 검정·회색입니다. 흰 글자·아이콘을 얹는 핑크 면은 `cta`, 글자·얇은 선은 `brand`를 씁니다(다크에서 둘이 다름).
 - **팔레트 프레임(Figma `02_DesignSystemScreen`):** `FFB2CA`(`attendancePanel`), `FF6090`(`brand`), `FFF5F8`·`A46273`(아직 쓰는 곳 없음), `E8D5DA`(`toggleOff`), `FFF8F8`은 이전 배경색이며 홈 리디자인(`8805:1043`)의 `F2F2F4`로 대체했습니다. `FFFF5B`·`FFFFA0`(노랑, 용도 불명). 쓰는 곳이 생기면 토큰으로 추가합니다.
 
 ### 1.8 다크 팔레트 (`AppColors.dark`)
@@ -114,7 +115,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | 글자(제목·본문) | `textBlack`, `textStrong`, `sheetTitle`, `toastText` | `#E4E4E4` | Figma |
 | 보조 글자 | `textSecondary`, `recordCardSubtitle` | `#B7BAC6` | Figma |
 | 날짜·잠금 도움말·약관 안내 | `textDate`, `lockHelpText`, `loginLegalText` | `rgba(183,186,198,0.8)` | 파생 |
-| 그래프 설명 / 이모지 자리 / 빈 상태 글자 | `textGraphCaption` / `emoji` / `emptyText` | `#9A9FAD` / `#7D8492` / `#6B7080` | 파생 |
+| 그래프 설명 / 이모지 자리 / 빈 상태 글자 | `textGraphCaption` / `emoji` / `emptyText` | `#9A9FAD` / `#7D8492` / `#9A9FAD` | 파생 |
 | 핑크 카드(기록 완료)·출석 패널 | `cardPink`, `attendancePanel` | `#3A2530`, `#4A2735` | 파생 |
 | 위험 글자 / 위험 버튼 배경 | `danger` / `dangerTile` | `#FF6B70` / `#3A1D20` | 파생 |
 | 화살표 아이콘(진한/옅은) | `iconStrong` / `iconMuted` | `#E4E4E4` / `#B7BAC6` | 파생(라이트: `#1C1B1F` / `#4C535F`) |
@@ -220,7 +221,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 ### 7.1 버튼 · 입력 · 선택
 | 컴포넌트 | 파일 | 변형·상태 | 치수·규칙 | 접근성 | 상태 |
 |---|---|---|---|---|---|
-| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6) · `soft`(연한 핑크) · `secondary`(회색) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 0.7, 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
+| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #BE3763 + 흰 글자) · `soft`(연한 핑크) · `secondary`(회색) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 0.7, 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
 | 하단 CTA 바 `BottomCtaBar` | `bottom_cta_bar.dart` | 주요 버튼 하나 + 아래 보조 링크(선택) | 좌우 24, 위 12, 아래 16(+홈 인디케이터), 버튼 52. `PageScaffold(bottom:)`에 넣음 | 버튼과 같음 | ✅ |
 | 글자 버튼 `AppTextButton` | `app_text_button.dart` | 색을 지정, 눌림 흐려짐 | 최소 44×44 | `button`, label | ✅ |
 | 입력창 `AppTextField` | `app_text_field.dart` | 기본 · 포커스(`brand`) · 오류(`danger` + 문구) · 비활성 · 비밀번호(가림 + `suffix` "보기") · 라벨 · 도움말 · 글자 수 | 모서리 12, 테두리 1.5, 안쪽 16, 글자 16 | TextField 기본 | ✅ |
@@ -283,16 +284,16 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `EmotionPicker`, `EmotionRatioBar` | `emotion_picker.dart` | 기록 작성의 감정 선택(4열×2행), 감정 비율 막대 |
 | `MonthCalendar` | `shared/widgets/month_calendar.dart` | 기록 탭 달력(날짜 아래 마커, 미래 날짜 비활성) |
 | `DonutChart` | `donut_chart.dart` | 감정 분포(지금은 갤러리에서만) |
-| `EmotionLineChart` | `shared/widgets/emotion_line_chart.dart` | 분석 탭 감정 수치 곡선(−5~+5, 0 기준선) + 영역 + 마지막 점 |
+| `EmotionLineChart` | `shared/widgets/emotion_line_chart.dart` | 분석 탭 감정 수치 곡선(−5~+5, 0 기준선). 선·영역은 회색(`iconMuted`), 마지막 점과 값만 `brand` |
 | `AiFeedbackCard` | `features/ai_comment/presentation/ai_feedback_card.dart` | AI 코멘트(받는 중·실패/다시 분석·코멘트+제안 담기). 결과 화면·기록 상세 |
 | `StepProgressBar` | `step_progress_bar.dart` | 가입 4단계 |
 | `SelectCard` | `select_card.dart` | 온보딩 관계 유형 |
 | `PermissionRow` | `permission_row.dart` | 권한·기능 안내 행(지금은 디자인 갤러리에서만, 가입 단계 화면을 지워서) |
-| `SummaryCard` | `summary_card.dart` | 마이 탭 요약(총 기록·연속 기록·최장 연속) |
+| `SummaryCard` | `summary_card.dart` | 마이 탭 요약(총 기록·연속 기록·최장 연속). 흰 카드, 숫자 검정, 구분선 `cardBorder` |
 | `NotificationRow` | `notification_row.dart` | 알림 목록(읽지 않음 강조) |
 | `SwipeToDelete` | `swipe_to_delete.dart` | 기록·체크리스트 밀어서 삭제(확인 팝업 선택) |
 | `AppFab` | `app_fab.dart` | 기록 탭 "기록하기"(`TabPageScaffold.floating`) |
-| `IntensitySelector` | `features/record/.../intensity_selector.dart` | 감정 강도 1~5단계 기준표: 단계마다 번호 원·이름·기준 설명을 세로로(추정 디자인) |
+| `IntensitySelector` | `features/record/.../intensity_selector.dart` | 감정 강도 1~5단계: 한 줄 다섯 칸(번호 + 단계 이름, 높이 68, 선택은 `brand` 테두리 2), 아래에 고른 단계의 기준 한 줄 + "기준표 보기"(전체 기준 시트). 추정 디자인 |
 
 아직 없는 것: 날짜 휠 시트.
 

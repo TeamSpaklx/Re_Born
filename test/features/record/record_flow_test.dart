@@ -9,6 +9,7 @@ import 'package:reborn_app/features/entries/models/emotion.dart';
 import 'package:reborn_app/features/record/presentation/record_form_screen.dart';
 import 'package:reborn_app/features/record/presentation/record_result_screen.dart';
 import 'package:reborn_app/features/todos/models/todo.dart';
+import 'package:reborn_app/shared/widgets/cta_button.dart';
 import 'package:reborn_app/shared/widgets/page_scaffold.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
@@ -48,6 +49,7 @@ void main() {
   }
 
   Future<void> pickEmotionAndIntensity(WidgetTester tester) async {
+    await tester.ensureVisible(find.byKey(const Key('emotion-sadness')));
     await tester.tap(find.byKey(const Key('emotion-sadness')));
     await tester.pump();
     await tester.ensureVisible(find.byKey(const Key('intensity-2')));
@@ -56,6 +58,7 @@ void main() {
   }
 
   Future<void> tapSave(WidgetTester tester) async {
+    await tester.pump(); // 방금 입력한 내용으로 저장 버튼이 켜지도록 한 프레임 그린다
     await tester.scrollUntilVisible(
       find.text('저장'),
       100,
@@ -115,16 +118,26 @@ void main() {
     expect((await entries.list()).length, before - 1);
   });
 
-  testWidgets('T-11: 공백만 입력하고 저장하면 안내가 나오고 저장되지 않는다', (tester) async {
+  /// 하단 저장 버튼(비활성이면 onPressed가 null).
+  CtaButton saveButton(WidgetTester tester) => tester.widget<CtaButton>(
+    find.descendant(
+      of: find.byKey(const Key('record-save')),
+      matching: find.byType(CtaButton),
+    ),
+  );
+
+  testWidgets('T-11: 공백만 입력하면 저장 버튼이 꺼져 있고 무엇이 남았는지 알려 준다', (tester) async {
     final container = await pumpApp(tester);
     final before =
         (await container.read(entriesRepositoryProvider).list()).length;
     await openRecordForm(tester);
+    await pickEmotionAndIntensity(tester);
 
     await tester.enterText(find.byKey(const Key('record-body')), '   ');
-    await tapSave(tester);
+    await tester.pump();
 
-    expect(find.text('내용을 입력해 주세요.'), findsOneWidget);
+    expect(saveButton(tester).onPressed, isNull);
+    expect(find.text('내용을 채워 주세요'), findsOneWidget);
     expect(
       (await container.read(entriesRepositoryProvider).list()).length,
       before,
@@ -136,11 +149,30 @@ void main() {
     await openRecordForm(tester);
 
     await tester.enterText(find.byKey(const Key('record-body')), '오늘은 조금 힘들었다');
-    await tapSave(tester);
+    await tester.pump();
 
-    expect(find.text('감정을 선택해 주세요.'), findsOneWidget);
-    expect(find.text('강도를 선택해 주세요.'), findsOneWidget);
+    expect(saveButton(tester).onPressed, isNull);
+    expect(find.text('감정·강도를 채워 주세요'), findsOneWidget);
     expect(find.text('지금 마음은\n어떤가요?'), findsOneWidget, reason: '작성 화면에 남아 있다');
+
+    // 다 채우면 켜지고 글자가 "저장"으로 바뀐다.
+    await pickEmotionAndIntensity(tester);
+    expect(saveButton(tester).onPressed, isNotNull);
+    expect(find.byKey(const Key('record-save-hint')), findsNothing);
+  });
+
+  testWidgets('강도: 한 줄 다섯 칸, 고른 단계의 기준이 아래에 보이고 기준표를 열 수 있다', (tester) async {
+    await pumpApp(tester);
+    await openRecordForm(tester);
+    await tester.ensureVisible(find.byKey(const Key('intensity-3')));
+    await tester.tap(find.byKey(const Key('intensity-3')));
+    await tester.pump();
+    expect(find.text('집중력이나 행동에 영향을 줌'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('intensity-table')));
+    await tester.pumpAndSettle();
+    expect(find.text('감정 강도 기준표'), findsOneWidget);
+    expect(find.text('5 압도됨'), findsOneWidget);
   });
 
   testWidgets('T-10: 본문·슬픔·강도 2로 저장하면 목록에 생기고 점수는 −2', (tester) async {
