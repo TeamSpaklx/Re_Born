@@ -1,3 +1,6 @@
+import 'factor.dart';
+import 'intensity_level.dart';
+
 /// 기록 입력 검사 (SPEC F-03, T-11·T-12). 문제가 없으면 null, 있으면 안내 문구.
 abstract final class EntryValidator {
   static const maxBodyLength = 2000;
@@ -10,9 +13,19 @@ abstract final class EntryValidator {
     return null;
   }
 
+  /// 강도는 1~5단계 기준표([IntensityLevel]) 중 하나여야 한다.
   static String? validateIntensity(int? intensity) {
-    if (intensity == null || intensity < 1 || intensity > 3) {
+    if (IntensityLevel.of(intensity) == null) {
       return '강도를 선택해 주세요.';
+    }
+    return null;
+  }
+
+  /// 영향 요인은 1~5개.
+  static String? validateFactors(List<String> factors) {
+    if (factors.length < Factor.minPerEntry) return '영향 요인을 하나 이상 골라 주세요.';
+    if (factors.length > Factor.maxPerEntry) {
+      return '영향 요인은 ${Factor.maxPerEntry}개까지 고를 수 있어요.';
     }
     return null;
   }

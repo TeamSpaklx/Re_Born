@@ -8,8 +8,9 @@ import 'package:reborn_app/app/router.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:reborn_app/features/all/presentation/all_screen.dart';
 import 'package:reborn_app/features/home/presentation/today_screen.dart';
+import 'package:reborn_app/features/record/presentation/record_form_screen.dart';
 import 'package:reborn_app/features/record/presentation/record_screen.dart';
-import 'package:reborn_app/features/relations/presentation/relations_screen.dart';
+import 'package:reborn_app/features/analysis_tab/presentation/analysis_screen.dart';
 
 void main() {
   /// 하단 탭 바의 라벨 (탭 화면의 제목과 글자가 같을 수 있어 탭 바 안에서만 찾는다).
@@ -70,7 +71,7 @@ void main() {
 
     expect(currentPath(container), AppRoutes.today);
     expect(find.byType(TodayScreen), findsOneWidget);
-    for (final label in ['홈', '관계', '기록', '마이']) {
+    for (final label in ['홈', '분석', '기록', '마이']) {
       expect(find.text(label), findsOneWidget);
     }
   });
@@ -78,10 +79,10 @@ void main() {
   testWidgets('탭을 누르면 해당 화면으로 이동한다', (tester) async {
     final container = await pumpApp(tester);
 
-    await tester.tap(navTab('관계'));
+    await tester.tap(navTab('분석'));
     await tester.pumpAndSettle();
-    expect(currentPath(container), AppRoutes.relations);
-    expect(find.byType(RelationsScreen), findsOneWidget);
+    expect(currentPath(container), AppRoutes.analysis);
+    expect(find.byType(AnalysisScreen), findsOneWidget);
 
     await tester.tap(navTab('기록'));
     await tester.pumpAndSettle();
@@ -98,52 +99,70 @@ void main() {
     expect(currentPath(container), AppRoutes.today);
   });
 
-  testWidgets('"감정 기록하기"는 기록 탭으로, "전체 보기"는 관계 탭으로 이동한다', (tester) async {
-    final container = await pumpApp(tester);
+  testWidgets('"감정 기록하기"는 기록 탭을 거치지 않고 작성 화면을 바로 연다', (tester) async {
+    await pumpApp(tester);
 
     await tester.tap(find.text('감정 기록하기'));
     await tester.pumpAndSettle();
-    expect(currentPath(container), AppRoutes.record);
+    expect(find.byType(RecordFormScreen), findsOneWidget);
+    expect(find.text('지금 어떤 마음인가요?'), findsOneWidget);
+  });
 
-    await tester.tap(navTab('홈'));
+  testWidgets('홈에서 감정 캐릭터를 누르면 그 감정을 고른 채 작성 화면이 열린다', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.byKey(const Key('home-emotion-sadness')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('전체 보기'));
+    expect(find.byType(RecordFormScreen), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byKey(const Key('emotion-sadness'))),
+      containsSemantics(isSelected: true),
+    );
+
+    // 그대로 끝까지 저장하면 슬픔으로 저장된다.
+    await tester.ensureVisible(find.byKey(const Key('intensity-2')));
+    await tester.tap(find.byKey(const Key('intensity-2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('record-next')));
     await tester.pumpAndSettle();
-    expect(currentPath(container), AppRoutes.relations);
+    await tester.ensureVisible(find.byKey(const Key('factor-공부')));
+    await tester.tap(find.byKey(const Key('factor-공부')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('record-next')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('record-body')), '홈에서 고른 감정');
+    await tester.pump();
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(find.text('슬픔'), findsWidgets);
+    expect(find.text('강도 2단계 · 의식됨'), findsOneWidget);
   });
 
   testWidgets('다른 탭으로 바꿀 때만 선택 햅틱이 울린다', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(navTab('관계'));
+    await tester.tap(navTab('분석'));
     await tester.pumpAndSettle();
     expect(haptics, ['selection']);
 
-    await tester.tap(navTab('관계')); // 같은 탭을 다시 누르면 울리지 않는다
+    await tester.tap(navTab('분석')); // 같은 탭을 다시 누르면 울리지 않는다
     await tester.pumpAndSettle();
     expect(haptics, hasLength(1));
   });
 
-  testWidgets('버튼과 "전체 보기"를 누르면 가벼운 햅틱이 울린다', (tester) async {
+  testWidgets('버튼을 누르면 가벼운 햅틱이 울린다', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('전체 보기'));
-    await tester.pumpAndSettle();
-    expect(haptics, ['tap']);
-
-    await tester.tap(navTab('홈'));
-    await tester.pumpAndSettle();
-    haptics.clear();
     await tester.tap(find.text('감정 기록하기'));
     await tester.pumpAndSettle();
     expect(haptics, ['tap']);
   });
 
-  testWidgets('관계·기록·마이 탭은 각자의 화면을 보여 준다', (tester) async {
+  testWidgets('분석·기록·마이 탭은 각자의 화면을 보여 준다', (tester) async {
     await pumpApp(tester);
 
     final screens = {
-      '관계': find.byType(RelationsScreen),
+      '분석': find.byType(AnalysisScreen),
       '기록': find.byType(RecordScreen),
       '마이': find.byType(AllScreen),
     };

@@ -7,7 +7,6 @@ import 'package:reborn_app/features/entries/models/emotion.dart';
 import 'package:reborn_app/features/entries/presentation/widgets/emotion_face.dart';
 import 'package:reborn_app/features/entries/presentation/widgets/emotion_picker.dart';
 import 'package:reborn_app/shared/widgets/app_fab.dart';
-import 'package:reborn_app/shared/widgets/consent_row.dart';
 import 'package:reborn_app/shared/widgets/donut_chart.dart';
 import 'package:reborn_app/shared/widgets/month_calendar.dart';
 import 'package:reborn_app/shared/widgets/notification_row.dart';
@@ -84,16 +83,90 @@ void main() {
       DateTime? selected,
       ValueChanged<DateTime>? onSelected,
       ValueChanged<DateTime>? onMonthChanged,
+      VoidCallback? onToday,
     }) => MonthCalendar(
       month: month,
       selected: selected ?? today,
       today: today,
       onSelected: onSelected ?? (_) {},
       onMonthChanged: onMonthChanged ?? (_) {},
+      onToday: onToday,
+      earliest: DateTime(2025, 6),
       markerFor: (d) => d.day == 21
           ? const EmotionFace(emotion: Emotion.joy, size: 20)
           : null,
     );
+
+    testWidgets('격자를 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달, 이번 달에서 더 미래로는 안 간다', (
+      tester,
+    ) async {
+      final changed = <DateTime>[];
+      await pump(
+        tester,
+        calendar(month: DateTime(2026, 9), onMonthChanged: changed.add),
+      );
+      await tester.fling(
+        find.byKey(const Key('month-grid')),
+        const Offset(-300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      await tester.fling(
+        find.byKey(const Key('month-grid')),
+        const Offset(300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(changed, [DateTime(2026, 10), DateTime(2026, 8)]);
+
+      changed.clear();
+      await pump(
+        tester,
+        calendar(month: DateTime(2026, 10), onMonthChanged: changed.add),
+      );
+      await tester.fling(
+        find.byKey(const Key('month-grid')),
+        const Offset(-300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(changed, isEmpty, reason: '이번 달(10월)이라 다음 달로 못 간다');
+    });
+
+    testWidgets('제목을 누르면 년·월 시트가 열리고, 고른 달로 이동한다', (tester) async {
+      final changed = <DateTime>[];
+      await pump(
+        tester,
+        calendar(month: DateTime(2026, 10), onMonthChanged: changed.add),
+      );
+      await tester.tap(find.byKey(const Key('month-title')));
+      await tester.pumpAndSettle();
+      expect(find.text('언제로 갈까요?'), findsOneWidget);
+      expect(find.text('11월'), findsNothing, reason: '이번 달(10월) 뒤는 고를 수 없다');
+
+      // 월 휠을 아래로 세 칸 끌면 10월 → 7월.
+      await tester.drag(find.text('10월').last, const Offset(0, 120));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('month-picker-go')));
+      await tester.pumpAndSettle();
+      expect(changed, [DateTime(2026, 7)]);
+    });
+
+    testWidgets('다른 달을 볼 때만 "오늘"이 보이고, 누르면 onToday', (tester) async {
+      var todayTaps = 0;
+      await pump(
+        tester,
+        calendar(month: DateTime(2026, 10), onToday: () => todayTaps++),
+      );
+      expect(find.byKey(const Key('month-today')), findsNothing);
+
+      await pump(
+        tester,
+        calendar(month: DateTime(2026, 8), onToday: () => todayTaps++),
+      );
+      await tester.tap(find.byKey(const Key('month-today')));
+      expect(todayTaps, 1);
+    });
 
     testWidgets('제목·요일·날짜가 나오고 날짜 표시(마커)가 붙는다', (tester) async {
       await pump(tester, calendar(month: DateTime(2026, 10)));
@@ -160,30 +233,6 @@ void main() {
       tester.getSemantics(find.byType(SelectCard)).label,
       '친구, 편하게 마음을 나누는 친구',
     );
-  });
-
-  testWidgets('동의 행: 체크 토글과 내용 보기가 따로 눌린다', (tester) async {
-    bool checked = false;
-    var viewed = 0;
-    await pump(
-      tester,
-      StatefulBuilder(
-        builder: (context, setState) => ConsentRow(
-          tag: '필수',
-          label: '개인정보 수집·이용',
-          checked: checked,
-          onChanged: (v) => setState(() => checked = v),
-          onView: () => viewed++,
-        ),
-      ),
-    );
-    await tester.tap(find.text('개인정보 수집·이용'));
-    await tester.pump();
-    expect(checked, isTrue);
-    expect(viewed, 0);
-
-    await tester.tap(find.bySemanticsLabel('개인정보 수집·이용 내용 보기'));
-    expect(viewed, 1);
   });
 
   testWidgets('요약 카드: 칸마다 수치와 이름', (tester) async {
@@ -266,6 +315,58 @@ void main() {
     await tester.drag(find.byKey(const Key('row')), const Offset(-500, 0));
     await tester.pumpAndSettle();
     expect(deleted, 1);
+  });
+
+  testWidgets('밀어서 삭제: 부모가 아직 행을 지우지 않은 채 다시 그려도 오류 없이 숨겨진다', (tester) async {
+    // 저장소 삭제가 끝나기 전에 화면이 이전 목록으로 다시 그려지는 상황(체크리스트 버그 재현).
+    late StateSetter rebuild;
+    var deleted = 0;
+    await pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) {
+          rebuild = setState;
+          return SizedBox(
+            height: 80,
+            child: SwipeToDelete(
+              dismissKey: const Key('row'),
+              onDelete: () => deleted++,
+              child: const SizedBox(
+                height: 80,
+                width: double.infinity,
+                child: Text('할 일'),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    await tester.drag(find.byKey(const Key('row')), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    rebuild(() {});
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(deleted, 1);
+    expect(find.text('할 일'), findsNothing);
+  });
+
+  testWidgets('밀어서 삭제: 같은 자리에 다른 항목(다른 키)이 오면 다시 보인다', (tester) async {
+    Widget row(String id) => SizedBox(
+      height: 80,
+      child: SwipeToDelete(
+        dismissKey: Key(id),
+        onDelete: () {},
+        child: SizedBox(height: 80, width: double.infinity, child: Text(id)),
+      ),
+    );
+    await pump(tester, row('a'));
+    await tester.drag(find.byKey(const Key('a')), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('a'), findsNothing);
+
+    await pump(tester, row('b'));
+    expect(find.text('b'), findsOneWidget);
   });
 
   testWidgets('도넛 차트: 값이 없어도 오류 없이 그려진다', (tester) async {

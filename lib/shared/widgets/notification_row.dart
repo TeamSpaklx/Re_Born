@@ -44,7 +44,7 @@ class NotificationRow extends StatelessWidget {
             vertical: AppSpacing.space16,
           ),
           decoration: BoxDecoration(
-            color: unread ? colors.cardPink : colors.cardWhite,
+            color: colors.cardWhite,
             borderRadius: BorderRadius.circular(AppRadii.card - 8),
           ),
           child: Row(

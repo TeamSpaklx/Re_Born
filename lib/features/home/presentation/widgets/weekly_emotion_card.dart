@@ -8,6 +8,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/centered_line.dart';
 import '../../../../shared/widgets/pressable.dart';
+import '../../../../core/utils/dates.dart';
 import '../../models/weekly_emotion_flow.dart';
 import '../../../../shared/widgets/tinted_svg.dart';
 
@@ -22,14 +23,12 @@ class WeeklyEmotionCard extends StatelessWidget {
   final VoidCallback? onTitleTap;
 
   static const _weekdays = ['월', '화', '수', '목', '금', '토', '일'];
-  static const _barCount = 6;
+  static const _barCount = 7;
 
-  /// 막대 색: 값이 낮을수록 진하고 높을수록 연하다(구간은 [GraphLayout.barStrongMax]·[GraphLayout.barMidMax]).
-  static Color barColor(double value, AppColors colors) {
-    if (value <= GraphLayout.barStrongMax) return colors.barStrong;
-    if (value <= GraphLayout.barMidMax) return colors.barMid;
-    return colors.barLight;
-  }
+  /// 막대 색: 오늘만 강조색, 나머지는 회색 한 가지(값은 막대 높이로만 읽는다).
+  /// 예전에는 값에 따라 핑크 3단계였는데 뜻이 없는 색 차이라 2026-11-29 디자인 리뷰에서 바꿨다.
+  static Color barColor({required bool isToday, required AppColors colors}) =>
+      isToday ? colors.barStrong : colors.barMid;
 
   // Figma에서 막대·요일 라벨 좌표는 테두리(2px) 바깥 기준이고, 제목·격자·설명은 안쪽 기준이다.
   static const _borderInset = AppSpacing.cardBorderWidth;
@@ -38,7 +37,9 @@ class WeeklyEmotionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return AppCard.white(
-      height: HomeLayout.graphCardHeight,
+      height:
+          HomeLayout.graphCardHeight +
+          (flow.detail == null ? 0 : HomeLayout.graphDetailLineHeight),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final s = constraints.maxWidth / GraphLayout.designInnerWidth;
@@ -49,7 +50,7 @@ class WeeklyEmotionCard extends StatelessWidget {
                 top: -2,
                 child: Semantics(
                   button: onTitleTap != null,
-                  label: '이번 주 감정 흐름, 기록 보기',
+                  label: '이번 주 감정 흐름, 분석 보기',
                   excludeSemantics: true,
                   onTap: onTitleTap,
                   child: Pressable(
@@ -84,7 +85,9 @@ class WeeklyEmotionCard extends StatelessWidget {
                 child: CenteredLine(
                   height: 16,
                   child: Text(
-                    '✦ ${flow.month}월',
+                    flow.weekOfMonth == null
+                        ? '✦ ${flow.month}월'
+                        : '✦ ${flow.month}월 ${koreanOrdinal(flow.weekOfMonth!)} 주',
                     style: AppTextStyles.graphMonth.copyWith(
                       color: colors.textStrong,
                     ),
@@ -111,7 +114,10 @@ class WeeklyEmotionCard extends StatelessWidget {
                     height: flow.days[i]! * GraphLayout.maxBarHeight,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: barColor(flow.days[i]!, colors),
+                        color: barColor(
+                          isToday: i == flow.todayIndex,
+                          colors: colors,
+                        ),
                         borderRadius: AppRadii.graphBarBorderRadius,
                       ),
                     ),
@@ -135,6 +141,24 @@ class WeeklyEmotionCard extends StatelessWidget {
                 top: GraphLayout.captionY - 12,
                 child: CenteredLine(height: 24, child: _caption(colors)),
               ),
+              if (flow.detail != null)
+                Positioned(
+                  left: 18 * s,
+                  right: 18 * s,
+                  top: GraphLayout.captionY + 10,
+                  child: CenteredLine(
+                    height: HomeLayout.graphDetailLineHeight,
+                    child: Text(
+                      flow.detail!,
+                      key: const Key('weekly-detail'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.graphCaption.copyWith(
+                        color: colors.textGraphCaption,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           );
         },

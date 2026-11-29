@@ -26,11 +26,10 @@ import 'widgets/home_skeleton.dart';
 import 'widgets/home_top_bar.dart';
 import 'widgets/record_card_after.dart';
 import 'widgets/record_card_before.dart';
-import 'widgets/relation_signal_card.dart';
 import 'widgets/section_title_row.dart';
 import 'widgets/weekly_emotion_card.dart';
 
-/// 투데이(홈) 탭. 지금은 Before(기록 전) 상태만 구현한다. After(기록 완료)는 다음 작업.
+/// 홈 탭: 인사 · 기록 카드(전/후) · 이번 주 감정 흐름 · AI 행동 제안.
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
@@ -118,16 +117,22 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
     Future<void>.delayed(HomeLayout.suggestionSwapDelay, () {
       if (mounted) setState(() => _justAdded.remove(suggestion.id));
     });
-    await ref
-        .read(todoActionsProvider)
-        .add(
-          title: suggestion.title,
-          personId: suggestion.personId,
-          source: TodoSource.suggestion,
-          insightId: suggestion.insightId,
-          now: ref.read(clockProvider)(),
-        );
-    if (context.mounted) showAppToast(context, '체크리스트에 담았어요', success: true);
+    final actions = ref.read(todoActionsProvider);
+    final todo = await actions.add(
+      title: suggestion.title,
+      source: TodoSource.suggestion,
+      entryId: suggestion.entryId,
+      now: ref.read(clockProvider)(),
+    );
+    if (context.mounted) {
+      showAppToast(
+        context,
+        '체크리스트에 담았어요',
+        success: true,
+        actionLabel: '되돌리기',
+        onAction: () => actions.delete(todo.id),
+      );
+    }
   }
 
   /// 화면에 보일 제안: 새로 계산된 제안 앞에 방금 담은 카드를 제자리에 끼워 넣고 두 장으로 자른다.
@@ -178,7 +183,11 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                     summary.todayRecorded
                         ? RecordCardAfter(
                             streak: summary.streak,
-                            peopleCount: summary.todayPeopleCount,
+                            comment: summary.todayComment,
+                            commentPending: summary.todayCommentPending,
+                            emotion: summary.todayEmotion,
+                            intensity: summary.todayIntensity,
+                            count: summary.todayCount,
                             onViewToday: () {
                               final id = summary.todayEntryId;
                               if (id != null) {
@@ -187,56 +196,36 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                             },
                           )
                         : RecordCardBefore(
-                            onRecord: () => context.go(AppRoutes.record),
+                            streak: summary.streak.current,
+                            // 기록 탭을 거치지 않고 작성 화면을 바로 연다.
+                            onRecord: () => context.push(AppRoutes.recordNew),
+                            onPick: (e) =>
+                                context.push(AppRoutes.recordNewWith(e)),
                           ),
                   ),
-                  const SizedBox(height: HomeLayout.recordCardToSignalTitle),
-                  SectionTitleRow(
-                    title: '최근 관계 신호',
-                    onSeeAll: () => context.go(AppRoutes.relations),
-                  ),
-                  const SizedBox(height: HomeLayout.sectionTitleToCard),
-                  if (summary.relationSignals.isEmpty)
-                    card(
-                      Text(
-                        '아직 감지된 관계 변화가 없어요. 기록이 쌓이면 알려 드릴게요.',
-                        style: AppTextStyles.body.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    )
-                  else
-                    for (final signal in summary.relationSignals)
-                      card(
-                        RelationSignalCard(
-                          signal: signal,
-                          onTap: () => context.push(
-                            AppRoutes.insightDetail(signal.insightId),
-                          ),
-                        ),
-                      ),
-                  const SizedBox(height: HomeLayout.signalCardToGraph),
+                  const SizedBox(height: HomeLayout.recordCardToGraph),
                   card(
                     WeeklyEmotionCard(
                       flow: summary.weeklyEmotion,
-                      onTitleTap: () => context.go(AppRoutes.record),
+                      onTitleTap: () => context.go(AppRoutes.analysis),
                     ),
                   ),
                   const SizedBox(height: HomeLayout.graphToActionTitle),
                   SectionTitleRow(
                     title: '오늘 해볼까요?',
                     trailingChevron: true,
-                    onTitleTap: () => context.go(AppRoutes.all),
+                    onTitleTap: () => context.go(AppRoutes.checklist),
                   ),
                   const SizedBox(height: HomeLayout.sectionTitleToCard),
                   if (_visibleSuggestions().isEmpty)
                     card(
                       summary.suggestionsDone
                           ? _SuggestionsDone(
-                              onOpenChecklist: () => context.go(AppRoutes.all),
+                              onOpenChecklist: () =>
+                                  context.go(AppRoutes.checklist),
                             )
                           : Text(
-                              '관계 변화가 감지되면 해 볼 만한 일을 제안해 드려요.',
+                              '일기를 쓰면 AI가 해 볼 만한 일을 제안해 드려요.',
                               style: AppTextStyles.body.copyWith(
                                 color: colors.textSecondary,
                               ),
@@ -251,9 +240,8 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                         child: ActionSuggestionCard(
                           key: ValueKey(s.id),
                           suggestion: s,
-                          onTap: () => context.push(
-                            AppRoutes.insightDetail(s.insightId),
-                          ),
+                          onTap: () =>
+                              context.push(AppRoutes.recordDetail(s.entryId)),
                           onAdd: () => _add(context, ref, s, i),
                         ),
                       ),
