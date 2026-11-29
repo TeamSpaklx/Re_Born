@@ -56,9 +56,33 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('intensity-2')));
     await tester.tap(find.byKey(const Key('intensity-2')));
     await tester.pump();
-    await tester.ensureVisible(find.byKey(const Key('factor-공부')));
-    await tester.tap(find.byKey(const Key('factor-공부')));
+  }
+
+  Future<void> tapNext(WidgetTester tester) async {
     await tester.pump();
+    await tester.tap(find.byKey(const Key('record-next')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pickFactors(WidgetTester tester, List<String> labels) async {
+    for (final label in labels) {
+      await tester.ensureVisible(find.byKey(Key('factor-$label')));
+      await tester.tap(find.byKey(Key('factor-$label')));
+      await tester.pump();
+    }
+  }
+
+  /// 새 기록 세 단계: ① 슬픔·강도 2 → ② 요인 → ③ 본문(저장 버튼은 누르지 않는다).
+  Future<void> fillNewRecord(
+    WidgetTester tester,
+    String body, {
+    List<String> factors = const ['공부'],
+  }) async {
+    await pickEmotionAndIntensity(tester);
+    await tapNext(tester);
+    await pickFactors(tester, factors);
+    await tapNext(tester);
+    await tester.enterText(find.byKey(const Key('record-body')), body);
   }
 
   Future<void> tapSave(WidgetTester tester) async {
@@ -189,9 +213,7 @@ void main() {
     final before =
         (await container.read(entriesRepositoryProvider).list()).length;
     await openRecordForm(tester);
-    await pickEmotionAndIntensity(tester);
-
-    await tester.enterText(find.byKey(const Key('record-body')), '   ');
+    await fillNewRecord(tester, '   ');
     await tester.pump();
 
     expect(saveButton(tester).onPressed, isNull);
@@ -202,21 +224,31 @@ void main() {
     );
   });
 
-  testWidgets('T-12: 감정·강도를 고르지 않으면 저장할 수 없다', (tester) async {
+  CtaButton nextButton(WidgetTester tester) => tester.widget<CtaButton>(
+    find.descendant(
+      of: find.byKey(const Key('record-next')),
+      matching: find.byType(CtaButton),
+    ),
+  );
+
+  testWidgets('T-12: 감정·강도를 고르지 않으면 다음으로 갈 수 없고, 요인 없이는 2단계에 머문다', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await openRecordForm(tester);
 
-    await tester.enterText(find.byKey(const Key('record-body')), '오늘은 조금 힘들었다');
-    await tester.pump();
+    expect(find.text('지금 어떤 마음인가요?'), findsOneWidget);
+    expect(nextButton(tester).onPressed, isNull);
+    expect(find.text('감정·강도를 골라 주세요'), findsOneWidget);
 
-    expect(saveButton(tester).onPressed, isNull);
-    expect(find.text('감정·강도·요인을 채워 주세요'), findsOneWidget);
-    expect(find.text('지금 마음은\n어떤가요?'), findsOneWidget, reason: '작성 화면에 남아 있다');
-
-    // 다 채우면 켜지고 글자가 "저장"으로 바뀐다.
     await pickEmotionAndIntensity(tester);
-    expect(saveButton(tester).onPressed, isNotNull);
+    expect(nextButton(tester).onPressed, isNotNull);
     expect(find.byKey(const Key('record-save-hint')), findsNothing);
+
+    await tapNext(tester);
+    expect(find.text('무엇 때문이었나요?'), findsOneWidget);
+    expect(nextButton(tester).onPressed, isNull);
+    expect(find.text('요인을 하나 이상 골라 주세요'), findsOneWidget);
   });
 
   testWidgets('강도: 한 줄 다섯 칸, 고른 단계의 기준이 아래에 보이고 기준표를 열 수 있다', (tester) async {
@@ -237,11 +269,7 @@ void main() {
     final container = await pumpApp(tester);
     await openRecordForm(tester);
 
-    await tester.enterText(
-      find.byKey(const Key('record-body')),
-      '하은이가 노트를 돌려줄 때 고맙다는 말이 없어 서운했다',
-    );
-    await pickEmotionAndIntensity(tester);
+    await fillNewRecord(tester, '하은이가 노트를 돌려줄 때 고맙다는 말이 없어 서운했다');
     await tapSave(tester);
 
     final saved =
@@ -269,8 +297,7 @@ void main() {
   testWidgets('결과 화면: AI 제안을 체크리스트에 담으면 "담았어요"로 바뀐다', (tester) async {
     final container = await pumpApp(tester);
     await openRecordForm(tester);
-    await tester.enterText(find.byKey(const Key('record-body')), '과제가 많아 지쳤다');
-    await pickEmotionAndIntensity(tester);
+    await fillNewRecord(tester, '과제가 많아 지쳤다');
     await tapSave(tester);
 
     final firstSuggestion = find.byKey(const Key('ai-suggestion-0'));
@@ -294,8 +321,7 @@ void main() {
   testWidgets('결과 화면: 제안을 담은 뒤 토스트의 "되돌리기"를 누르면 체크리스트에서 빠진다', (tester) async {
     final container = await pumpApp(tester);
     await openRecordForm(tester);
-    await tester.enterText(find.byKey(const Key('record-body')), '과제가 많아 지쳤다');
-    await pickEmotionAndIntensity(tester);
+    await fillNewRecord(tester, '과제가 많아 지쳤다');
     await tapSave(tester);
     final before =
         (await container.read(todosRepositoryProvider).list()).length;
@@ -367,10 +393,8 @@ void main() {
       await tester.pump();
       expect(find.text('어제 · 밤 10:30'), findsOneWidget);
 
-      await tester.enterText(find.byKey(const Key('record-body')), '늦게까지 공부했다');
-      await pickEmotionAndIntensity(tester);
-      await tester.ensureVisible(find.byKey(const Key('factor-잠')));
-      await tester.tap(find.byKey(const Key('factor-잠')));
+      await fillNewRecord(tester, '늦게까지 공부했다', factors: ['공부', '잠']);
+      expect(find.text('어제 · 밤 10:30'), findsOneWidget, reason: '3단계에도 언제 줄');
       await tapSave(tester);
 
       final saved = (await container.read(entriesRepositoryProvider).list())
@@ -394,6 +418,8 @@ void main() {
     testWidgets('요인을 직접 추가하면 칩이 생기고 바로 골라진다', (tester) async {
       await pumpApp(tester);
       await openRecordForm(tester);
+      await pickEmotionAndIntensity(tester);
+      await tapNext(tester);
       await tester.ensureVisible(find.byKey(const Key('factor-add')));
       await tester.tap(find.byKey(const Key('factor-add')));
       await tester.pumpAndSettle();
@@ -415,6 +441,8 @@ void main() {
     testWidgets('요인은 5개까지만 고를 수 있다', (tester) async {
       await pumpApp(tester);
       await openRecordForm(tester);
+      await pickEmotionAndIntensity(tester);
+      await tapNext(tester);
       for (final label in ['공부', '학교', '일', '친구', '가족', '연인']) {
         await tester.ensureVisible(find.byKey(Key('factor-$label')));
         await tester.tap(find.byKey(Key('factor-$label')));
@@ -433,11 +461,7 @@ void main() {
     final container = await pumpApp(tester);
     await openRecordForm(tester);
 
-    await tester.enterText(
-      find.byKey(const Key('record-body')),
-      '요즘 너무 힘들어서 죽고 싶다',
-    );
-    await pickEmotionAndIntensity(tester);
+    await fillNewRecord(tester, '요즘 너무 힘들어서 죽고 싶다');
     await tapSave(tester);
 
     expect(find.text('마음이 많이 힘드신 것 같아요'), findsOneWidget);
@@ -453,11 +477,7 @@ void main() {
     await pumpApp(tester);
     await openRecordForm(tester);
 
-    await tester.enterText(
-      find.byKey(const Key('record-body')),
-      '오늘은 친구와 즐거웠다',
-    );
-    await pickEmotionAndIntensity(tester);
+    await fillNewRecord(tester, '오늘은 친구와 즐거웠다');
     await tapSave(tester);
 
     expect(find.text('마음이 많이 힘드신 것 같아요'), findsNothing);
@@ -481,6 +501,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await entries.get(target.id), isNull);
+  });
+
+  testWidgets('수정은 단계 없이 한 페이지이고, 저장된 요인·시각을 그대로 불러온다', (tester) async {
+    final container = await pumpApp(tester);
+    final target =
+        (await container.read(entriesRepositoryProvider).list()).first;
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('목록'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(target.body).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('수정'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('기록 수정'), findsOneWidget);
+    expect(find.byKey(const Key('record-progress')), findsNothing);
+    expect(find.byKey(const Key('record-next')), findsNothing);
+    expect(find.byKey(const Key('record-body')), findsOneWidget);
+    for (final f in target.factors) {
+      await tester.ensureVisible(find.byKey(Key('factor-$f')));
+      expect(
+        tester.getSemantics(find.byKey(Key('factor-$f'))),
+        containsSemantics(isSelected: true),
+      );
+    }
   });
 
   testWidgets('기록 상세: 강도 단계와 AI 코멘트·제안이 보인다', (tester) async {
@@ -521,14 +567,14 @@ void main() {
       expect(find.byType(RecordFormScreen), findsNothing);
     });
 
-    testWidgets('본문을 쓰고 뒤로 가면 묻고, "계속 쓰기"면 남고 "나가기"면 저장 없이 닫힌다', (
+    testWidgets('감정을 고르고 뒤로 가면 묻고, "계속 쓰기"면 남고 "나가기"면 저장 없이 닫힌다', (
       tester,
     ) async {
       final container = await pumpApp(tester);
       final before =
           (await container.read(entriesRepositoryProvider).list()).length;
       await openRecordForm(tester);
-      await tester.enterText(find.byKey(const Key('record-body')), '쓰다 만 기록');
+      await tester.tap(find.byKey(const Key('emotion-sadness')));
       await tester.pump();
 
       await tapBack(tester);
@@ -536,7 +582,10 @@ void main() {
       await tester.tap(find.text('계속 쓰기'));
       await tester.pumpAndSettle();
       expect(find.byType(RecordFormScreen), findsOneWidget);
-      expect(find.text('쓰다 만 기록'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(const Key('emotion-sadness'))),
+        containsSemantics(isSelected: true),
+      );
 
       await tapBack(tester);
       await tester.tap(find.text('나가기'));
@@ -560,11 +609,46 @@ void main() {
       expect(find.byType(RecordFormScreen), findsOneWidget);
     });
 
+    testWidgets('2·3단계에서 뒤로 가면 묻지 않고 이전 단계로, 고른 값은 남는다', (tester) async {
+      await pumpApp(tester);
+      await openRecordForm(tester);
+      expect(
+        tester.getSemantics(find.byKey(const Key('record-progress'))),
+        containsSemantics(label: '3단계 중 1단계'),
+      );
+      await fillNewRecord(tester, '쓰는 중');
+      expect(
+        tester.getSemantics(find.byKey(const Key('record-progress'))),
+        containsSemantics(label: '3단계 중 3단계'),
+      );
+
+      await tapBack(tester);
+      expect(find.text(ask), findsNothing);
+      expect(find.text('무엇 때문이었나요?'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(const Key('factor-공부'))),
+        containsSemantics(isSelected: true),
+      );
+
+      await tapBack(tester);
+      expect(find.text('지금 어떤 마음인가요?'), findsOneWidget);
+
+      // 1단계에서는 나가기 확인.
+      await tapBack(tester);
+      expect(find.text(ask), findsOneWidget);
+      await tester.tap(find.text('계속 쓰기'));
+      await tester.pumpAndSettle();
+
+      // 다시 끝까지 가면 본문이 그대로 남아 있다.
+      await tapNext(tester);
+      await tapNext(tester);
+      expect(find.text('쓰는 중'), findsOneWidget);
+    });
+
     testWidgets('저장하면 묻지 않고 결과 화면으로 바뀐다', (tester) async {
       await pumpApp(tester);
       await openRecordForm(tester);
-      await pickEmotionAndIntensity(tester);
-      await tester.enterText(find.byKey(const Key('record-body')), '저장할 기록');
+      await fillNewRecord(tester, '저장할 기록');
       await tapSave(tester);
 
       expect(find.text(ask), findsNothing);

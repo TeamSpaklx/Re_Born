@@ -20,7 +20,11 @@ class RecordedAtPicker extends StatelessWidget {
     required this.value,
     required this.now,
     required this.onChanged,
+    this.compact = false,
   });
+
+  /// true면 시간대 칩 없이 위 줄만 보인다(단계형 작성 화면의 2·3단계).
+  final bool compact;
 
   final DateTime value;
   final DateTime now;
@@ -89,25 +93,27 @@ class RecordedAtPicker extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.space12),
-        Wrap(
-          spacing: AppSpacing.space8,
-          runSpacing: AppSpacing.space8,
-          children: [
-            for (final part in DayPart.values)
-              ChoiceChipButton(
-                key: Key('day-part-${part.name}'),
-                label: part.label,
-                selected: part == current,
-                // 오늘인데 그 시간대 대표 시각이 아직 안 왔으면 고를 수 없다(지금 시간대는 그대로 둔다).
-                enabled: part == current || !part.on(value).isAfter(now),
-                onTap: () {
-                  if (part == current) return;
-                  onChanged(part.on(value));
-                },
-              ),
-          ],
-        ),
+        if (!compact) ...[
+          const SizedBox(height: AppSpacing.space12),
+          Wrap(
+            spacing: AppSpacing.space8,
+            runSpacing: AppSpacing.space8,
+            children: [
+              for (final part in DayPart.values)
+                ChoiceChipButton(
+                  key: Key('day-part-${part.name}'),
+                  label: part.label,
+                  selected: part == current,
+                  // 오늘인데 그 시간대 대표 시각이 아직 안 왔으면 고를 수 없다(지금 시간대는 그대로 둔다).
+                  enabled: part == current || !part.on(value).isAfter(now),
+                  onTap: () {
+                    if (part == current) return;
+                    onChanged(part.on(value));
+                  },
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }

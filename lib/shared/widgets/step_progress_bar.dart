@@ -20,11 +20,18 @@ class StepProgressBar extends StatelessWidget {
       excludeSemantics: true,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(4),
+        // 폭을 꽉 채운다(안 그러면 Stack이 채워진 부분 폭으로 줄어 가운데에 놓인다).
         child: SizedBox(
+          width: double.infinity,
           height: 4,
           child: Stack(
             children: [
-              Positioned.fill(child: ColoredBox(color: colors.chip)),
+              // 라이트 배경(#F2F2F4)과 `chip`이 거의 같아 트랙이 안 보여서, 두 테마 모두 보이는 옅은 회색을 쓴다.
+              Positioned.fill(
+                child: ColoredBox(
+                  color: colors.textSecondary.withValues(alpha: 0.2),
+                ),
+              ),
               AnimatedFractionallySizedBox(
                 duration: AppMotion.normal,
                 curve: AppMotion.move,

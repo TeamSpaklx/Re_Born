@@ -285,7 +285,9 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `MonthCalendar` | `shared/widgets/month_calendar.dart` | 기록 탭 달력(날짜 아래 마커 28, 미래 날짜 비활성). 격자를 좌우로 밀면(300px/s 이상) 이전·다음 달, 미래 달은 막음. 바뀔 때 민 방향에서 0.25만큼 밀려 들어오며 서서히 나타남(`AppMotion.normal`, 동작 줄이기면 즉시) |
 | `MonthHeader` | `shared/widgets/month_header.dart` | 달 머리줄: 왼쪽 "2026년 11월 ▾"(▾는 Iconsax arrow-right 18을 아래로 돌림), 오른쪽 `<` `>`(각 44). 제목을 누르면 년·월 시트, 다른 달을 볼 때만 화살표 왼쪽에 "오늘" 알약(높이 32, `chip` 배경, 터치 44). 달력과 기록 목록이 같이 씀(추정 디자인) |
 | 날짜·시각 고르기 시트 | `showAppDateTimePickerSheet` (`app_date_time_picker_sheet.dart`) | 시각 선택 시트와 같은 모양에 날짜 휠을 앞에 더함: 날짜(최근 30일, "오늘"·"어제"·"11월 27일 (금)") · 오전/오후 · 시 · 분 + "확인". 미래를 고르면 지금으로 맞춤. 추정 디자인 |
-| `RecordedAtPicker` | `features/record/presentation/recorded_at_picker.dart` | 작성 화면 "언제의 마음인가요?": `cardWhite` + 테두리 `cardBorder` 줄(52) "오늘 · 저녁 7:30" + 연필, 아래 시간대 칩 4개(아직 안 온 시간대는 꺼짐). 추정 디자인 |
+| 단계형 작성 화면 | `record_form_screen.dart` | 새 기록 3단계: `PageScaffold(largeTitle, progress: StepProgressBar)` + 단계별 큰 제목, 내용은 `AnimatedSwitcher`로 옆에서 밀려 들어옴(동작 줄이기면 바로), 하단 `BottomCtaBar` "다음"/"저장" + 남은 것 안내. 수정은 한 페이지. 추정 디자인 |
+| `LeaveConfirmScope.onStepBack` | `leave_confirm_scope.dart` | 단계형 화면에서 첫 단계가 아니면 뒤로 가기가 확인 없이 이전 단계로 감 |
+| `RecordedAtPicker` | `features/record/presentation/recorded_at_picker.dart` | `compact`면 칩 없이 줄만(2·3단계). 작성 화면 "언제의 마음인가요?": `cardWhite` + 테두리 `cardBorder` 줄(52) "오늘 · 저녁 7:30" + 연필, 아래 시간대 칩 4개(아직 안 온 시간대는 꺼짐). 추정 디자인 |
 | `FactorPicker` / `FactorPills` | `record/presentation/factor_picker.dart`, `entries/presentation/widgets/factor_pills.dart` | 영향 요인: 이모지+글자 `ChoiceChipButton` 묶음(1~5개) + "＋ 직접 추가" 시트. 카드·상세에는 작은 알약(`chipLabel`, 카드는 최대 3개 + "+n"). 이모지는 기기 글꼴이라 iOS·Android 모양이 다를 수 있음. 추정 디자인 |
 | 년·월 고르기 시트 | `showAppMonthPickerSheet` (`app_month_picker_sheet.dart`) | 시각 선택 시트와 같은 모양: 년 · 월 휠(행 40, 가운데 선택 줄 `chip`) + "이동" 버튼(52). 가장 이른 일기 달~이번 달만 고를 수 있음. 추정 디자인 |
 | `DonutChart` | `donut_chart.dart` | 감정 분포(지금은 갤러리에서만) |
