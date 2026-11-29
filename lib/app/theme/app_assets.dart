@@ -3,7 +3,7 @@
 abstract final class AppAssets {
   static const _icons = 'assets/icons/ui';
 
-  // 하단 탭 (기본 / 선택[분홍]). 홈·분석·기록은 Phosphor Icons(fill), 마이는 Figma account_circle.
+  // 하단 탭 (기본 / 선택[분홍]). 홈·기록은 Phosphor Icons(fill), 분석은 Iconsax Bold chart-square(Figma 913:482), 마이는 Figma account_circle.
   static const tabHome = '$_icons/tab_home.svg';
   static const tabHomeActive = '$_icons/tab_home_active.svg';
   static const tabAnalysis = '$_icons/tab_analysis.svg';

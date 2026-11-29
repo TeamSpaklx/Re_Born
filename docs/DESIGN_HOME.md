@@ -18,7 +18,7 @@
 ## 0. 결정 사항과 전제
 
 - **디자인이 있는 화면은 홈뿐입니다.** 분석·기록·마이 탭은 디자인이 없어서 흰 배경의 빈 화면으로 둡니다. 홈만 Figma와 100% 일치를 목표로 합니다.
-- **하단 탭 4개:** 홈 / 분석 / 기록 / 마이 (Figma `ButtonNavigator` 749:1100은 홈/관계/기록/마이. 2026-11-28 회의로 인물 기능을 없애 관계 자리를 분석으로 바꿨고 Figma에는 아직 반영되지 않음. 같은 날 투데이/전체에서 홈/마이로도 바꿈. 코드의 라우트·화면 이름은 그대로 today·all). (예전 메모: Figma 컴포넌트의 상태 이름은 홈/관계/기록/마이이지만 화면에 보이는 글자는 투데이/관계/기록/전체입니다.)
+- **하단 탭 4개:** 홈 / 분석 / 기록 / 마이 (Figma `ButtonNavigator` 749:1100은 홈/관계/기록/마이였고, 2026-11-28 회의로 관계 자리를 분석으로 바꿨음. 2026-11-29 Figma `913:482`에 분석 탭(아이콘 `chart-square`)이 반영됨. 같은 날 투데이/전체에서 홈/마이로도 바꿈. 코드의 라우트·화면 이름은 그대로 today·all). (예전 메모: Figma 컴포넌트의 상태 이름은 홈/관계/기록/마이이지만 화면에 보이는 글자는 투데이/관계/기록/전체입니다.)
 - **고정 규칙:** 글자 크기 배율 1.0(시스템 글자 크기 설정 무시), 세로 방향만. 라이트/다크는 설정의 화면 모드(기기 설정 / 라이트 / 다크)로 고르고(DESIGN_SYSTEM 1.8절), 색은 `context.colors`로만 읽습니다.
 - **화면 크기:** 디자인 기준은 402×874(iPhone 16 Pro)입니다. 좌우 여백 24를 고정하고 카드가 남는 폭을 채웁니다(402에서 카드 폭 354).
 - **세로 스크롤 화면입니다.** Figma 프레임이 874보다 길어서(Before 최신 안 1270, After 1407) 내용이 스크롤됩니다. 하단 탭 바는 화면 아래에 고정되어 있습니다.
@@ -159,7 +159,7 @@
 | 상수 | 파일 | 크기 | 쓰이는 곳 |
 |---|---|---|---|
 | `tabHome` / `tabHomeActive` | `assets/icons/ui/tab_home(_active).svg` | 28 | 탭 1 (`house-fill`) |
-| `tabAnalysis` / `tabAnalysisActive` | `tab_analysis(_active).svg` | 28 | 탭 2 분석 (Phosphor `chart-line-up-fill`, 2026-11-28. Figma에 없음) |
+| `tabAnalysis` / `tabAnalysisActive` | `tab_analysis(_active).svg` | 28 | 탭 2 분석 (Iconsax Bold `chart-square`, Figma `913:482`의 `913:596`. 28 상자 안 2.333 안쪽에 23.3 아이콘. Figma의 28×28 마스크는 모양에 영향이 없어 뺐음) |
 | `tabRecord` / `tabRecordActive` | `tab_record(_active).svg` | 28 | 탭 3 (기록) |
 | `tabMy` / `tabMyActive` | `tab_my(_active).svg` | 28 | 탭 4 마이 (Figma `account_circle`, 749:1100). Figma 내보내기에 들어 있던 28×28 전체를 덮는 마스크는 `flutter_svg`가 못 그릴 수 있고 모양에 영향이 없어 빼고, 경로는 그대로 뒀습니다 |
 | `tabSelection` | `tab_selection.svg` | 92×56 | 선택 알약 |

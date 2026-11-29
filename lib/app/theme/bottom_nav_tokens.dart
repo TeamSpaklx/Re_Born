@@ -28,7 +28,7 @@ abstract final class BottomNavTokens {
   static const selectionLefts = [5.0, 89.0, 174.0, 258.0];
 
   /// 탭 라벨. Figma `ButtonNavigator` 749:1100은 홈 / 관계 / 기록 / 마이이고,
-  /// 2026-11-28 회의로 인물 기능을 없애면서 관계 자리를 분석으로 바꿨다(Figma 미반영).
+  /// 2026-11-28 회의로 관계 자리를 분석으로 바꿨고, Figma `913:482`에 반영됐다.
   static const labels = ['홈', '분석', '기록', '마이'];
 
   /// 항목 4개를 균등 분할하는 좌우 안쪽 여백 (354 기준: 항목 중심이 Figma와 ±1.5px 안에서 일치).
