@@ -139,7 +139,8 @@ void main() {
     }
     expect(find.text('최근 관계 신호'), findsNothing, reason: '인물 기능은 없앴다');
     expect(find.byType(RecordCardAfter), findsNothing);
-    expect(find.textContaining('긍정적인 감정이', findRichText: true), findsOneWidget);
+    expect(find.textContaining('주 초보다 평균', findRichText: true), findsOneWidget);
+    expect(find.byKey(const Key('weekly-detail')), findsOneWidget);
   });
 
   testWidgets('402×874에서 위쪽은 Figma 좌표와 같고, 아래는 정한 간격으로 이어진다', (tester) async {
@@ -165,7 +166,9 @@ void main() {
         HomeLayout.recordCardHeightBefore +
         HomeLayout.recordCardToGraph;
     expectY('그래프 카드', find.byType(WeeklyEmotionCard), graphY);
-    const shift = HomeLayout.graphCardY - graphY;
+    // 그래프 설명이 두 줄이면(2026-11-29) 카드가 한 줄만큼 길어져 아래가 그만큼 내려간다.
+    const shift =
+        HomeLayout.graphCardY - graphY - HomeLayout.graphDetailLineHeight;
     expectY(
       '오늘 해볼까요 제목',
       find.text('오늘 해볼까요?'),
@@ -191,7 +194,11 @@ void main() {
       find.byType(RecordCardBefore),
       HomeLayout.recordCardHeightBefore,
     );
-    expectSize(find.byType(WeeklyEmotionCard), HomeLayout.graphCardHeight);
+    // 샘플은 이번 주 기록이 여러 날이라 설명이 두 줄이다.
+    expectSize(
+      find.byType(WeeklyEmotionCard),
+      HomeLayout.graphCardHeight + HomeLayout.graphDetailLineHeight,
+    );
     expectSize(
       find.byType(ActionSuggestionCard).first,
       HomeLayout.actionCardHeight,
@@ -222,12 +229,13 @@ void main() {
         reason: 'bar $i',
       );
     }
+    // 월 0점 → 수 −3점: 주 초보다 3점 낮아짐, 월이 가장 좋고 화(−4)가 가장 힘듦.
     expect(
-      find.text('긍정적인 감정이 조금씩 줄고 있어요.', findRichText: true),
+      find.text('주 초보다 평균 3.0점 낮아졌어요.', findRichText: true),
       findsOneWidget,
       reason: '첫 3일은 평균이 내려가는 흐름',
     );
-    expect(find.textContaining('조금씩 줄고', findRichText: true), findsOneWidget);
+    expect(find.text('월요일이 가장 좋았고, 화요일이 가장 힘들었어요.'), findsOneWidget);
     // 최신 안에는 그래프 위 이모지가 없다(데이터의 peakEmoji는 있지만 화면에 그리지 않는다).
     expect(find.text('🙂'), findsNothing);
     expect(find.text('😁'), findsNothing);
@@ -407,7 +415,10 @@ void main() {
     const removedSignalSection = 32 + 12 + 104 + 22;
     expect(
       scrollable.position.maxScrollExtent,
-      closeTo(1288 - 874 - removedSignalSection, 1),
+      closeTo(
+        1288 - 874 - removedSignalSection + HomeLayout.graphDetailLineHeight,
+        1,
+      ),
     );
   });
 

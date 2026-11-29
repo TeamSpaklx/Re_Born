@@ -37,7 +37,9 @@ class WeeklyEmotionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return AppCard.white(
-      height: HomeLayout.graphCardHeight,
+      height:
+          HomeLayout.graphCardHeight +
+          (flow.detail == null ? 0 : HomeLayout.graphDetailLineHeight),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final s = constraints.maxWidth / GraphLayout.designInnerWidth;
@@ -139,6 +141,24 @@ class WeeklyEmotionCard extends StatelessWidget {
                 top: GraphLayout.captionY - 12,
                 child: CenteredLine(height: 24, child: _caption(colors)),
               ),
+              if (flow.detail != null)
+                Positioned(
+                  left: 18 * s,
+                  right: 18 * s,
+                  top: GraphLayout.captionY + 10,
+                  child: CenteredLine(
+                    height: HomeLayout.graphDetailLineHeight,
+                    child: Text(
+                      flow.detail!,
+                      key: const Key('weekly-detail'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.graphCaption.copyWith(
+                        color: colors.textGraphCaption,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           );
         },

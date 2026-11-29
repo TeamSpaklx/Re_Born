@@ -7,6 +7,7 @@ class WeeklyEmotionFlow {
     this.peakIndex,
     this.peakEmoji,
     this.summaryEmphasis,
+    this.detail,
     this.todayIndex,
     this.weekOfMonth,
   }) : assert(days.length == 7, '월~일 7개');
@@ -31,4 +32,7 @@ class WeeklyEmotionFlow {
   /// 설명 문장 전체와, 그 안에서 밑줄로 강조할 부분.
   final String summary;
   final String? summaryEmphasis;
+
+  /// 설명 둘째 줄(가장 좋았던 날·힘들었던 날 등). 있으면 카드가 한 줄만큼 길어진다.
+  final String? detail;
 }

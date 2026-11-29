@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reborn_app/features/home/models/weekly_emotion_flow.dart';
 import 'package:reborn_app/features/analysis/data/sample_data.dart';
 import 'package:reborn_app/features/analysis/home_summary_builder.dart';
 import 'package:reborn_app/features/analysis/weekly_emotion_builder.dart';
@@ -46,15 +47,35 @@ void main() {
       expect(flow.summary, contains('기록이 쌓이면'));
     });
 
-    test('점점 좋아지면 "조금씩 증가", 내려가면 "조금씩 줄고", 비슷하면 "비슷하게"', () {
-      String emphasis(List<int> scores) => buildWeeklyEmotion([
+    test('설명 첫 줄은 주 초 대비 평균 점수 변화, 둘째 줄은 가장 좋았던·힘들었던 날', () {
+      WeeklyEmotionFlow flow(List<int> scores) => buildWeeklyEmotion([
         for (var i = 0; i < scores.length; i++)
           entry(DateTime(2026, 10, 19 + i, 9), scores[i]),
-      ], now).summaryEmphasis!;
+      ], now);
 
-      expect(emphasis([-2, 0, 2]), '조금씩 증가');
-      expect(emphasis([2, 0, -2]), '조금씩 줄고');
-      expect(emphasis([1, 1, 1]), '비슷하게');
+      final up = flow([-2, 0, 2]);
+      expect(up.summary, '주 초보다 평균 4.0점 높아졌어요.');
+      expect(up.summaryEmphasis, '4.0점 높아졌어요');
+      expect(up.detail, '수요일이 가장 좋았고, 월요일이 가장 힘들었어요.');
+
+      final down = flow([2, 0, -1]);
+      expect(down.summary, '주 초보다 평균 3.0점 낮아졌어요.');
+      expect(down.detail, '월요일이 가장 좋았고, 수요일이 가장 힘들었어요.');
+
+      final same = flow([1, 1, 1]);
+      expect(same.summary, '주 초와 비슷한 마음이 이어지고 있어요.');
+      expect(same.summaryEmphasis, '비슷한 마음');
+      expect(same.detail, '기록한 날 모두 비슷한 마음이었어요.');
+
+      final once = flow([3]);
+      expect(once.summary, '이번 주는 월요일에 기록했어요.');
+      expect(once.detail, '하루 더 쓰면 흐름을 보여 드려요.');
+    });
+
+    test('기록이 없으면 설명은 한 줄이다', () {
+      final caption = weeklyCaption(List.filled(7, null));
+      expect(caption.summary, contains('기록이 쌓이면'));
+      expect(caption.detail, isNull);
     });
   });
 
