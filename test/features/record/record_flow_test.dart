@@ -280,6 +280,9 @@ void main() {
 
     // 저장하면 결과 화면으로 가고, AI 코멘트가 도착한다.
     expect(find.byType(RecordResultScreen), findsOneWidget);
+    // 저장 완료 체크 애니메이션이 한 번 나오고, 낭독기에는 저장했다고 알린다.
+    expect(find.byKey(const Key('record-success')), findsOneWidget);
+    expect(find.bySemanticsLabel('오늘의 마음을 저장했어요'), findsOneWidget);
     expect(find.byType(RecordFormScreen), findsNothing);
     expect(find.text('강도 2단계 · 의식됨'), findsOneWidget);
     expect(find.byKey(const Key('ai-comment')), findsOneWidget);

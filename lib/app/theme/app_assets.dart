@@ -3,6 +3,10 @@
 abstract final class AppAssets {
   static const _icons = 'assets/icons/ui';
 
+  /// 기록 저장 완료 체크 애니메이션(Lottie JSON). 출처: LottieFiles "Free Success Check Animation"
+  /// (작가 Babaleo, Lottie Simple License), 색은 리본 핑크로 바꿈.
+  static const lottieRecordSuccess = 'assets/lottie/record_success.json';
+
   // 하단 탭 (기본 / 선택[분홍]). 홈·기록은 Phosphor Icons(fill), 분석은 Iconsax Bold chart-square(Figma 913:482), 마이는 Figma account_circle.
   static const tabHome = '$_icons/tab_home.svg';
   static const tabHomeActive = '$_icons/tab_home_active.svg';
