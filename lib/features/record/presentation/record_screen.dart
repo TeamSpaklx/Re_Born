@@ -14,7 +14,9 @@ import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_dialogs.dart';
 import '../../../shared/widgets/app_fab.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/choice_chip_button.dart';
 import '../../../shared/widgets/month_calendar.dart';
+import '../../../shared/widgets/month_header.dart';
 import '../../../shared/widgets/segmented_control.dart';
 import '../../../shared/widgets/swipe_to_delete.dart';
 import '../../../shared/widgets/tab_page_scaffold.dart';
@@ -57,8 +59,24 @@ class RecordScreen extends ConsumerStatefulWidget {
 
 class _RecordScreenState extends ConsumerState<RecordScreen> {
   late RecordView _view = widget.initialView ?? RecordView.calendar;
+
+  /// 달력과 목록이 같이 보는 달.
   DateTime? _month;
   DateTime? _selected;
+
+  /// 목록에서 고른 감정(null이면 전체).
+  Emotion? _emotionFilter;
+
+  void _changeMonth(DateTime m) => setState(() {
+    _month = DateTime(m.year, m.month);
+    _emotionFilter = null;
+  });
+
+  void _goToday(DateTime today) => setState(() {
+    _month = DateTime(today.year, today.month);
+    _selected = today;
+    _emotionFilter = null;
+  });
 
   /// 밀어서 지운 기록. 다시 불러오는 동안에도 이전 목록을 보여 주므로(`skipLoadingOnReload`),
   /// 지운 카드는 여기서 바로 뺀다(Dismissible은 닫히자마자 화면에서 사라져야 한다).
@@ -152,12 +170,69 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                     for (final e in list) {
                       byDay.putIfAbsent(dateOnly(e.createdAt), () => []).add(e);
                     }
+                    final oldest = list
+                        .map((e) => e.createdAt)
+                        .reduce((a, b) => a.isBefore(b) ? a : b);
                     if (_view == RecordView.list) {
-                      final days = byDay.keys.toList()
+                      final inMonth = [
+                        for (final e in list)
+                          if (e.createdAt.year == month.year &&
+                              e.createdAt.month == month.month)
+                            e,
+                      ];
+                      final emotionCounts = <Emotion, int>{};
+                      for (final e in inMonth) {
+                        emotionCounts[e.emotion] =
+                            (emotionCounts[e.emotion] ?? 0) + 1;
+                      }
+                      final filter = emotionCounts.containsKey(_emotionFilter)
+                          ? _emotionFilter
+                          : null;
+                      final shown = [
+                        for (final e in inMonth)
+                          if (filter == null || e.emotion == filter) e,
+                      ];
+                      final shownByDay = <DateTime, List<Entry>>{};
+                      for (final e in shown) {
+                        shownByDay
+                            .putIfAbsent(dateOnly(e.createdAt), () => [])
+                            .add(e);
+                      }
+                      final days = shownByDay.keys.toList()
                         ..sort((a, b) => b.compareTo(a));
                       return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          MonthHeader(
+                            month: month,
+                            today: today,
+                            earliest: oldest,
+                            onMonthChanged: _changeMonth,
+                            onToday: () => _goToday(today),
+                          ),
+                          if (emotionCounts.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.space8),
+                            _EmotionFilterBar(
+                              total: inMonth.length,
+                              counts: emotionCounts,
+                              selected: filter,
+                              onChanged: (e) =>
+                                  setState(() => _emotionFilter = e),
+                            ),
+                          ],
+                          if (shown.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.space24,
+                              ),
+                              child: EmptyState(
+                                message: '이 달에 쓴 일기가 없어요',
+                                hint: '다른 달을 보거나, 오늘의 마음을 남겨 보세요.',
+                                actionLabel: '일기 쓰기',
+                                onAction: () =>
+                                    context.push(AppRoutes.recordNew),
+                              ),
+                            ),
                           for (final day in days) ...[
                             Padding(
                               padding: const EdgeInsets.only(
@@ -174,7 +249,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                                 ),
                               ),
                             ),
-                            for (final entry in byDay[day]!) cardFor(entry),
+                            for (final entry in shownByDay[day]!)
+                              cardFor(entry),
                           ],
                         ],
                       );
@@ -203,7 +279,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                             selected: selected,
                             today: today,
                             onSelected: (d) => setState(() => _selected = d),
-                            onMonthChanged: (m) => setState(() => _month = m),
+                            onMonthChanged: _changeMonth,
+                            onToday: () => _goToday(today),
+                            earliest: oldest,
                             markerFor: (day) {
                               final dayList = byDay[dateOnly(day)];
                               if (dayList == null) return null;
@@ -279,6 +357,52 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 목록 위 감정 칩 줄: "전체 n" + 그 달에 있는 감정만 "슬픔 3"처럼. 가로로 민다.
+class _EmotionFilterBar extends StatelessWidget {
+  const _EmotionFilterBar({
+    required this.total,
+    required this.counts,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final int total;
+  final Map<Emotion, int> counts;
+  final Emotion? selected;
+  final ValueChanged<Emotion?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final emotions = [
+      for (final e in Emotion.values)
+        if (counts.containsKey(e)) e,
+    ];
+    return SingleChildScrollView(
+      key: const Key('emotion-filter'),
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          ChoiceChipButton(
+            key: const Key('emotion-filter-all'),
+            label: '전체 $total',
+            selected: selected == null,
+            onTap: () => onChanged(null),
+          ),
+          for (final e in emotions) ...[
+            const SizedBox(width: AppSpacing.space8),
+            ChoiceChipButton(
+              key: Key('emotion-filter-${e.name}'),
+              label: '${e.label} ${counts[e]}',
+              selected: selected == e,
+              onTap: () => onChanged(e),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
