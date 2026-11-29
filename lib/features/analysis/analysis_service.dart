@@ -33,6 +33,7 @@ class AnalysisService {
     required Emotion emotion,
     required int intensity,
     DateTime? createdAt,
+    List<String> factors = const [],
   }) async {
     final now = clock();
     final created = await entries.create(
@@ -41,6 +42,7 @@ class AnalysisService {
       intensity: intensity,
       score: emotion.scoreFor(intensity),
       createdAt: createdAt ?? now,
+      factors: factors,
     );
     return _ruleAnalyze(created);
   }

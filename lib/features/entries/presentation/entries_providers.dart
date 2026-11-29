@@ -33,10 +33,18 @@ class RecordActions {
     required String body,
     required Emotion emotion,
     required int intensity,
+    List<String> factors = const [],
+    DateTime? recordedAt,
   }) async {
     final result = await _ref
         .read(analysisServiceProvider)
-        .saveEntry(body: body.trim(), emotion: emotion, intensity: intensity);
+        .saveEntry(
+          body: body.trim(),
+          emotion: emotion,
+          intensity: intensity,
+          factors: factors,
+          createdAt: recordedAt,
+        );
     _bump();
     unawaited(_requestFeedback(result.id));
     return result;

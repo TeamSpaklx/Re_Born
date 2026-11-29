@@ -1,5 +1,6 @@
 import '../../ai_comment/models/ai_feedback.dart';
 import 'emotion.dart';
+import 'factor.dart';
 
 /// 분석 상태 (SPEC F-05). done은 AI 코멘트까지 받은 뒤에 기록한다.
 enum AnalysisStatus { pending, done, failed }
@@ -34,6 +35,7 @@ class Entry {
     required this.intensity,
     required this.score,
     required this.createdAt,
+    this.factors = const [],
     this.analysisStatus = AnalysisStatus.pending,
     this.analysis,
   });
@@ -49,7 +51,12 @@ class Entry {
 
   /// −5~+5 (극성 × 강도).
   final int score;
+
+  /// 기록 시각. 작성할 때 지난 날짜·시각을 고를 수 있다(미래 불가).
   final DateTime createdAt;
+
+  /// 영향 요인 이름 1~5개([Factor]의 label).
+  final List<String> factors;
   final AnalysisStatus analysisStatus;
   final EntryAnalysis? analysis;
 
@@ -62,6 +69,7 @@ class Entry {
     int? intensity,
     int? score,
     DateTime? createdAt,
+    List<String>? factors,
     AnalysisStatus? analysisStatus,
     EntryAnalysis? analysis,
   }) {
@@ -72,6 +80,7 @@ class Entry {
       intensity: intensity ?? this.intensity,
       score: score ?? this.score,
       createdAt: createdAt ?? this.createdAt,
+      factors: factors ?? this.factors,
       analysisStatus: analysisStatus ?? this.analysisStatus,
       analysis: analysis ?? this.analysis,
     );

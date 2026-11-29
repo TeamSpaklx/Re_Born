@@ -28,9 +28,16 @@ SampleData buildSampleData(DateTime now) {
 
   const settings = AppSettings(nickname: '규리');
   var entryCount = 0;
-  Entry entry(int daysAgo, Emotion emotion, int intensity, String body) {
+  Entry entry(
+    int daysAgo,
+    Emotion emotion,
+    int intensity,
+    String body,
+    List<String> factors, [
+    int hour = 21,
+  ]) {
     entryCount++;
-    final createdAt = day(daysAgo);
+    final createdAt = day(daysAgo, hour);
     final analyzed = EmotionAnalyzer.analyze(
       body: body,
       emotion: emotion,
@@ -44,6 +51,7 @@ SampleData buildSampleData(DateTime now) {
       intensity: intensity,
       score: analyzed.score,
       createdAt: createdAt,
+      factors: factors,
     );
     final feedback = FakeAiCommentService.compose(
       draft,
@@ -56,12 +64,13 @@ SampleData buildSampleData(DateTime now) {
     );
   }
 
+  // (감정, 강도, 본문, 영향 요인, 시각)
   const older = [
-    (Emotion.joy, 2, '친구들과 저녁을 먹으며 많이 웃었다. 행복한 하루였다.'),
-    (Emotion.love, 3, '가족이 응원해 줘서 고마운 마음이 들었다.'),
-    (Emotion.neutral, 1, '평소와 비슷한 하루. 조용히 할 일을 했다.'),
-    (Emotion.excited, 3, '주말 여행 계획을 세우니 설레었다.'),
-    (Emotion.anxiety, 2, '발표 준비가 덜 돼서 조금 걱정됐다.'),
+    (Emotion.joy, 2, '친구들과 저녁을 먹으며 많이 웃었다. 행복한 하루였다.', ['친구', '음식'], 20),
+    (Emotion.love, 3, '가족이 응원해 줘서 고마운 마음이 들었다.', ['가족'], 22),
+    (Emotion.neutral, 1, '평소와 비슷한 하루. 조용히 할 일을 했다.', ['학교', '공부'], 16),
+    (Emotion.excited, 3, '주말 여행 계획을 세우니 설레었다.', ['여행', '친구'], 21),
+    (Emotion.anxiety, 2, '발표 준비가 덜 돼서 조금 걱정됐다.', ['학교', '공부'], 8),
   ];
 
   final entries = <Entry>[
@@ -72,14 +81,23 @@ SampleData buildSampleData(DateTime now) {
         older[d % older.length].$1,
         older[d % older.length].$2,
         older[d % older.length].$3,
+        older[d % older.length].$4,
+        older[d % older.length].$5,
       ),
-    entry(9, Emotion.love, 2, '도와준 친구에게 고마웠다.'),
+    entry(9, Emotion.love, 2, '도와준 친구에게 고마웠다.', ['친구']),
     // 최근 5일 연속: 지치고 서운한 날이 이어진다.
-    entry(5, Emotion.sadness, 3, '답장을 늦게 받아서 서운했다. 하루 종일 신경이 쓰였다.'),
-    entry(4, Emotion.joy, 2, '점심을 맛있게 먹어서 기뻤다.'),
-    entry(3, Emotion.neutral, 1, '조용히 산책을 하며 마음이 평온했다.'),
-    entry(2, Emotion.anxiety, 4, '시험이 다가와서 불안하다. 집중이 잘 안 된다.'),
-    entry(1, Emotion.sadness, 3, '과제가 많아 지쳤다. 아무것도 하기 싫었다.'),
+    entry(5, Emotion.sadness, 3, '답장을 늦게 받아서 서운했다. 하루 종일 신경이 쓰였다.', [
+      '친구',
+      'SNS',
+    ], 23),
+    entry(4, Emotion.joy, 2, '점심을 맛있게 먹어서 기뻤다.', ['음식'], 13),
+    entry(3, Emotion.neutral, 1, '조용히 산책을 하며 마음이 평온했다.', ['운동', '휴식'], 18),
+    entry(2, Emotion.anxiety, 4, '시험이 다가와서 불안하다. 집중이 잘 안 된다.', [
+      '공부',
+      '학교',
+      '잠',
+    ]),
+    entry(1, Emotion.sadness, 3, '과제가 많아 지쳤다. 아무것도 하기 싫었다.', ['공부', '학교']),
   ];
 
   return SampleData(

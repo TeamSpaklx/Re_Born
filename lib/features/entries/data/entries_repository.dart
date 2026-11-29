@@ -15,9 +15,10 @@ abstract interface class EntriesRepository {
     required int intensity,
     required int score,
     required DateTime createdAt,
+    List<String> factors = const [],
   });
 
-  /// 본문·감정·강도·점수·분석 상태·분석 결과를 갱신한다.
+  /// 본문·감정·강도·점수·기록 시각·영향 요인·분석 상태·분석 결과를 갱신한다.
   Future<void> update(Entry entry);
 
   Future<void> delete(String id);
