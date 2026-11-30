@@ -13,6 +13,7 @@ import 'package:reborn_app/features/record/presentation/record_result_screen.dar
 import 'package:reborn_app/features/todos/models/todo.dart';
 import 'package:reborn_app/shared/widgets/cta_button.dart';
 import 'package:reborn_app/shared/widgets/page_scaffold.dart';
+import 'package:reborn_app/shared/widgets/swipe_action_row.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
 
@@ -204,27 +205,63 @@ void main() {
     );
   });
 
-  testWidgets('기록 탭: 카드를 밀면 확인 팝업 뒤에 삭제된다', (tester) async {
-    final container = await pumpApp(tester);
-    final entries = container.read(entriesRepositoryProvider);
-    final before = (await entries.list()).length;
+  /// 기록 탭 달력에서 10월 21일을 고르고 그날 카드까지 내려 첫 카드를 왼쪽으로 민다.
+  Future<void> openFirstCardActions(WidgetTester tester) async {
     await tester.tap(find.text('기록'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('day-2026-10-21')));
     await tester.pumpAndSettle();
-
     await tester.drag(
       find.byType(SingleChildScrollView).first,
       const Offset(0, -500),
     );
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Dismissible).first, const Offset(-400, 0));
+    await tester.drag(find.byType(SwipeActionRow).first, const Offset(-200, 0));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('기록 탭: 카드를 밀면 수정·삭제 버튼이 나오고, 삭제는 확인 팝업 뒤에 지운다', (tester) async {
+    final container = await pumpApp(tester);
+    final entries = container.read(entriesRepositoryProvider);
+    final before = (await entries.list()).length;
+
+    await openFirstCardActions(tester);
+    expect(find.text('기록을 삭제할까요?'), findsNothing, reason: '밀기만으로는 묻지 않는다');
+    expect((await entries.list()).length, before);
+
+    await tester.tap(
+      find
+          .byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith('entry-delete-'),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('기록을 삭제할까요?'), findsOneWidget);
     await tester.tap(find.text('삭제').last);
     await tester.pumpAndSettle();
 
     expect((await entries.list()).length, before - 1);
+  });
+
+  testWidgets('기록 탭: 카드를 밀어 수정을 누르면 수정 화면이 열린다', (tester) async {
+    await pumpApp(tester);
+    await openFirstCardActions(tester);
+
+    await tester.tap(
+      find
+          .byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith('entry-edit-'),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordFormScreen), findsOneWidget);
   });
 
   /// 하단 저장 버튼(비활성이면 onPressed가 null).
