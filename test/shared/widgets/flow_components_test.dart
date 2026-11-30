@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reborn_app/app/theme/app_assets.dart';
@@ -14,6 +15,7 @@ import 'package:reborn_app/shared/widgets/segmented_control.dart';
 import 'package:reborn_app/shared/widgets/select_card.dart';
 import 'package:reborn_app/shared/widgets/step_progress_bar.dart';
 import 'package:reborn_app/shared/widgets/summary_card.dart';
+import 'package:reborn_app/shared/widgets/swipe_action_row.dart';
 import 'package:reborn_app/shared/widgets/swipe_to_delete.dart';
 
 import '../../helpers/load_fonts.dart';
@@ -390,5 +392,101 @@ void main() {
     await pump(tester, AppFab(label: '기록하기', onTap: () => taps++));
     await tester.tap(find.text('기록하기'));
     expect(taps, 1);
+  });
+
+  group('SwipeActionRow', () {
+    Widget row(String id, List<String> log) => SizedBox(
+      height: 72,
+      child: SwipeActionRow(
+        key: Key('row-$id'),
+        actions: [
+          SwipeAction(
+            key: Key('edit-$id'),
+            label: '수정',
+            asset: AppAssets.ixEdit,
+            color: Colors.grey,
+            onTap: () => log.add('edit-$id'),
+          ),
+          SwipeAction(
+            key: Key('delete-$id'),
+            label: '삭제',
+            asset: AppAssets.trash,
+            color: Colors.red,
+            onTap: () => log.add('delete-$id'),
+          ),
+        ],
+        child: Container(
+          color: Colors.white,
+          height: 72,
+          width: double.infinity,
+          child: Text('행 $id'),
+        ),
+      ),
+    );
+
+    bool isOpen(WidgetTester tester, String id) =>
+        tester.state<SwipeActionRowState>(find.byKey(Key('row-$id'))).isOpen;
+
+    testWidgets('조금만 밀면 닫히고, 반 이상 밀면 버튼이 드러난 채 멈춘다', (tester) async {
+      final log = <String>[];
+      await pump(tester, row('a', log));
+
+      await tester.timedDrag(
+        find.byKey(const Key('row-a')),
+        const Offset(-30, 0),
+        const Duration(milliseconds: 500),
+      );
+      await tester.pumpAndSettle();
+      expect(isOpen(tester, 'a'), isFalse);
+      expect(find.byKey(const Key('delete-a')), findsNothing);
+
+      await tester.drag(find.byKey(const Key('row-a')), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      expect(isOpen(tester, 'a'), isTrue);
+      expect(find.byKey(const Key('edit-a')), findsOneWidget);
+      expect(log, isEmpty, reason: '밀기만으로는 동작하지 않는다');
+    });
+
+    testWidgets('버튼을 누르면 행이 닫히고 그 동작이 불린다', (tester) async {
+      final log = <String>[];
+      await pump(tester, row('a', log));
+      await tester.drag(find.byKey(const Key('row-a')), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('delete-a')));
+      await tester.pumpAndSettle();
+
+      expect(log, ['delete-a']);
+      expect(isOpen(tester, 'a'), isFalse);
+    });
+
+    testWidgets('열린 행을 누르면 닫히고, 다른 행을 열면 먼저 열린 행이 닫힌다', (tester) async {
+      final log = <String>[];
+      await pump(tester, Column(children: [row('a', log), row('b', log)]));
+      await tester.drag(find.byKey(const Key('row-a')), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byKey(const Key('row-b')), const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      expect(isOpen(tester, 'a'), isFalse);
+      expect(isOpen(tester, 'b'), isTrue);
+
+      await tester.tap(find.text('행 b'));
+      await tester.pumpAndSettle();
+      expect(isOpen(tester, 'b'), isFalse);
+      expect(log, isEmpty);
+    });
+
+    testWidgets('스크린 리더에는 수정·삭제가 동작으로 붙는다', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, row('a', <String>[]));
+      final data = tester
+          .getSemantics(find.byKey(const Key('row-a')))
+          .getSemanticsData();
+      final labels = data.customSemanticsActionIds!
+          .map((id) => CustomSemanticsAction.getAction(id)!.label)
+          .toList();
+      expect(labels, containsAll(['수정', '삭제']));
+      handle.dispose();
+    });
   });
 }

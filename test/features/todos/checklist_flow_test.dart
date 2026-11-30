@@ -115,11 +115,39 @@ void main() {
     expect(find.text('0/0 완료 · 0%'), findsOneWidget);
   });
 
-  testWidgets('삭제하면 항목이 사라진다', (tester) async {
+  Future<void> swipeOpen(WidgetTester tester, String id) async {
+    await tester.drag(find.byKey(Key('todo-$id')), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('밀면 수정·삭제 버튼만 드러나고 항목은 지워지지 않는다', (tester) async {
+    final container = await pumpChecklist(tester);
+    final todo = (await container.read(todosRepositoryProvider).list()).first;
+    expect(find.byKey(Key('todo-delete-${todo.id}')), findsNothing);
+
+    await swipeOpen(tester, todo.id);
+
+    expect(find.byKey(Key('todo-edit-${todo.id}')), findsOneWidget);
+    expect(find.byKey(Key('todo-delete-${todo.id}')), findsOneWidget);
+    expect(await container.read(todosRepositoryProvider).list(), hasLength(2));
+  });
+
+  testWidgets('삭제 버튼을 누르고 확인하면 항목이 사라지고, 취소하면 남는다', (tester) async {
     final container = await pumpChecklist(tester);
     final todo = (await container.read(todosRepositoryProvider).list()).first;
 
+    await swipeOpen(tester, todo.id);
     await tester.tap(find.byKey(Key('todo-delete-${todo.id}')));
+    await tester.pumpAndSettle();
+    expect(find.text('할 일을 삭제할까요?'), findsOneWidget);
+    await tester.tap(find.text('취소'));
+    await tester.pumpAndSettle();
+    expect(await container.read(todosRepositoryProvider).list(), hasLength(2));
+
+    await swipeOpen(tester, todo.id);
+    await tester.tap(find.byKey(Key('todo-delete-${todo.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('삭제'));
     await tester.pumpAndSettle();
 
     expect(await container.read(todosRepositoryProvider).list(), hasLength(1));
@@ -138,24 +166,24 @@ void main() {
     expect(find.byKey(const Key('todo-title')), findsOneWidget);
   });
 
-  testWidgets('밀어서 삭제: 저장이 늦어도 오류 화면 없이 바로 사라지고 삭제된다', (tester) async {
+  testWidgets('삭제: 저장이 늦어도 오류 없이 지워진다', (tester) async {
     final container = await pumpChecklist(tester, slowDelete: true);
     final todo = (await container.read(todosRepositoryProvider).list()).first;
 
-    await tester.drag(
-      find.byKey(Key('todo-${todo.id}')),
-      const Offset(-500, 0),
-    );
-    // 밀기 애니메이션이 끝나고 저장을 기다리는 동안 프레임을 계속 그린다.
+    await swipeOpen(tester, todo.id);
+    await tester.tap(find.byKey(Key('todo-delete-${todo.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('삭제'));
+    // 저장을 기다리는 동안 프레임을 계속 그린다.
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
       expect(tester.takeException(), isNull, reason: '프레임 $i');
     }
-    expect(find.text(todo.title), findsNothing, reason: '저장 전에도 화면에서는 빠진다');
 
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    expect(find.text(todo.title), findsNothing);
     expect(
       (await container.read(todosRepositoryProvider).list()).map((t) => t.id),
       isNot(contains(todo.id)),
@@ -180,11 +208,12 @@ void main() {
     expect(today < added && added < older, isTrue, reason: '최근 날짜 묶음이 먼저');
   });
 
-  testWidgets('연필을 누르면 제목을 고칠 수 있고, 빈 제목은 저장되지 않는다', (tester) async {
+  testWidgets('밀어서 수정을 누르면 제목을 고칠 수 있고, 빈 제목은 저장되지 않는다', (tester) async {
     final container = await pumpChecklist(tester);
     final todo = (await container.read(todosRepositoryProvider).list())
         .firstWhere((t) => !t.done);
 
+    await swipeOpen(tester, todo.id);
     await tester.tap(find.byKey(Key('todo-edit-${todo.id}')));
     await tester.pumpAndSettle();
     expect(find.text('할 일 고치기'), findsOneWidget);

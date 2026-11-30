@@ -58,6 +58,7 @@
 |---|---|---|---|
 | 위험·오류·읽지 않음 | `danger` | `#D1242F` (다크 `#FF6B70`) | 추정 |
 | 위험 버튼 배경 | `dangerTile` | `#FDECEE` | 추정 |
+| 밀면 드러나는 동작 버튼 (수정 / 삭제 / 아이콘) | `swipeEdit` / `swipeDelete` / `onSwipeAction` | `#4C535F` / `#D1242F` / 흰색 (다크 `#4A4D58` / `#C62F38`) | 추정: 할 일 앱 레퍼런스의 사각 동작 버튼을 앱 팔레트로. 흰 아이콘 대비 5.2:1 이상 |
 | 모달·시트 뒤 가림막 | `scrim` | 검정 50% | 추정 |
 | 토스트 테두리 / 문구 / 강조(✓·확인) / 체크 원 | `toastBorder` / `toastText` / `toastAccent` / `toastCheckFill` | `#E9E9EE` / `#22232A` / `#D94F79` / `#FBE8EF` | Figma `834:2088` (배경은 `cardWhite`) |
 | 스켈레톤 막대 | `skeleton` | `#E4E4E4` | Figma `834:2351` |
@@ -301,7 +302,8 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `PermissionRow` | `permission_row.dart` | 권한·기능 안내 행(지금은 디자인 갤러리에서만, 가입 단계 화면을 지워서) |
 | `SummaryCard` | `summary_card.dart` | 마이 탭 요약(총 기록·연속 기록·최장 연속). 흰 카드, 숫자 검정, 구분선 `cardBorder` |
 | `NotificationRow` | `notification_row.dart` | 알림 목록(읽지 않음 강조) |
-| `SwipeToDelete` | `swipe_to_delete.dart` | 기록·체크리스트 밀어서 삭제(확인 팝업 선택) |
+| `SwipeToDelete` | `swipe_to_delete.dart` | 기록 목록 밀어서 삭제(확인 팝업 선택) |
+| `SwipeActionRow` | `swipe_action_row.dart` | 체크리스트 행: 왼쪽으로 밀면 뒤에서 동작 버튼(64×행 높이, 간격 8, 행과 같은 모서리, 흰 아이콘 24)이 드러남. 버튼 폭 반 이상 또는 빠르게 밀면 열린 채 멈추고, 열린 행을 누르거나 오른쪽으로 밀면 닫힘. 한 번에 한 행만 열림. 버튼을 눌러야 다음 단계(수정 시트·삭제 확인)로 가고 밀기만으로는 지워지지 않음. 스크린 리더에는 각 버튼이 사용자 지정 동작 | 추정(레퍼런스: 할 일 앱의 밀어서 수정·삭제) |
 | `AppFab` | `app_fab.dart` | 기록 탭 "기록하기"(`TabPageScaffold.floating`) |
 | `IntensitySelector` | `features/record/.../intensity_selector.dart` | 감정 강도 1~5단계: 한 줄 다섯 칸(번호 + 단계 이름, 높이 68, 선택은 `brand` 테두리 2), 아래에 고른 단계의 기준 한 줄 + "기준표 보기"(전체 기준 시트). 추정 디자인 |
 
