@@ -118,6 +118,50 @@ void main() {
     expect(opacityOf(tester, '단계 1'), 1);
   });
 
+  testWidgets('누르는 즉시 나가기 시작한다(처음 몇 프레임에 이미 흐려짐)', (tester) async {
+    await pump(tester);
+    await goTo(tester, 1);
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(opacityOf(tester, '단계 0'), lessThan(0.7));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('delay를 주면 같은 때 시작한 것보다 늦게 들어온다(제목 → 본문 순서)', (tester) async {
+    var s = 0;
+    late StateSetter set;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: StatefulBuilder(
+          builder: (context, setState) {
+            set = setState;
+            return Column(
+              children: [
+                BlurStepSwitcher(
+                  stepKey: s,
+                  direction: 1,
+                  child: Text('제목 $s'),
+                ),
+                BlurStepSwitcher(
+                  stepKey: s,
+                  direction: 1,
+                  delay: AppMotion.stepStagger,
+                  child: Text('본문 $s'),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    set(() => s = 1);
+    await tester.pump();
+    await tester.pump(Duration(milliseconds: ms(AppMotion.stepInStart) + 30));
+    expect(opacityOf(tester, '제목 1'), greaterThan(opacityOf(tester, '본문 1')));
+    await tester.pumpAndSettle();
+    expect(opacityOf(tester, '본문 1'), 1);
+  });
+
   testWidgets('전환 중에만 블러가 켜지고, 끝나면 꺼진다', (tester) async {
     await pump(tester);
     expect(filterOf(tester, '단계 0').enabled, isFalse);

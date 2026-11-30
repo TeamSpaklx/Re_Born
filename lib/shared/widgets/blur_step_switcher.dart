@@ -19,6 +19,7 @@ class BlurStepSwitcher extends StatelessWidget {
     required this.direction,
     required this.child,
     this.alignment = Alignment.topLeft,
+    this.delay = 0,
   });
 
   final Object stepKey;
@@ -26,16 +27,20 @@ class BlurStepSwitcher extends StatelessWidget {
   final Widget child;
   final AlignmentGeometry alignment;
 
-  /// 들어오기 구간(전체의 stepInStart~끝) 동안 따라가는 스프링(튕김 없음).
-  static final _inCurve = SpringCurve(
-    response: 0.35,
-    duration: AppMotion.stepTransition * (1 - AppMotion.stepInStart),
-  );
+  /// 들어오기를 이만큼(전체 길이 대비) 늦게 시작한다. 제목은 0, 본문은 [AppMotion.stepStagger]로 주면
+  /// 위에서 아래로 이어 들어온다. 나가기는 모두 같이 시작한다(누르는 즉시 반응).
+  final double delay;
 
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final current = ValueKey<Object>(stepKey);
+    final inStart = AppMotion.stepInStart + delay;
+    // 들어오기 구간(전체의 inStart~끝) 동안 따라가는 스프링(튕김 없음).
+    final inCurve = SpringCurve(
+      response: 0.35,
+      duration: AppMotion.stepTransition * (1 - inStart),
+    );
     return AnimatedSwitcher(
       duration: reduceMotion
           ? AppMotion.stepFadeReduced
@@ -57,18 +62,19 @@ class BlurStepSwitcher extends StatelessWidget {
               blur = 0;
               dx = 0;
             } else if (incoming) {
-              // 0→1로 흐르는 시간 중 stepInStart부터 스프링으로.
-              final raw =
-                  ((v - AppMotion.stepInStart) / (1 - AppMotion.stepInStart))
-                      .clamp(0.0, 1.0);
-              final p = _inCurve.transform(raw);
-              opacity = raw == 0 ? 0 : p.clamp(0.0, 1.0);
+              // 0→1로 흐르는 시간 중 inStart부터. 위치·블러는 스프링,
+              // 투명도는 앞쪽에서 먼저 차올라 "맺히기 전에 이미 보이는" 느낌을 준다.
+              final raw = ((v - inStart) / (1 - inStart)).clamp(0.0, 1.0);
+              final p = inCurve.transform(raw);
+              opacity = AppMotion.stepInFadeCurve.transform(
+                (raw / AppMotion.stepInFadePortion).clamp(0.0, 1.0),
+              );
               blur = AppMotion.stepBlur * (1 - p).clamp(0.0, 1.0);
               dx = direction * AppMotion.stepInShift * (1 - p);
             } else {
               // 나가는 쪽은 1→0으로 거꾸로 흐른다: 지난 시간 = 1 − v.
               final raw = ((1 - v) / AppMotion.stepOutEnd).clamp(0.0, 1.0);
-              final p = AppMotion.exit.transform(raw);
+              final p = AppMotion.stepOutCurve.transform(raw);
               opacity = 1 - p;
               blur = AppMotion.stepBlur * p;
               dx = -direction * AppMotion.stepOutShift * p;

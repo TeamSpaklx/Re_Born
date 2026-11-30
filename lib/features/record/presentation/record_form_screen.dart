@@ -295,6 +295,8 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
               stepKey: _step,
               direction: _direction,
               alignment: Alignment.topCenter,
+              // 제목보다 조금 늦게 들어와 위에서 아래로 이어진다.
+              delay: AppMotion.stepStagger,
               child: _stepBody(colors),
             ),
           ],
