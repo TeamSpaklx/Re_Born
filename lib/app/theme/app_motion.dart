@@ -42,6 +42,11 @@ abstract final class AppMotion {
   /// 당겨서 새로고침 스피너를 최소한 이만큼은 보여 준다(데이터가 즉시 와도 번쩍 사라지지 않게, 추정).
   static const refreshMinDuration = Duration(milliseconds: 600);
 
+  /// 비활성 버튼을 눌렀을 때 좌우로 흔들기: 전체 길이, 최대 이동 거리, 왕복 횟수(추정, iOS 비밀번호 틀림 흔들기 느낌).
+  static const shake = Duration(milliseconds: 400);
+  static const shakeDistance = 8.0;
+  static const shakeCycles = 3;
+
   /// 눌렸을 때 불투명도와 크기 배율.
   static const pressedOpacity = 0.7;
   static const pressedScale = 0.97;

@@ -72,4 +72,18 @@ void main() {
       'HapticFeedbackType.lightImpact',
     ]);
   });
+
+  test('오류 햅틱: iOS는 오류 알림 햅틱, Android는 네이티브 error(더블 클릭)', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    mockNative();
+    await AppHaptics.error();
+    expect(nativeCalls, isEmpty);
+    expect(systemCalls, ['HapticFeedbackType.errorNotification']);
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    systemCalls.clear();
+    await AppHaptics.error();
+    expect(nativeCalls, ['error']);
+    expect(systemCalls, isEmpty);
+  });
 }
