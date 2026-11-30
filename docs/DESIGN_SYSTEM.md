@@ -15,7 +15,7 @@
 2. **큰 굵은 제목 → 보조 설명.** 제목(26/20)과 본문(14/16)의 크기 차이로 위계를 만들고, 색은 검정과 회색 두 단계로 나눕니다. 핑크는 행동·선택·강조에만 씁니다.
 3. **여백이 위계를 만든다.** 화면 좌우 24, 카드 안쪽 20, 카드 사이·섹션 사이는 12~32. 빽빽한 화면보다 스크롤을 택합니다.
 4. **면으로 구분한다.** 차가운 회색 배경 `#F2F2F4` 위에 흰 둥근 카드(24)를 얹고, 카드에는 그림자·테두리를 기본으로 넣지 않습니다(떠 있는 요소만 그림자).
-5. **모든 눌림에 반응한다.** 눌린 동안 흐려지고(0.7) 가벼운 햅틱이 따라옵니다. 머티리얼 번짐(리플)은 쓰지 않습니다.
+5. **모든 눌림에 반응한다.** 손가락이 닿는 **순간**(스크롤 안에서도 기다리지 않고) 스프링으로 살짝 줄어들고(긴 변 약 6pt, 배율 0.94~0.985 — 큰 요소는 덜, 작은 요소는 조금 더) 0.85로 흐려지며, 놓으면 지금 값에서 부드럽게 돌아옵니다(튕김 없음, 중간에 다시 눌러도 이어짐). 화면 폭 목록 행·글자 버튼·달력 날짜는 흐려지기만, 움직임 줄이기 설정이면 모두 흐려지기만 합니다. 햅틱은 실행되는 순간(손 뗄 때) 한 번. 모두 `Pressable`(`PressFeedback.scale`/`fade`/`none`)로 하고, 머티리얼 번짐(리플)은 쓰지 않습니다.
 6. **상태를 빠뜨리지 않는다.** 모든 데이터 화면은 로딩·빈 상태·오류·정상 네 가지를 갖춥니다.
 7. **부드럽게 말한다.** 문구는 해요체로 짧게, 경고도 다정하게(8장). 감정 기록 앱이라 사용자를 평가하거나 놀라게 하는 표현을 쓰지 않습니다.
 
@@ -196,7 +196,8 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 
 | 토큰 | 값 | 쓰임 |
 |---|---|---|
-| `press` | 100ms | 눌림 반응(불투명도 `pressedOpacity` 0.7) |
+| `pressDownSpring` / `pressUpSpring` | response 0.15s / 0.3s, damping 1.0 | 눌림·놓임 스프링(`AppMotion.spring`: stiffness = (2π/response)², damping = 4π·ratio/response, mass 1). 불투명도 `pressedOpacity` 0.85, 줄어드는 양 `pressShrink` 6pt (추정, iOS 버튼 느낌) |
+| `press` | 100ms | (예전 눌림 길이, 지금 `Pressable`은 위 스프링을 씀) |
 | `fast` | 200ms | 토글·체크·세그먼트·칩 상태 변화, 버튼 비활성 전환 |
 | `normal` | 300ms | 바텀시트·모달·화면 전환 |
 | `slow` | 500ms | 맨 위로 스크롤처럼 긴 이동 |
@@ -221,7 +222,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 ### 7.1 버튼 · 입력 · 선택
 | 컴포넌트 | 파일 | 변형·상태 | 치수·규칙 | 접근성 | 상태 |
 |---|---|---|---|---|---|
-| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6 + 흰 글자) · `soft`(연한 핑크) · `secondary`(회색) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4. 누르면 좌우로 흔들림(`AppMotion.shake` 400ms, 최대 8, 3번 왕복하며 줄어듦) + `AppHaptics.error`, 움직임 줄이기면 햅틱만) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 0.7, 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
+| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6 + 흰 글자) · `soft`(연한 핑크) · `secondary`(회색) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4. 누르면 좌우로 흔들림(`AppMotion.shake` 400ms, 최대 8, 3번 왕복하며 줄어듦) + `AppHaptics.error`, 움직임 줄이기면 햅틱만) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 `Pressable.scale`(닿는 순간 줄어듦), 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
 | 하단 CTA 바 `BottomCtaBar` | `bottom_cta_bar.dart` | 주요 버튼 하나 + 아래 보조 링크(선택) | 좌우 24, 위 12, 아래 16(+홈 인디케이터), 버튼 52. `PageScaffold(bottom:)`에 넣음 | 버튼과 같음 | ✅ |
 | 글자 버튼 `AppTextButton` | `app_text_button.dart` | 색을 지정, 눌림 흐려짐 | 최소 44×44 | `button`, label | ✅ |
 | 입력창 `AppTextField` | `app_text_field.dart` | 기본 · 포커스(`brand`) · 오류(`danger` + 문구) · 비활성 · 비밀번호(가림 + `suffix` "보기") · 라벨 · 도움말 · 글자 수 | 모서리 12, 테두리 1.5, 안쪽 16, 글자 16 | TextField 기본 | ✅ |

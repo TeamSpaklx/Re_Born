@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/animation.dart';
 
 /// 움직임의 길이와 곡선. 화면 코드에 `Duration(milliseconds: …)`를 직접 쓰지 않고 이 값을 쓴다
@@ -47,7 +49,27 @@ abstract final class AppMotion {
   static const shakeDistance = 8.0;
   static const shakeCycles = 3;
 
-  /// 눌렸을 때 불투명도와 크기 배율.
-  static const pressedOpacity = 0.7;
-  static const pressedScale = 0.97;
+  /// 눌렸을 때 불투명도. 크기도 같이 줄어들므로 흐려짐은 약하게.
+  static const pressedOpacity = 0.85;
+
+  /// 눌렸을 때 긴 변이 줄어드는 양(pt). 배율 = 1 − pressShrink / 긴 변을 [pressScaleMin, pressScaleMax]로 자른다.
+  /// 화면 폭 버튼(약 350)은 약 0.983, 작은 칩은 0.94 — 큰 것은 덜, 작은 것은 조금 더 줄어 체감이 비슷하다. (추정)
+  static const pressShrink = 6.0;
+  static const pressScaleMin = 0.94;
+  static const pressScaleMax = 0.985;
+
+  /// Apple식 스프링 값(response: 목표에 닿는 데 걸리는 대략의 초, dampingRatio: 1이면 튕김 없음)을
+  /// Flutter [SpringDescription]으로 바꾼다. stiffness = (2π/response)², damping = 4π·ratio/response, mass = 1.
+  static SpringDescription spring({
+    required double response,
+    double dampingRatio = 1,
+  }) => SpringDescription(
+    mass: 1,
+    stiffness: math.pow(2 * math.pi / response, 2).toDouble(),
+    damping: 4 * math.pi * dampingRatio / response,
+  );
+
+  /// 눌림: 닿는 순간 빠르게 줄어든다. 놓임: 현재 값에서 부드럽게 돌아온다. 둘 다 튕김 없음(iOS 버튼 느낌, 추정).
+  static final pressDownSpring = spring(response: 0.15);
+  static final pressUpSpring = spring(response: 0.3);
 }

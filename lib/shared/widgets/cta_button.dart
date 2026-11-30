@@ -111,8 +111,8 @@ class _CtaButtonState extends State<CtaButton>
           duration: AppMotion.fast,
           child: Pressable(
             onTap: enabled ? _press : _pressDisabled,
-            // 비활성일 때는 눌림(흐려짐) 반응 없이 흔들기만.
-            pressedOpacity: enabled ? AppMotion.pressedOpacity : 1,
+            // 비활성일 때는 눌림(줄어듦·흐려짐) 반응 없이 흔들기만.
+            feedback: enabled ? PressFeedback.scale : PressFeedback.none,
             child: Container(
               height: height,
               width: double.infinity,

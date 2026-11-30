@@ -38,6 +38,7 @@ class NotificationRow extends StatelessWidget {
       onTap: onTap,
       child: Pressable(
         onTap: onTap,
+        feedback: PressFeedback.fade,
         child: Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.space16,

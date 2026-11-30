@@ -6,6 +6,7 @@ import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../core/utils/app_haptics.dart';
+import 'pressable.dart';
 
 /// 선택 카드: 제목 + 설명을 담은 큰 카드를 세로로 쌓아 하나를 고르게 한다(온보딩 질문 답, 관계 유형 선택).
 /// 선택되면 연한 핑크 배경과 브랜드 핑크 테두리가 된다.
@@ -32,7 +33,7 @@ class SelectCard extends StatelessWidget {
       label: description == null ? title : '$title, $description',
       excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
+      child: Pressable(
         behavior: HitTestBehavior.opaque,
         onTap: () {
           AppHaptics.selection();

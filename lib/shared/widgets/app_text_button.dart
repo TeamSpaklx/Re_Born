@@ -25,6 +25,7 @@ class AppTextButton extends StatelessWidget {
       onTap: onTap,
       child: Pressable(
         onTap: onTap,
+        feedback: PressFeedback.fade,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
           child: Padding(

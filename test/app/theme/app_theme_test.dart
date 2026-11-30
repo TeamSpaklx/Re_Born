@@ -109,7 +109,20 @@ void main() {
       expect(AppMotion.fast, const Duration(milliseconds: 200));
       expect(AppMotion.normal, const Duration(milliseconds: 300));
       expect(AppMotion.slow, const Duration(milliseconds: 500));
-      expect(AppMotion.pressedOpacity, 0.7);
+      expect(AppMotion.pressedOpacity, 0.85);
+    });
+
+    test('Apple식 스프링 변환: response 0.3·감쇠 1이면 임계 감쇠(튕김 없음)', () {
+      final s = AppMotion.spring(response: 0.3);
+      // 임계 감쇠: damping² = 4·mass·stiffness
+      expect(s.damping * s.damping, closeTo(4 * s.mass * s.stiffness, 1e-6));
+      final bouncy = AppMotion.spring(response: 0.3, dampingRatio: 0.8);
+      expect(bouncy.damping, lessThan(s.damping));
+      expect(
+        AppMotion.pressDownSpring.stiffness,
+        greaterThan(AppMotion.pressUpSpring.stiffness),
+        reason: '눌림이 놓임보다 빠르다',
+      );
     });
 
     test('모서리: 카드 24, 모달 28, 바텀시트 34, 버튼·입력 12, 스켈레톤 6', () {

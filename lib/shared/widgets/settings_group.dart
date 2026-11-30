@@ -189,7 +189,7 @@ class SettingsRow extends StatelessWidget {
       label: trailingText == null ? title : '$title, $trailingText',
       excludeSemantics: true,
       onTap: onTap,
-      child: Pressable(onTap: onTap, child: row),
+      child: Pressable(onTap: onTap, feedback: PressFeedback.fade, child: row),
     );
   }
 }

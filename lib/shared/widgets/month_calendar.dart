@@ -7,6 +7,7 @@ import '../../app/theme/app_text_styles.dart';
 import '../../core/utils/app_haptics.dart';
 import '../../core/utils/dates.dart';
 import 'month_header.dart';
+import 'pressable.dart';
 
 /// 월 달력: 위에 달 머리줄([MonthHeader]: 이전·다음 달, 제목을 누르면 년·월 시트, "오늘"),
 /// 요일 줄, 날짜 격자. 날짜 아래에 [markerFor]가 돌려주는 작은 표시(감정 캐릭터 등)를 놓는다.
@@ -187,7 +188,8 @@ class _MonthCalendarState extends State<MonthCalendar> {
           '${widget.markerLabelFor?.call(date) == null ? '' : ', ${widget.markerLabelFor!(date)}'}',
       excludeSemantics: true,
       onTap: isFuture ? null : () => widget.onSelected(date),
-      child: GestureDetector(
+      child: Pressable(
+        feedback: PressFeedback.fade,
         key: Key('day-${date.year}-${date.month}-$day'),
         behavior: HitTestBehavior.opaque,
         onTap: isFuture

@@ -7,6 +7,7 @@ import '../../app/theme/app_motion.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../core/utils/app_haptics.dart';
+import 'pressable.dart';
 
 /// 체크 행(할 일): 왼쪽 원을 누르면 브랜드 핑크로 차오르며 체크가 나타나고, 완료되면 글자에
 /// 취소선이 그어지고 흐려진다. 누르는 영역은 행 전체(최소 44).
@@ -39,7 +40,8 @@ class CheckRow extends StatelessWidget {
       label: title,
       excludeSemantics: true,
       onTap: toggle,
-      child: GestureDetector(
+      child: Pressable(
+        feedback: PressFeedback.fade,
         behavior: HitTestBehavior.opaque,
         onTap: toggle,
         child: ConstrainedBox(
