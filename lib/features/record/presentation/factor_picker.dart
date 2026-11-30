@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme/app_assets.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_motion.dart';
 import '../../../app/theme/app_radii.dart';
@@ -13,6 +14,7 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/choice_chip_button.dart';
 import '../../../shared/widgets/cta_button.dart';
 import '../../../shared/widgets/pressable.dart';
+import '../../../shared/widgets/tinted_svg.dart';
 import '../../entries/models/factor.dart';
 import '../../settings/presentation/settings_providers.dart';
 
@@ -162,8 +164,9 @@ class _FactorSheetResult {
   final bool delete;
 }
 
-/// 요인 추가·수정 시트 내용: 아이콘 미리보기 + 이름 입력칸, 아이콘 격자(마지막 칸 "직접"은 이모지 입력칸을 연다),
-/// 추가/저장 버튼. 수정이면 아래에 "요인 지우기". (추정 디자인)
+/// 요인 추가·수정 시트 내용: 아이콘 버튼 + 이름 입력칸, 추가/저장 버튼(수정이면 아래에 "요인 지우기").
+/// 아이콘 버튼을 누르면 아래로 아이콘 격자가 펼쳐지고(마지막 칸 "직접"은 이모지 입력칸을 연다),
+/// 격자에서 고르면 다시 접힌다. 처음엔 접혀 있어 이름만 적고 바로 추가할 수 있다. (추정 디자인)
 class _FactorEditBody extends StatefulWidget {
   const _FactorEditBody({required this.existing, this.initial});
 
@@ -183,6 +186,9 @@ class _FactorEditBodyState extends State<_FactorEditBody> {
   );
   late String _emoji = widget.initial?.emoji ?? Factor.customEmoji;
   late bool _typing = !_isChoice(widget.initial?.emoji);
+
+  /// 아이콘 고르기 패널(격자)이 펼쳐졌는지. 처음엔 접혀 있고, 아이콘 버튼을 누르면 펼쳐진다.
+  bool _panelOpen = false;
   String? _labelError;
   String? _emojiError;
 
@@ -198,13 +204,22 @@ class _FactorEditBodyState extends State<_FactorEditBody> {
     super.dispose();
   }
 
+  /// 격자에서 고르면 바로 반영하고 패널을 접는다(한 번에 끝나게).
   void _pick(String emoji) {
     AppHaptics.selection();
     setState(() {
       _emoji = emoji;
       _typing = false;
       _emojiError = null;
+      _panelOpen = false;
     });
+  }
+
+  void _togglePanel() {
+    AppHaptics.selection();
+    // 패널을 펼칠 땐 이름 키보드를 내려 격자가 가려지지 않게 한다.
+    if (!_panelOpen) FocusScope.of(context).unfocus();
+    setState(() => _panelOpen = !_panelOpen);
   }
 
   void _onEmojiTyped(String text) {
@@ -226,6 +241,7 @@ class _FactorEditBodyState extends State<_FactorEditBody> {
       setState(() {
         _labelError = labelError;
         _emojiError = emojiError;
+        if (emojiError != null) _panelOpen = true;
       });
       return;
     }
@@ -281,18 +297,48 @@ class _FactorEditBodyState extends State<_FactorEditBody> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Semantics(
-              label: '고른 아이콘 $_emoji',
+              button: true,
+              expanded: _panelOpen,
+              label: '아이콘 고르기, 지금 $_emoji',
               excludeSemantics: true,
-              child: Container(
+              child: Pressable(
                 key: const Key('factor-icon-preview'),
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colors.chip,
-                  borderRadius: BorderRadius.circular(AppRadii.card / 2),
+                onTap: _togglePanel,
+                child: AnimatedContainer(
+                  duration: AppMotion.fast,
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: colors.chip,
+                    borderRadius: BorderRadius.circular(AppRadii.card / 2),
+                    border: Border.all(
+                      color: _panelOpen ? colors.brand : Colors.transparent,
+                      width: 2,
+                    ),
+                  ),
+                  child: Stack(
+                    children: [
+                      Center(
+                        child: Text(_emoji, style: AppTextStyles.emojiLarge),
+                      ),
+                      // 눌러서 바꿀 수 있다는 표시: 오른쪽 아래 작은 꺾쇠(펼치면 위로).
+                      Positioned(
+                        right: 2,
+                        bottom: 2,
+                        child: AnimatedRotation(
+                          duration: AppMotion.fast,
+                          turns: _panelOpen ? 0.75 : 0.25,
+                          child: TintedSvg(
+                            AppAssets.ixArrowRight,
+                            color: colors.textSecondary,
+                            width: 14,
+                            height: 14,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Text(_emoji, style: AppTextStyles.emojiLarge),
               ),
             ),
             const SizedBox(width: AppSpacing.space12),
@@ -302,6 +348,7 @@ class _FactorEditBodyState extends State<_FactorEditBody> {
                 controller: _label,
                 hint: '예: 동아리',
                 errorText: _labelError,
+                autofocus: !_editing,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
                 onChanged: (_) {
@@ -311,47 +358,63 @@ class _FactorEditBodyState extends State<_FactorEditBody> {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.space16),
-        Wrap(
-          spacing: AppSpacing.space8,
-          runSpacing: AppSpacing.space8,
-          children: [
-            for (final e in Factor.iconChoices)
-              _cell(
-                key: Key('factor-icon-$e'),
-                semantics: '아이콘 $e',
-                selected: !_typing && _emoji == e,
-                onTap: () => _pick(e),
-                child: Text(e, style: AppTextStyles.emojiMedium),
-              ),
-            _cell(
-              key: const Key('factor-icon-custom'),
-              semantics: '아이콘 직접 넣기',
-              selected: _typing,
-              onTap: () {
-                AppHaptics.selection();
-                setState(() => _typing = true);
-              },
-              child: Text(
-                '직접',
-                style: AppTextStyles.chipLabel.copyWith(
-                  color: colors.textStrong,
-                ),
-              ),
-            ),
-          ],
-        ),
-        if (_typing) ...[
-          const SizedBox(height: AppSpacing.space12),
-          AppTextField(
-            fieldKey: const Key('factor-icon-field'),
-            controller: _emojiInput,
-            hint: '이모지 하나 (키보드의 이모지 버튼)',
-            errorText: _emojiError,
-            autofocus: true,
-            onChanged: _onEmojiTyped,
+        ClipRect(
+          child: AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : AppMotion.normal,
+            curve: AppMotion.enter,
+            alignment: Alignment.topCenter,
+            child: _panelOpen
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: AppSpacing.space16),
+                      Wrap(
+                        spacing: AppSpacing.space8,
+                        runSpacing: AppSpacing.space8,
+                        children: [
+                          for (final e in Factor.iconChoices)
+                            _cell(
+                              key: Key('factor-icon-$e'),
+                              semantics: '아이콘 $e',
+                              selected: !_typing && _emoji == e,
+                              onTap: () => _pick(e),
+                              child: Text(e, style: AppTextStyles.emojiMedium),
+                            ),
+                          _cell(
+                            key: const Key('factor-icon-custom'),
+                            semantics: '아이콘 직접 넣기',
+                            selected: _typing,
+                            onTap: () {
+                              AppHaptics.selection();
+                              setState(() => _typing = true);
+                            },
+                            child: Text(
+                              '직접',
+                              style: AppTextStyles.chipLabel.copyWith(
+                                color: colors.textStrong,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_typing) ...[
+                        const SizedBox(height: AppSpacing.space12),
+                        AppTextField(
+                          fieldKey: const Key('factor-icon-field'),
+                          controller: _emojiInput,
+                          hint: '이모지 하나 (키보드의 이모지 버튼)',
+                          errorText: _emojiError,
+                          autofocus: true,
+                          onChanged: _onEmojiTyped,
+                        ),
+                      ],
+                    ],
+                  )
+                : const SizedBox(width: double.infinity),
           ),
-        ],
+        ),
         const SizedBox(height: AppSpacing.space16),
         CtaButton(
           key: const Key('factor-add-save'),

@@ -486,11 +486,32 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('아이콘 격자는 접혀 있다가 아이콘 버튼을 누르면 펼쳐지고, 고르면 접힌다', (tester) async {
+      await pumpApp(tester);
+      await openRecordForm(tester);
+      await openAddFactorSheet(tester);
+      expect(find.byKey(const Key('factor-icon-🎵')), findsNothing);
+
+      await tapInSheet(tester, const Key('factor-icon-preview'));
+      expect(find.byKey(const Key('factor-icon-🎵')), findsOneWidget);
+
+      await tapInSheet(tester, const Key('factor-icon-🎵'));
+      expect(find.byKey(const Key('factor-icon-🎵')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('factor-icon-preview')),
+          matching: find.text('🎵'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('직접 추가에서 격자 아이콘을 고르면 새 칩 앞에 그 아이콘이 붙는다', (tester) async {
       await pumpApp(tester);
       await openRecordForm(tester);
       await openAddFactorSheet(tester);
 
+      await tapInSheet(tester, const Key('factor-icon-preview'));
       await tapInSheet(tester, const Key('factor-icon-🎵'));
       await tester.enterText(find.byKey(const Key('factor-add-field')), '동아리');
       await tapInSheet(tester, const Key('factor-add-save'));
@@ -504,6 +525,7 @@ void main() {
       await openAddFactorSheet(tester);
       await tester.enterText(find.byKey(const Key('factor-add-field')), '동아리');
 
+      await tapInSheet(tester, const Key('factor-icon-preview'));
       await tapInSheet(tester, const Key('factor-icon-custom'));
       await tester.enterText(find.byKey(const Key('factor-icon-field')), 'ab');
       await tester.pump();
@@ -524,6 +546,7 @@ void main() {
       await pumpApp(tester);
       await openRecordForm(tester);
       await openAddFactorSheet(tester);
+      await tapInSheet(tester, const Key('factor-icon-preview'));
       await tapInSheet(tester, const Key('factor-icon-🎵'));
       await tester.enterText(find.byKey(const Key('factor-add-field')), '동아리');
       await tapInSheet(tester, const Key('factor-add-save'));
@@ -541,6 +564,7 @@ void main() {
         reason: '지금 이름이 채워져 있다',
       );
 
+      await tapInSheet(tester, const Key('factor-icon-preview'));
       await tapInSheet(tester, const Key('factor-icon-🎸'));
       await tester.enterText(find.byKey(const Key('factor-add-field')), '밴드');
       await tapInSheet(tester, const Key('factor-add-save'));
