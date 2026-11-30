@@ -6,9 +6,9 @@ import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/utils/app_haptics.dart';
-import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/app_text_button.dart';
 import '../../entries/models/intensity_level.dart';
+import '../../entries/presentation/widgets/intensity_level_guide.dart';
 
 /// 감정 강도 선택(1~5단계 기준표). 다섯 칸을 한 줄로 두고(번호 + 단계 이름),
 /// 고른 단계의 기준 설명을 아래에 한 줄로 보여 준다. 전체 기준표는 "기준표 보기"로 연다.
@@ -22,45 +22,6 @@ class IntensitySelector extends StatelessWidget {
 
   final int? value;
   final ValueChanged<int> onChanged;
-
-  void _openTable(BuildContext context) {
-    final colors = context.colors;
-    showAppBottomSheet<void>(
-      context,
-      title: '감정 강도 기준표',
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final l in IntensityLevel.values)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.space12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 84,
-                    child: Text(
-                      '${l.value} ${l.label}',
-                      style: AppTextStyles.button.copyWith(
-                        color: colors.textBlack,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l.description,
-                      style: AppTextStyles.body.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +72,7 @@ class IntensitySelector extends StatelessWidget {
               key: const Key('intensity-table'),
               label: '기준표 보기',
               color: colors.textSecondary,
-              onTap: () => _openTable(context),
+              onTap: () => showIntensityLevelGuide(context),
             ),
           ],
         ),

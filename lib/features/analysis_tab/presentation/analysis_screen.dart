@@ -10,6 +10,7 @@ import '../../../app/theme/app_text_styles.dart';
 import '../../../core/providers/clock_provider.dart';
 import '../../../core/utils/korean_date.dart';
 import '../../../shared/widgets/app_card.dart';
+import '../../../shared/widgets/app_text_button.dart';
 import '../../../shared/widgets/emotion_line_chart.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/pressable.dart';
@@ -24,6 +25,7 @@ import '../../entries/models/intensity_level.dart';
 import '../../entries/presentation/entries_providers.dart';
 import '../../entries/presentation/widgets/emotion_face.dart';
 import '../../entries/presentation/widgets/emotion_picker.dart';
+import '../../entries/presentation/widgets/intensity_level_guide.dart';
 
 /// 분석 탭: 기간(1주·1달)별 감정 수치 그래프, 감정·강도 분포, 최근 AI 코멘트.
 /// 감정 수치는 일기의 점수(감정 방향 × 강도 1~5단계, −5~+5)를 날짜별로 평균한 값이다.
@@ -192,7 +194,17 @@ class _StatsBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('감정 강도', style: title()),
+              Row(
+                children: [
+                  Expanded(child: Text('감정 강도', style: title())),
+                  AppTextButton(
+                    key: const Key('analysis-intensity-guide'),
+                    label: '기준표 보기',
+                    color: colors.textSecondary,
+                    onTap: () => showIntensityLevelGuide(context),
+                  ),
+                ],
+              ),
               const SizedBox(height: 4),
               Text('1~5단계 기준표로 고른 강도의 분포예요.', style: caption()),
               const SizedBox(height: AppSpacing.space16),

@@ -1,30 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_assets.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/centered_line.dart';
-import '../../../../core/utils/app_haptics.dart';
 import '../../../../shared/widgets/cta_button.dart';
-import '../../../../shared/widgets/pressable.dart';
-import '../../../entries/models/emotion.dart';
-import '../../../entries/presentation/widgets/emotion_face.dart';
 
 /// 오늘 아직 기록하지 않았을 때의 카드 (Figma `UnWrite` Before: 흰색 + 테두리 1px, 높이 268, docs/DESIGN_HOME.md 5.2).
-/// 2026-11-29 개선: 여우원숭이 자리에 감정 캐릭터 7개(누르면 그 감정으로 바로 작성), 부제에 연속 기록.
+/// 부제에 연속 기록을 보여 주고 캐릭터를 배치한다.
 class RecordCardBefore extends StatelessWidget {
-  const RecordCardBefore({
-    super.key,
-    required this.onRecord,
-    required this.onPick,
-    this.streak = 0,
-  });
+  const RecordCardBefore({super.key, required this.onRecord, this.streak = 0});
 
   final VoidCallback onRecord;
-
-  /// 감정 캐릭터를 눌렀을 때.
-  final ValueChanged<Emotion> onPick;
 
   /// 어제까지 이어진 연속 기록 일수(0이면 기본 문구).
   final int streak;
@@ -73,16 +62,15 @@ class RecordCardBefore extends StatelessWidget {
             ),
           ),
           const SizedBox(height: _subtitleToMascot),
-          // 감정 캐릭터 7개: 누르면 그 감정을 고른 채 작성 화면이 열린다(Figma의 여우원숭이 자리, 2026-11-29 개선).
           SizedBox(
             height: HomeLayout.mascotHeight,
-            child: Row(
-              children: [
-                for (final e in Emotion.values)
-                  Expanded(
-                    child: _EmotionPick(emotion: e, onTap: onPick),
-                  ),
-              ],
+            child: Center(
+              child: Image.asset(
+                AppAssets.homeRecordMascot,
+                key: const Key('home-record-mascot'),
+                height: HomeLayout.mascotHeight,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
           CtaButton(
@@ -92,46 +80,6 @@ class RecordCardBefore extends StatelessWidget {
             onPressed: onRecord,
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// 감정 캐릭터 한 칸(캐릭터 40 + 이름). 누르면 그 감정으로 기록을 시작한다.
-class _EmotionPick extends StatelessWidget {
-  const _EmotionPick({required this.emotion, required this.onTap});
-
-  final Emotion emotion;
-  final ValueChanged<Emotion> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Semantics(
-      button: true,
-      label: '${emotion.label}으로 기록하기',
-      excludeSemantics: true,
-      onTap: () => onTap(emotion),
-      child: Pressable(
-        key: Key('home-emotion-${emotion.name}'),
-        onTap: () {
-          AppHaptics.selection();
-          onTap(emotion);
-        },
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            EmotionFace(emotion: emotion, size: 40),
-            const SizedBox(height: 4),
-            Text(
-              emotion.label,
-              maxLines: 1,
-              style: AppTextStyles.caption.copyWith(
-                color: colors.textSecondary,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -108,36 +108,6 @@ void main() {
     expect(find.text('지금 어떤 마음인가요?'), findsOneWidget);
   });
 
-  testWidgets('홈에서 감정 캐릭터를 누르면 그 감정을 고른 채 작성 화면이 열린다', (tester) async {
-    await pumpApp(tester);
-
-    await tester.tap(find.byKey(const Key('home-emotion-sadness')));
-    await tester.pumpAndSettle();
-    expect(find.byType(RecordFormScreen), findsOneWidget);
-    expect(
-      tester.getSemantics(find.byKey(const Key('emotion-sadness'))),
-      containsSemantics(isSelected: true),
-    );
-
-    // 그대로 끝까지 저장하면 슬픔으로 저장된다.
-    await tester.ensureVisible(find.byKey(const Key('intensity-2')));
-    await tester.tap(find.byKey(const Key('intensity-2')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('record-next')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('factor-공부')));
-    await tester.tap(find.byKey(const Key('factor-공부')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('record-next')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('record-body')), '홈에서 고른 감정');
-    await tester.pump();
-    await tester.tap(find.text('저장'));
-    await tester.pumpAndSettle();
-    expect(find.text('슬픔'), findsWidgets);
-    expect(find.text('강도 2단계 · 의식됨'), findsOneWidget);
-  });
-
   testWidgets('다른 탭으로 바꿀 때만 선택 햅틱이 울린다', (tester) async {
     await pumpApp(tester);
 
