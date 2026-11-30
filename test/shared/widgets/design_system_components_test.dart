@@ -70,7 +70,7 @@ void main() {
       final expected = {
         CtaVariant.primary: (colors.ctaPrimary, colors.onCta),
         CtaVariant.soft: (colors.ctaSoft, colors.onCtaSoft),
-        CtaVariant.secondary: (colors.chip, colors.textStrong),
+        CtaVariant.secondary: (colors.ctaSecondary, colors.textStrong),
         CtaVariant.destructive: (colors.dangerTile, colors.danger),
       };
       for (final entry in expected.entries) {

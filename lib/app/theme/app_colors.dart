@@ -37,6 +37,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.navActive,
     required this.recordCardSubtitle,
     required this.ctaSoft,
+    required this.ctaSecondary,
     required this.onCtaSoft,
     required this.barStrong,
     required this.barMid,
@@ -137,6 +138,10 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// 연한 핑크 버튼 위 글자.
   final Color onCtaSoft;
+
+  /// 보조 버튼 면([CtaVariant.secondary]). 라이트는 반투명 회색이라 화면 배경(#F2F2F4)과
+  /// 흰 카드 위 어디서나 버튼 모양이 보인다(예전 [chip] #F0F2F3은 배경과 같아 글자만 떠 보였다).
+  final Color ctaSecondary;
 
   /// 그래프 막대 색 3단계: 진함(낮은 값) / 중간 / 연함(높은 값).
   final Color barStrong;
@@ -279,6 +284,7 @@ class AppColors extends ThemeExtension<AppColors> {
     recordCardSubtitle: Color(0xFF5F6672),
     ctaSoft: Color(0xFFFFAFC7),
     onCtaSoft: Color(0xFF000000),
+    ctaSecondary: Color(0x29767680), // rgba(118,118,128,0.16): 배경 위 #DFDFE2, 흰 카드 위 #ECECEE
     barStrong: Color(0xFFD94F79),
     barMid: Color(0xFF8C929E), // 주간 그래프 나머지 막대(흰 카드 위 3.1:1)
     barLight: Color(0xFF8C929E), // 예전 3단계 막대. 지금은 barMid와 같다
@@ -358,6 +364,7 @@ class AppColors extends ThemeExtension<AppColors> {
     recordCardSubtitle: Color(0xFFB7BAC6),
     ctaSoft: Color(0xFFFFAFC7),
     onCtaSoft: Color(0xFF000000),
+    ctaSecondary: Color(0xFF2D2F39),
     barStrong: Color(0xFFD94F79),
     barMid: Color(0xFF6B7080), // 어두운 카드 위 3.4:1
     barLight: Color(0xFF6B7080),
@@ -435,6 +442,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? recordCardSubtitle,
     Color? ctaSoft,
     Color? onCtaSoft,
+    Color? ctaSecondary,
     Color? barStrong,
     Color? barMid,
     Color? barLight,
@@ -510,6 +518,7 @@ class AppColors extends ThemeExtension<AppColors> {
       recordCardSubtitle: recordCardSubtitle ?? this.recordCardSubtitle,
       ctaSoft: ctaSoft ?? this.ctaSoft,
       onCtaSoft: onCtaSoft ?? this.onCtaSoft,
+      ctaSecondary: ctaSecondary ?? this.ctaSecondary,
       barStrong: barStrong ?? this.barStrong,
       barMid: barMid ?? this.barMid,
       barLight: barLight ?? this.barLight,
@@ -591,6 +600,7 @@ class AppColors extends ThemeExtension<AppColors> {
       recordCardSubtitle: mix(recordCardSubtitle, other.recordCardSubtitle),
       ctaSoft: mix(ctaSoft, other.ctaSoft),
       onCtaSoft: mix(onCtaSoft, other.onCtaSoft),
+      ctaSecondary: mix(ctaSecondary, other.ctaSecondary),
       barStrong: mix(barStrong, other.barStrong),
       barMid: mix(barMid, other.barMid),
       barLight: mix(barLight, other.barLight),
