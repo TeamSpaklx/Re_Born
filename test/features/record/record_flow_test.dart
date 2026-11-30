@@ -270,6 +270,7 @@ void main() {
 
     await pickEmotionAndIntensity(tester);
     expect(nextButton(tester).onPressed, isNotNull);
+    await tester.pumpAndSettle(); // 안내 문구가 페이드로 사라질 때까지
     expect(find.byKey(const Key('record-save-hint')), findsNothing);
 
     await tapNext(tester);

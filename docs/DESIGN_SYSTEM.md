@@ -200,6 +200,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `fast` | 200ms | 토글·체크·세그먼트·칩 상태 변화, 버튼 비활성 전환 |
 | `normal` | 300ms | 바텀시트·모달·화면 전환 |
 | `slow` | 500ms | 맨 위로 스크롤처럼 긴 이동 |
+| `stepTransition` | 420ms | 단계형 화면(기록 작성)의 단계 전환 `BlurStepSwitcher`: 나가는 단계는 앞 35%(약 150ms) 동안 블러 0→8·투명·옆으로 16pt(`exit`), 들어오는 단계는 20%(약 85ms)부터 블러 8→0·불투명·24pt에서 제자리로(스프링 response 0.35, 감쇠 1, `SpringCurve`). 앞으로는 오른쪽에서, 뒤로는 왼쪽에서. 제목과 본문이 같은 전환으로 한 덩어리로 움직이고 진행 막대·'언제' 줄·하단 버튼은 제자리(칩 줄·안내 문구는 높이만 부드럽게). 움직임 줄이기면 페이드 150ms. 블러는 전환 중에만 켬 (추정, 토스 단계 전환 느낌) |
 | `refreshMinDuration` | 600ms | 당겨서 새로고침 스피너 최소 표시 시간(데이터가 즉시 와도 번쩍 사라지지 않게) |
 | `enter` / `exit` / `move` | easeOutCubic / easeInCubic / easeInOutCubic | 나타남 / 사라짐 / 위치 이동 |
 
@@ -245,7 +246,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 ### 7.3 상단 바 · 내비게이션
 | 컴포넌트 | 파일 | 변형·규칙 | 상태 |
 |---|---|---|---|
-| 페이지 틀 `PageScaffold` | `page_scaffold.dart` | 뒤로가기 + 가운데 제목(20) + 오른쪽 `PageAction`. `largeTitle: true`면 제목을 바 아래 26 ExtraBold로(토스식), `centerTitle: true`면 높이 44 바 가운데 22 Bold + 오른쪽 `PageIconAction`(24 아이콘, Figma 알림 `834:1149`). 뒤로 가기는 두 바 모두 `PageBackButton`(회색 꺾쇠 `chevronSignal`, 터치 44, 왼쪽 16)이고, 화면을 오른쪽으로 밀어도 뒤로 감(5장), `bottom:`에 `BottomCtaBar`(높이 60) | ✅ |
+| 페이지 틀 `PageScaffold` | `page_scaffold.dart` | 뒤로가기 + 가운데 제목(20) + 오른쪽 `PageAction`. `largeTitle: true`면 제목을 바 아래 26 ExtraBold로(토스식), `centerTitle: true`면 높이 44 바 가운데 22 Bold + 오른쪽 `PageIconAction`(24 아이콘, Figma 알림 `834:1149`). 뒤로 가기는 두 바 모두 `PageBackButton`(회색 꺾쇠 `chevronSignal`, 터치 44, 왼쪽 16)이고, 화면을 오른쪽으로 밀어도 뒤로 감(5장), `bottom:`에 `BottomCtaBar`(높이 60). `titleTransitionDirection`을 주면 큰 제목이 바뀔 때 `BlurStepSwitcher`로 녹아 바뀜(단계형 화면) | ✅ |
 | 알림 종 버튼 `NotificationBellButton` | `notification_bell_button.dart` | Figma `828:959`: 회색 10% 원 44 + 종 24, 안 읽은 알림이 있으면 분홍 점 종(`bellUnread`). 읽지 않은 수를 접근성 라벨로 | ✅ (Figma) |
 | 탭 화면 틀 `TabPageScaffold` | `tab_page_scaffold.dart` | 홈형 고정 상단 바(블러 없이 배경색, 2026-11-29) + 큰 제목. 분석·기록·마이가 임시로 씀 | 🟡 큰 제목형으로 정리 필요 |
 | 홈 상단 바 | `home_top_bar.dart` | 배경색(블러 없음, 2026-11-29 요청) + 로고(누르면 맨 위로) + 벨 | ✅ (Figma) |
@@ -297,6 +298,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `EmotionLineChart` | `shared/widgets/emotion_line_chart.dart` | 분석 탭 감정 수치 곡선(−5~+5, 0 기준선). 선·영역은 회색(`iconMuted`), 마지막 점과 값만 `brand` |
 | `AiFeedbackCard` | `features/ai_comment/presentation/ai_feedback_card.dart` | AI 코멘트(받는 중·실패/다시 분석·코멘트+제안 담기). 결과 화면·기록 상세 |
 | `StepProgressBar` | `step_progress_bar.dart` | 가입 4단계 |
+| `BlurStepSwitcher` | `blur_step_switcher.dart` | 단계가 바뀔 때 블러로 녹아 나가고 맺히며 들어오는 전환(5장 `stepTransition`). 나가는 단계는 눌리지 않고 낭독되지 않음 |
 | `SelectCard` | `select_card.dart` | 온보딩 관계 유형 |
 | `PermissionRow` | `permission_row.dart` | 권한·기능 안내 행(지금은 디자인 갤러리에서만, 가입 단계 화면을 지워서) |
 | `SummaryCard` | `summary_card.dart` | 마이 탭 요약(총 기록·연속 기록·최장 연속). 흰 카드, 숫자 검정, 구분선 `cardBorder` |

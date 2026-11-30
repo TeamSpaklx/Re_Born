@@ -26,6 +26,18 @@ abstract final class AppMotion {
   static const exit = Curves.easeInCubic;
   static const move = Curves.easeInOutCubic;
 
+  /// 여러 단계 화면(기록 작성)에서 단계를 바꿀 때: 지금 단계는 블러로 녹아 나가고 다음 단계는 블러가 걷히며 맺힌다.
+  /// 나가기는 앞 [stepOutEnd] 구간(약 150ms), 들어오기는 [stepInStart]부터 끝까지 스프링으로. (추정, 토스 단계 전환 느낌)
+  static const stepTransition = Duration(milliseconds: 420);
+  static const stepOutEnd = 0.35;
+  static const stepInStart = 0.2;
+  static const stepBlur = 8.0;
+  static const stepOutShift = 16.0;
+  static const stepInShift = 24.0;
+
+  /// 움직임 줄이기 설정일 때 단계 전환(페이드만).
+  static const stepFadeReduced = Duration(milliseconds: 150);
+
   /// 바텀시트를 끌다 놓았을 때 제자리로 돌아오는 스프링(살짝 덜 튕기는 정도, 추정).
   static const sheetSpring = SpringDescription(
     mass: 1,
