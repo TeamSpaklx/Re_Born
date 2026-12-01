@@ -38,7 +38,8 @@
 | 흰 카드 | `cardWhite` | `#FFFFFF` | Figma |
 | 핑크 카드 (기록 완료) | `cardPink` | `#FEDAE5` | Figma |
 | 카드 테두리·구분선 | `cardBorder` | `#EEE6E9` | Figma |
-| 칩·보조 버튼·세그먼트 배경 | `chip` | `#F0F2F3` | Figma |
+| 칩·세그먼트 배경 | `chip` | `#F0F2F3` | Figma |
+| 보조 버튼 면 (`CtaButton.secondary`) | `ctaSecondary` | `rgba(118,118,128,0.16)` (배경 위 #DFDFE2, 흰 카드 위 #ECECEE) | 추정: `chip`은 배경 #F2F2F4와 같아 화면 배경 위 보조 버튼이 글자만 떠 보여서 바꿈. 다크는 `#2D2F39` |
 | 아바타 배경 | `avatar` | `#D9D9D9` | Figma |
 | 아이콘 타일 배경 | `iconTile` | `rgba(217,217,217,0.5)` | Figma |
 | 홈 상단 바 덮개 | `topBarTint` | `rgba(255,255,255,0.1)` | Figma 수정안 |
@@ -58,6 +59,7 @@
 |---|---|---|---|
 | 위험·오류·읽지 않음 | `danger` | `#D1242F` (다크 `#FF6B70`) | 추정 |
 | 위험 버튼 배경 | `dangerTile` | `#FDECEE` | 추정 |
+| 밀면 드러나는 동작 버튼 (수정 / 삭제 / 아이콘) | `swipeEdit` / `swipeDelete` / `onSwipeAction` | `#4C535F` / `#D1242F` / 흰색 (다크 `#4A4D58` / `#C62F38`) | 추정: 할 일 앱 레퍼런스의 사각 동작 버튼을 앱 팔레트로. 흰 아이콘 대비 5.2:1 이상 |
 | 모달·시트 뒤 가림막 | `scrim` | 검정 50% | 추정 |
 | 토스트 테두리 / 문구 / 강조(✓·확인) / 체크 원 | `toastBorder` / `toastText` / `toastAccent` / `toastCheckFill` | `#E9E9EE` / `#22232A` / `#D94F79` / `#FBE8EF` | Figma `834:2088` (배경은 `cardWhite`) |
 | 스켈레톤 막대 | `skeleton` | `#E4E4E4` | Figma `834:2351` |
@@ -200,6 +202,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `fast` | 200ms | 토글·체크·세그먼트·칩 상태 변화, 버튼 비활성 전환 |
 | `normal` | 300ms | 바텀시트·모달·화면 전환 |
 | `slow` | 500ms | 맨 위로 스크롤처럼 긴 이동 |
+| `stepTransition` | 420ms | 단계형 화면(기록 작성)의 단계 전환 `BlurStepSwitcher`: 나가는 단계는 **누르는 즉시** 앞 40%(약 170ms) 동안 감속(`easeOutCubic`)으로 블러 0→6·투명·옆으로 12pt. 들어오는 단계는 10%(약 40ms)부터 투명도가 먼저 차오르고(`easeOut`, 남은 구간의 55%) 위치·블러는 스프링(response 0.35, 감쇠 1, `SpringCurve`)으로 20pt에서 제자리·블러 6→0. 본문은 제목보다 `stepStagger`(약 25ms) 늦게 들어와 위에서 아래로 이어짐. 앞으로는 오른쪽에서, 뒤로는 왼쪽에서. 진행 막대·'언제' 줄·하단 버튼은 제자리(칩 줄·안내 문구는 높이만 부드럽게). 움직임 줄이기면 페이드 150ms. 블러는 전환 중에만 켬 (추정, 토스 단계 전환 느낌) |
 | `refreshMinDuration` | 600ms | 당겨서 새로고침 스피너 최소 표시 시간(데이터가 즉시 와도 번쩍 사라지지 않게) |
 | `enter` / `exit` / `move` | easeOutCubic / easeInCubic / easeInOutCubic | 나타남 / 사라짐 / 위치 이동 |
 
@@ -221,7 +224,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 ### 7.1 버튼 · 입력 · 선택
 | 컴포넌트 | 파일 | 변형·상태 | 치수·규칙 | 접근성 | 상태 |
 |---|---|---|---|---|---|
-| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6 + 흰 글자) · `soft`(연한 핑크) · `secondary`(회색) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 0.7, 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
+| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6 + 흰 글자) · `soft`(연한 핑크) · `secondary`(`ctaSecondary` 반투명 회색 — 배경·흰 카드 어디서나 버튼 면이 보임) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 0.7, 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
 | 하단 CTA 바 `BottomCtaBar` | `bottom_cta_bar.dart` | 주요 버튼 하나 + 아래 보조 링크(선택) | 좌우 24, 위 12, 아래 16(+홈 인디케이터), 버튼 52. `PageScaffold(bottom:)`에 넣음 | 버튼과 같음 | ✅ |
 | 글자 버튼 `AppTextButton` | `app_text_button.dart` | 색을 지정, 눌림 흐려짐 | 최소 44×44 | `button`, label | ✅ |
 | 입력창 `AppTextField` | `app_text_field.dart` | 기본 · 포커스(`brand`) · 오류(`danger` + 문구) · 비활성 · 비밀번호(가림 + `suffix` "보기") · 라벨 · 도움말 · 글자 수 | 모서리 12, 테두리 1.5, 안쪽 16, 글자 16 | TextField 기본 | ✅ |
@@ -245,7 +248,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 ### 7.3 상단 바 · 내비게이션
 | 컴포넌트 | 파일 | 변형·규칙 | 상태 |
 |---|---|---|---|
-| 페이지 틀 `PageScaffold` | `page_scaffold.dart` | 뒤로가기 + 가운데 제목(20) + 오른쪽 `PageAction`. `largeTitle: true`면 제목을 바 아래 26 ExtraBold로(토스식), `centerTitle: true`면 높이 44 바 가운데 22 Bold + 오른쪽 `PageIconAction`(24 아이콘, Figma 알림 `834:1149`). 뒤로 가기는 두 바 모두 `PageBackButton`(회색 꺾쇠 `chevronSignal`, 터치 44, 왼쪽 16)이고, 화면을 오른쪽으로 밀어도 뒤로 감(5장), `bottom:`에 `BottomCtaBar`(높이 60) | ✅ |
+| 페이지 틀 `PageScaffold` | `page_scaffold.dart` | 뒤로가기 + 가운데 제목(20) + 오른쪽 `PageAction`. `largeTitle: true`면 제목을 바 아래 26 ExtraBold로(토스식), `centerTitle: true`면 높이 44 바 가운데 22 Bold + 오른쪽 `PageIconAction`(24 아이콘, Figma 알림 `834:1149`). 뒤로 가기는 두 바 모두 `PageBackButton`(회색 꺾쇠 `chevronSignal`, 터치 44, 왼쪽 16)이고, 화면을 오른쪽으로 밀어도 뒤로 감(5장), `bottom:`에 `BottomCtaBar`(높이 60). `titleTransitionDirection`을 주면 큰 제목이 바뀔 때 `BlurStepSwitcher`로 녹아 바뀜(단계형 화면) | ✅ |
 | 알림 종 버튼 `NotificationBellButton` | `notification_bell_button.dart` | Figma `828:959`: 회색 10% 원 44 + 종 24, 안 읽은 알림이 있으면 분홍 점 종(`bellUnread`). 읽지 않은 수를 접근성 라벨로 | ✅ (Figma) |
 | 탭 화면 틀 `TabPageScaffold` | `tab_page_scaffold.dart` | 홈형 고정 상단 바(블러 없이 배경색, 2026-11-29) + 큰 제목. 분석·기록·마이가 임시로 씀 | 🟡 큰 제목형으로 정리 필요 |
 | 홈 상단 바 | `home_top_bar.dart` | 배경색(블러 없음, 2026-11-29 요청) + 로고(누르면 맨 위로) + 벨 | ✅ (Figma) |
@@ -297,11 +300,13 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `EmotionLineChart` | `shared/widgets/emotion_line_chart.dart` | 분석 탭 감정 수치 곡선(−5~+5, 0 기준선). 선·영역은 회색(`iconMuted`), 마지막 점과 값만 `brand` |
 | `AiFeedbackCard` | `features/ai_comment/presentation/ai_feedback_card.dart` | AI 코멘트(받는 중·실패/다시 분석·코멘트+제안 담기). 결과 화면·기록 상세 |
 | `StepProgressBar` | `step_progress_bar.dart` | 가입 4단계 |
+| `BlurStepSwitcher` | `blur_step_switcher.dart` | 단계가 바뀔 때 블러로 녹아 나가고 맺히며 들어오는 전환(5장 `stepTransition`). 나가는 단계는 눌리지 않고 낭독되지 않음 |
 | `SelectCard` | `select_card.dart` | 온보딩 관계 유형 |
 | `PermissionRow` | `permission_row.dart` | 권한·기능 안내 행(지금은 디자인 갤러리에서만, 가입 단계 화면을 지워서) |
 | `SummaryCard` | `summary_card.dart` | 마이 탭 요약(총 기록·연속 기록·최장 연속). 흰 카드, 숫자 검정, 구분선 `cardBorder` |
 | `NotificationRow` | `notification_row.dart` | 알림 목록(읽지 않음 강조) |
-| `SwipeToDelete` | `swipe_to_delete.dart` | 기록·체크리스트 밀어서 삭제(확인 팝업 선택) |
+| `SwipeToDelete` | `swipe_to_delete.dart` | 끝까지 밀면 바로 삭제(확인 팝업 선택). 지금 화면에서는 쓰지 않고 갤러리에만 남음 — 목록은 `SwipeActionRow`를 씀 |
+| `SwipeActionRow` | `swipe_action_row.dart` | 기록 목록 카드·체크리스트 행: 왼쪽으로 밀면 뒤에서 동작 버튼(64×행 높이, 간격 8, 행과 같은 모서리, 흰 아이콘 24)이 드러남. 버튼 폭 반 이상 또는 빠르게 밀면 열린 채 멈추고, 열린 행을 누르거나 오른쪽으로 밀면 닫힘. 한 번에 한 행만 열림. 버튼을 눌러야 다음 단계(기록은 수정 화면·삭제 확인, 체크리스트는 제목 시트·삭제 확인)로 가고 밀기만으로는 지워지지 않음. 스크린 리더에는 각 버튼이 사용자 지정 동작 | 추정(레퍼런스: 할 일 앱의 밀어서 수정·삭제) |
 | `AppFab` | `app_fab.dart` | 기록 탭 "기록하기"(`TabPageScaffold.floating`) |
 | `IntensitySelector` | `features/record/.../intensity_selector.dart` | 감정 강도 1~5단계: 한 줄 다섯 칸(번호 + 단계 이름, 높이 68, 선택은 `brand` 테두리 2), 아래에 고른 단계의 기준 한 줄 + "기준표 보기"(전체 기준 시트). 추정 디자인 |
 
