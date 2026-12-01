@@ -12,6 +12,7 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_dialogs.dart';
 import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/blur_step_switcher.dart';
 import '../../../shared/widgets/bottom_cta_bar.dart';
 import '../../../shared/widgets/leave_confirm_scope.dart';
 import '../../../shared/widgets/page_scaffold.dart';
@@ -152,7 +153,10 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
       _direction = step > _step ? 1 : -1;
       _step = step;
     });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    // 본문이 녹아 바뀌는 동안 같이 맨 위로 올라간다(툭 튀지 않게).
+    if (_scroll.hasClients && _scroll.offset > 0) {
+      _scroll.animateTo(0, duration: AppMotion.fast, curve: AppMotion.move);
+    }
   }
 
   void _next() {
@@ -262,6 +266,8 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
     return PageScaffold(
       title: _stepTitles[_step],
       largeTitle: true,
+      // 제목도 본문과 같은 블러 전환으로 바뀌어 한 덩어리로 움직인다.
+      titleTransitionDirection: _direction,
       progress: StepProgressBar(
         key: const Key('record-progress'),
         current: _step + 1,
@@ -285,32 +291,13 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
               onChanged: (v) => setState(() => _recordedAt = v),
             ),
             const SizedBox(height: AppSpacing.space32),
-            ClipRect(
-              child: AnimatedSwitcher(
-                duration: reduceMotion ? Duration.zero : AppMotion.normal,
-                switchInCurve: AppMotion.enter,
-                layoutBuilder: (current, previous) => Stack(
-                  alignment: Alignment.topCenter,
-                  children: [...previous, ?current],
-                ),
-                transitionBuilder: (child, animation) {
-                  final incoming = child.key == ValueKey(_step);
-                  final dx = (incoming ? 1.0 : -1.0) * _direction * 0.2;
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: animation.drive(
-                        Tween(begin: Offset(dx, 0), end: Offset.zero),
-                      ),
-                      child: child,
-                    ),
-                  );
-                },
-                child: KeyedSubtree(
-                  key: ValueKey(_step),
-                  child: _stepBody(colors),
-                ),
-              ),
+            BlurStepSwitcher(
+              stepKey: _step,
+              direction: _direction,
+              alignment: Alignment.topCenter,
+              // 제목보다 조금 늦게 들어와 위에서 아래로 이어진다.
+              delay: AppMotion.stepStagger,
+              child: _stepBody(colors),
             ),
           ],
         ),
@@ -323,15 +310,23 @@ class _RecordFormScreenState extends ConsumerState<RecordFormScreen> {
             key: Key(last ? 'record-save' : 'record-next'),
             label: last ? (_saving ? '저장 중…' : '저장') : '다음',
             onPressed: _saving || missing != null ? null : _next,
-            secondary: missing == null
-                ? null
-                : Text(
-                    missing,
-                    key: const Key('record-save-hint'),
-                    style: AppTextStyles.caption.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
+            // 안내 문구가 생기고 없어질 때 버튼이 툭 움직이지 않게 높이·글자를 부드럽게 바꾼다.
+            secondary: AnimatedSize(
+              duration: reduceMotion ? Duration.zero : AppMotion.fast,
+              curve: AppMotion.move,
+              child: AnimatedSwitcher(
+                duration: reduceMotion ? Duration.zero : AppMotion.fast,
+                child: missing == null
+                    ? const SizedBox(width: double.infinity)
+                    : Text(
+                        missing,
+                        key: const Key('record-save-hint'),
+                        style: AppTextStyles.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+              ),
+            ),
           );
         },
       ),
