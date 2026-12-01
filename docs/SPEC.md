@@ -37,7 +37,7 @@
 |---|---|
 | `entries` | id, user_id, body, emotion(7종), **intensity(1~5)**, **score(−5~+5)**, created_at(**사용자가 고른 기록 시각**, 미래 불가), **factors**(text[], 영향 요인 이름 1~5개), analysis_status(pending/done/failed), keywords |
 | `ai_feedback` (entry당 1개) | entry_id, **comment**(1~3문장), **suggestions**(문자열 0~3개), created_at |
-| `profiles` | nickname, profile_image, **comment_tone**(warm/plain), 알림 설정(ai_comment, reminder, reminder_time), **custom_factors**(text[], 사용자가 직접 만든 영향 요인) |
+| `profiles` | nickname, profile_image, **comment_tone**(warm/plain), 알림 설정(ai_comment, reminder, reminder_time), **custom_factors**(jsonb `[{label, emoji}]`, 사용자가 직접 만든 영향 요인과 그 아이콘 이모지. 이름을 바꾸면 그 요인을 고른 `entries.factors`도 새 이름으로 바꾼다) |
 | `todos` | id, title, done, done_at, source(manual/suggestion), **entry_id**(제안이 나온 일기, 없으면 null), created_at |
 | AI 코멘트 API | 입력: entry_id(또는 본문·감정·강도), tone. 출력: comment, suggestions. 실패하면 오류 → 앱은 `failed`와 "다시 분석"을 보여 줌. **앱은 30초 안에 응답이 없으면 실패로 처리**하므로 서버도 그 안에 응답하거나 오류를 돌려줌(처음엔 요청-응답 방식, 스트리밍은 나중에 협의) |
 
@@ -172,7 +172,7 @@
 |---|---|
 | 목적 | 일상의 감정과 행동을 일기로 기록한다 (서비스의 핵심 입력) |
 | 사용자·조건 | 로그인한 사용자 |
-| 입력 | 기록 시각(기본 지금, 최근 30일 안에서 날짜·시각 또는 시간대 칩으로 바꿈), 감정 종류(필수, 7종), 강도(필수, 1~5단계 기준표 — 0장), **영향 요인(필수, 1~5개: 기본 18개 + 직접 만든 요인)**, 본문(필수) |
+| 입력 | 기록 시각(기본 지금, 최근 30일 안에서 날짜·시각 또는 시간대 칩으로 바꿈), 감정 종류(필수, 7종), 강도(필수, 1~5단계 기준표 — 0장), **영향 요인(필수, 1~5개: 기본 18개 + 직접 만든 요인 — 직접 만들 때 아이콘 이모지를 격자에서 고르거나 하나 직접 넣음, 나중에 아이콘·이름 수정 가능)**, 본문(필수) |
 | 검증 | 감정·강도·요인 선택 필수, 강도는 1~5, 요인 1~5개, 직접 만드는 요인 이름 1~10자(중복 불가), 본문 1~2000자, 미래 시각 불가 |
 | 처리 로직 | 1) 검증<br>2) entries 저장, 점수 = 감정 방향 × 강도(−5~+5), 키워드 추출(앱 규칙), analysisStatus = pending<br>3) AI 코멘트 요청(F-05)<br>4) 저장 직후 결과 화면으로 이동해 코멘트를 기다림<br>5) 수정하면 다시 분석하고 코멘트를 새로 받음 |
 | 감정 점수 | 감정 방향 긍정(+1)·중립(0)·부정(−1) × 강도(1~5) |

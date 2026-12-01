@@ -58,6 +58,7 @@ class _PasswordFieldState extends State<PasswordField> {
         excludeSemantics: true,
         onTap: () => setState(() => _hidden = !_hidden),
         child: Pressable(
+          feedback: PressFeedback.fade,
           onTap: () => setState(() => _hidden = !_hidden),
           child: SizedBox(
             width: 48,

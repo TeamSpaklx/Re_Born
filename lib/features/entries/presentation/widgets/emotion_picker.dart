@@ -9,6 +9,7 @@ import '../../../../core/utils/app_haptics.dart';
 import '../../models/emotion.dart';
 import 'emotion_chip.dart';
 import 'emotion_face.dart';
+import '../../../../shared/widgets/pressable.dart';
 
 /// 감정 선택 격자: 4열 × 2행, 감정 캐릭터(자리 표시) + 이름. 선택된 칸은 브랜드 핑크 테두리가 생기고
 /// 살짝 커진다. (docs/DESIGN_SYSTEM.md 7.6)
@@ -44,7 +45,7 @@ class EmotionPicker extends StatelessWidget {
                   label: emotion.label,
                   excludeSemantics: true,
                   onTap: () => onChanged(emotion),
-                  child: GestureDetector(
+                  child: Pressable(
                     key: Key('emotion-${emotion.name}'),
                     behavior: HitTestBehavior.opaque,
                     onTap: () {

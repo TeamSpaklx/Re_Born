@@ -12,6 +12,7 @@ import '../../../../app/theme/app_motion.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../models/action_suggestion.dart';
 import '../../../../shared/widgets/tinted_svg.dart';
+import '../../../../shared/widgets/pressable.dart';
 
 /// "오늘 해볼까요?" 카드 하나 (높이 90, docs/DESIGN_HOME.md 5.6).
 class ActionSuggestionCard extends StatelessWidget {
@@ -33,7 +34,7 @@ class ActionSuggestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return GestureDetector(
+    return Pressable(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: AppCard.white(
@@ -92,7 +93,7 @@ class ActionSuggestionCard extends StatelessWidget {
               label: suggestion.added ? '체크리스트에 담았어요' : '체크리스트에 담기',
               excludeSemantics: true,
               onTap: onAdd,
-              child: GestureDetector(
+              child: Pressable(
                 key: const Key('suggestion-add'),
                 behavior: HitTestBehavior.opaque,
                 onTap: suggestion.added

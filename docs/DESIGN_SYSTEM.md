@@ -15,7 +15,7 @@
 2. **큰 굵은 제목 → 보조 설명.** 제목(26/20)과 본문(14/16)의 크기 차이로 위계를 만들고, 색은 검정과 회색 두 단계로 나눕니다. 핑크는 행동·선택·강조에만 씁니다.
 3. **여백이 위계를 만든다.** 화면 좌우 24, 카드 안쪽 20, 카드 사이·섹션 사이는 12~32. 빽빽한 화면보다 스크롤을 택합니다.
 4. **면으로 구분한다.** 차가운 회색 배경 `#F2F2F4` 위에 흰 둥근 카드(24)를 얹고, 카드에는 그림자·테두리를 기본으로 넣지 않습니다(떠 있는 요소만 그림자).
-5. **모든 눌림에 반응한다.** 눌린 동안 흐려지고(0.7) 가벼운 햅틱이 따라옵니다. 머티리얼 번짐(리플)은 쓰지 않습니다.
+5. **모든 눌림에 반응한다.** 손가락이 닿는 **순간**(스크롤 안에서도 기다리지 않고) 스프링으로 살짝 줄어들고(긴 변 약 6pt, 배율 0.94~0.985 — 큰 요소는 덜, 작은 요소는 조금 더) 0.85로 흐려지며, 놓으면 지금 값에서 부드럽게 돌아옵니다(튕김 없음, 중간에 다시 눌러도 이어짐). 화면 폭 목록 행·글자 버튼·달력 날짜는 흐려지기만, 움직임 줄이기 설정이면 모두 흐려지기만 합니다. 햅틱은 실행되는 순간(손 뗄 때) 한 번. 모두 `Pressable`(`PressFeedback.scale`/`fade`/`none`)로 하고, 머티리얼 번짐(리플)은 쓰지 않습니다.
 6. **상태를 빠뜨리지 않는다.** 모든 데이터 화면은 로딩·빈 상태·오류·정상 네 가지를 갖춥니다.
 7. **부드럽게 말한다.** 문구는 해요체로 짧게, 경고도 다정하게(8장). 감정 기록 앱이라 사용자를 평가하거나 놀라게 하는 표현을 쓰지 않습니다.
 
@@ -198,7 +198,8 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 
 | 토큰 | 값 | 쓰임 |
 |---|---|---|
-| `press` | 100ms | 눌림 반응(불투명도 `pressedOpacity` 0.7) |
+| `pressDownSpring` / `pressUpSpring` | response 0.15s / 0.3s, damping 1.0 | 눌림·놓임 스프링(`AppMotion.spring`: stiffness = (2π/response)², damping = 4π·ratio/response, mass 1). 불투명도 `pressedOpacity` 0.85, 줄어드는 양 `pressShrink` 6pt (추정, iOS 버튼 느낌) |
+| `press` | 100ms | (예전 눌림 길이, 지금 `Pressable`은 위 스프링을 씀) |
 | `fast` | 200ms | 토글·체크·세그먼트·칩 상태 변화, 버튼 비활성 전환 |
 | `normal` | 300ms | 바텀시트·모달·화면 전환 |
 | `slow` | 500ms | 맨 위로 스크롤처럼 긴 이동 |
@@ -206,7 +207,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `refreshMinDuration` | 600ms | 당겨서 새로고침 스피너 최소 표시 시간(데이터가 즉시 와도 번쩍 사라지지 않게) |
 | `enter` / `exit` / `move` | easeOutCubic / easeInCubic / easeInOutCubic | 나타남 / 사라짐 / 위치 이동 |
 
-- **햅틱(`AppHaptics`):** 버튼·링크 `tap`(가벼운 톡), 토글·칩·체크·세그먼트·탭 바 `selection`. 오류·완료 같은 큰 사건에는 쓰지 않습니다. iOS는 Flutter 기본 햅틱(Taptic Engine), Android는 기본 햅틱이 기기마다 거의 안 느껴져서 `MainActivity.kt`의 `reborn/haptics` 채널로 기기 기본 효과(`tap`=클릭, `selection`=틱)를 재생합니다. 시스템의 터치 진동 설정을 따릅니다.
+- **햅틱(`AppHaptics`):** 버튼·링크 `tap`(가벼운 톡), 토글·칩·체크·세그먼트·탭 바 `selection`, 비활성 버튼을 눌렀을 때 `error`(iOS 오류 알림 햅틱 `HapticFeedback.errorNotification`, Android 기기 기본 더블 클릭), 저장 완료 `success`. iOS는 Flutter 기본 햅틱(Taptic Engine), Android는 기본 햅틱이 기기마다 거의 안 느껴져서 `MainActivity.kt`의 `reborn/haptics` 채널로 기기 기본 효과(`tap`=클릭, `selection`=틱, `error`=더블 클릭)를 재생합니다. 시스템의 터치 진동 설정을 따릅니다.
 - **화면 전환:** 앱 시작 시 투데이 화면으로 바로 진입합니다. 탭 위로 쌓이는 화면(상세·작성·알림·설정 등)은 iOS·Android 모두 오른쪽에서 밀려 들어오고(iOS식), **화면 어디서나 오른쪽으로 밀어** 이전 페이지로 돌아갑니다(`SwipeBackPage`, `lib/app/swipe_back_page.dart`). 절반 넘게 밀었거나 오른쪽으로 빠르게(화면 폭/초 1배 이상) 튕기면 뒤로, 아니면 제자리. 가로로 미는 안쪽 요소가 먼저이고, 첫 화면·`PopScope`로 막은 화면은 밀리지 않습니다. 하단 탭 전환·스플래시 페이드는 그대로. 다이얼로그는 페이드 + 0.96→1 확대(200ms), 바텀시트는 아래에서 올라옴(300ms, 닫을 때 200ms), 바텀시트는 손가락을 따라 끌리고 놓으면 스프링으로 돌아오거나 닫힘(7.4), 토스트는 12 올라오며 250ms 페이드, 전체 3초('확인'을 누르면 바로 사라짐). 스켈레톤은 1.2초 왕복으로 깜빡임.
 - **움직임 줄이기:** 애니메이션의 시스템 설정 대응은 화면 롤아웃 때 추가합니다(확인 필요).
 
@@ -224,11 +225,11 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 ### 7.1 버튼 · 입력 · 선택
 | 컴포넌트 | 파일 | 변형·상태 | 치수·규칙 | 접근성 | 상태 |
 |---|---|---|---|---|---|
-| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6 + 흰 글자) · `soft`(연한 핑크) · `secondary`(`ctaSecondary` 반투명 회색 — 배경·흰 카드 어디서나 버튼 면이 보임) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 0.7, 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
+| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6 + 흰 글자) · `soft`(연한 핑크) · `secondary`(`ctaSecondary` 반투명 회색 — 배경·흰 카드 어디서나 버튼 면이 보임) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4. 누르면 좌우로 흔들림(`AppMotion.shake` 400ms, 최대 8, 3번 왕복하며 줄어듦) + `AppHaptics.error`, 움직임 줄이기면 햅틱만) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 `Pressable.scale`(닿는 순간 줄어듦), 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
 | 하단 CTA 바 `BottomCtaBar` | `bottom_cta_bar.dart` | 주요 버튼 하나 + 아래 보조 링크(선택) | 좌우 24, 위 12, 아래 16(+홈 인디케이터), 버튼 52. `PageScaffold(bottom:)`에 넣음 | 버튼과 같음 | ✅ |
 | 글자 버튼 `AppTextButton` | `app_text_button.dart` | 색을 지정, 눌림 흐려짐 | 최소 44×44 | `button`, label | ✅ |
 | 입력창 `AppTextField` | `app_text_field.dart` | 기본 · 포커스(`brand`) · 오류(`danger` + 문구) · 비활성 · 비밀번호(가림 + `suffix` "보기") · 라벨 · 도움말 · 글자 수 | 모서리 12, 테두리 1.5, 안쪽 16, 글자 16 | TextField 기본 | ✅ |
-| 선택 칩 `ChoiceChipButton` | `choice_chip_button.dart` | 선택(핑크 채움) / 미선택(`cardWhite` + 테두리 1 `cardBorder` — 라이트 배경과 `chip`이 거의 같아 칩이 안 보여서 바꿈) / 꺼짐(흐리게 40%). `leading`에 이모지(영향 요인), `onLongPress`(직접 만든 요인 지우기) | 알약, 세로 9·가로 16, 글자 14 SemiBold, 햅틱 `selection` | `button`, `selected` | 🟡 높이 36 규칙 정리, 감정 칩과 구분 |
+| 선택 칩 `ChoiceChipButton` | `choice_chip_button.dart` | 선택(핑크 채움) / 미선택(`cardWhite` + 테두리 1 `cardBorder` — 라이트 배경과 `chip`이 거의 같아 칩이 안 보여서 바꿈) / 꺼짐(흐리게 40%). `leading`에 이모지(영향 요인), `onLongPress`(직접 만든 요인 수정·지우기) | 알약, 세로 9·가로 16, 글자 14 SemiBold, 햅틱 `selection` | `button`, `selected` | 🟡 높이 36 규칙 정리, 감정 칩과 구분 |
 | 세그먼트 `SegmentedControl` | `segmented_control.dart` | 글자(기본) · 아이콘(`.icons`, 예: 토끼·웃는 얼굴 — 쓰는 화면은 미정) 2~4칸, 선택 칸 회색 알약이 200ms로 이동 | Figma `834:1248`: 흰 알약 트랙, 안쪽 좌우 6·상하 5, 칸 36 높이, 칸 사이 20, 글자 12 SemiBold, 아이콘 24 | 칸마다 `button`+`selected` | ✅ (Figma) |
 | 토글 `AppToggle` | `app_toggle.dart` | 켜짐(`toggleOn`) / 꺼짐(`toggleOff`) / 비활성 | Figma `834:1399`: 64×28 알약, 흰 손잡이 38×24(안쪽 2), 터치 44, 200ms. iOS·Android 같은 모양 | `toggled`, `enabled` | ✅ (Figma) |
 | 체크 행 `CheckRow` | `check_row.dart` | 미완료(빈 원) / 완료(핑크 채움 + 체크 + 취소선 + 흐림), 보조 문구·trailing | 원 24, 행 최소 56, 200ms, 행 전체가 터치 영역 | `checked` | ✅ |
@@ -294,7 +295,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `AiCommentPending` | `features/ai_comment/presentation/ai_comment_pending.dart` | AI 코멘트를 기다리는 동안: 로딩 아이콘 + 문구(0초 "일기를 읽고 있어요…", 5초 "코멘트를 정리하고 있어요…", 15초 "조금 오래 걸리네요. 닫아도 도착하면 알려 드릴게요.", liveRegion) + 도착할 모양의 스켈레톤(코멘트 두 줄 + 제안 세 칸, `SkeletonPulse`). 도착하면 `AnimatedSize`로 바뀌고 코멘트 → 제안이 차례로 올라옴 + 가벼운 햅틱. 추정 디자인 |
 | `SuccessBurst` | `shared/widgets/success_burst.dart` | 해냈을 때 한 번 재생하는 체크(Lottie, 112, 약 1초 그린 뒤 정지): 진한 장미색 원 `#792A42` + 리본 핑크 체크 `#FF6090`. 처음 나타날 때 성공 햅틱(`AppHaptics.success`), 낭독기에 "저장했어요" 알림, '동작 줄이기'면 완성된 체크만. 기록 저장 결과 화면의 큰 제목 줄 오른쪽 끝(`PageScaffold.titleTrailing`, 80)에 놓고, 아래 카드들은 뒤따라 살짝 올라오며 나타남. 출처: LottieFiles "Free Success Check Animation"(작가 Babaleo, Lottie Simple License), 색만 바꿈 |
 | `RecordedAtPicker` | `features/record/presentation/recorded_at_picker.dart` | `compact`면 칩 없이 줄만(2·3단계). 작성 화면 "언제의 마음인가요?": `cardWhite` + 테두리 `cardBorder` 줄(52) "오늘 · 저녁 7:30" + 연필, 아래 시간대 칩 4개(아직 안 온 시간대는 꺼짐). 추정 디자인 |
-| `FactorPicker` / `FactorPills` | `record/presentation/factor_picker.dart`, `entries/presentation/widgets/factor_pills.dart` | 영향 요인: 이모지+글자 `ChoiceChipButton` 묶음(1~5개) + "＋ 직접 추가" 시트. 카드·상세에는 작은 알약(`chipLabel`, 카드는 최대 3개 + "+n"). 이모지는 기기 글꼴이라 iOS·Android 모양이 다를 수 있음. 추정 디자인 |
+| `FactorPicker` / `FactorPills` | `record/presentation/factor_picker.dart`, `entries/presentation/widgets/factor_pills.dart` | 영향 요인: 이모지+글자 `ChoiceChipButton` 묶음(1~5개) + "＋ 직접 추가" 시트(아이콘 버튼 56(오른쪽 아래 작은 꺾쇠) + 이름 입력칸. 격자는 처음엔 접혀 있고 아이콘 버튼을 누르면 아래로 펼쳐지며(이름 키보드는 내려감), 격자에서 고르면 다시 접힘. 격자는 44×44 칸 32개(`Factor.iconChoices`, 첫 칸 ✏️ 기본) + 마지막 "직접" 칸 → 이모지 한 개 입력칸(`Factor.validateEmoji`). 고른 칸은 `ctaSoft` 면 + `brand` 테두리 2). 직접 만든 칩을 길게 누르면 같은 시트가 "요인 수정"으로 열려 아이콘·이름을 바꾸고, 아래 `destructive` "요인 지우기" → 확인 창. 카드·상세·분석 통계도 직접 만든 요인은 고른 아이콘으로 보임(지운 요인은 ✏️). 카드·상세에는 작은 알약(`chipLabel`, 카드는 최대 3개 + "+n"). 이모지는 기기 글꼴이라 iOS·Android 모양이 다를 수 있음. 추정 디자인 |
 | 년·월 고르기 시트 | `showAppMonthPickerSheet` (`app_month_picker_sheet.dart`) | 시각 선택 시트와 같은 모양: 년 · 월 휠(행 40, 가운데 선택 줄 `chip`) + "이동" 버튼(52). 가장 이른 일기 달~이번 달만 고를 수 있음. 추정 디자인 |
 | `DonutChart` | `donut_chart.dart` | 감정 분포(지금은 갤러리에서만) |
 | `EmotionLineChart` | `shared/widgets/emotion_line_chart.dart` | 분석 탭 감정 수치 곡선(−5~+5, 0 기준선). 선·영역은 회색(`iconMuted`), 마지막 점과 값만 `brand` |

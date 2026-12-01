@@ -379,6 +379,7 @@ class SheetActionRow extends StatelessWidget {
       onTap: onTap,
       child: Pressable(
         onTap: onTap,
+        feedback: PressFeedback.fade,
         child: SizedBox(
           height: ComponentLayout.sheetOptionHeight,
           child: Padding(
@@ -438,6 +439,7 @@ class SheetOptionRow extends StatelessWidget {
       onTap: onTap,
       child: Pressable(
         onTap: onTap,
+        feedback: PressFeedback.fade,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: ComponentLayout.sheetOptionHeight,

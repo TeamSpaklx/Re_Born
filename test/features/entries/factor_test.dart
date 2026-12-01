@@ -37,4 +37,34 @@ void main() {
     );
     expect(Factor.resolve('없는요인').label, '없는요인');
   });
+
+  test('직접 넣는 아이콘: 이모지 한 개만 된다', () {
+    for (final ok in ['😀', '🇰🇷', '👍🏽', '🧑‍🤝‍🧑', '✏️', ' 🎵 ']) {
+      expect(Factor.validateEmoji(ok), isNull, reason: ok);
+    }
+    for (final bad in ['', 'a', '가', '1', '😀😀', '🎵a']) {
+      expect(Factor.validateEmoji(bad), isNotNull, reason: bad);
+    }
+  });
+
+  test('아이콘 격자: ✏️가 처음이고, 겹치지 않고, 모두 이모지 하나다', () {
+    expect(Factor.iconChoices.first, Factor.customEmoji);
+    expect(Factor.iconChoices.toSet().length, Factor.iconChoices.length);
+    for (final e in Factor.iconChoices) {
+      expect(Factor.validateEmoji(e), isNull, reason: e);
+    }
+  });
+
+  test('이름 고치기: 자기 지금 이름은 중복으로 치지 않는다', () {
+    const existing = [Factor.custom('동아리'), Factor.custom('밴드')];
+    expect(Factor.validateLabel('동아리', existing, editing: '동아리'), isNull);
+    expect(Factor.validateLabel('밴드', existing, editing: '동아리'), isNotNull);
+  });
+
+  test('직접 만든 요인은 고른 아이콘으로 찾아진다', () {
+    expect(
+      Factor.resolve('동아리', const [Factor.custom('동아리', emoji: '🎵')]).emoji,
+      '🎵',
+    );
+  });
 }

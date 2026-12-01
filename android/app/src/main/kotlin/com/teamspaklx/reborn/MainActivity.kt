@@ -37,20 +37,27 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "reborn/haptics")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "selection" -> { playHaptic(selection = true); result.success(null) }
-                    "tap" -> { playHaptic(selection = false); result.success(null) }
+                    "selection" -> { playHaptic(Haptic.SELECTION); result.success(null) }
+                    "tap" -> { playHaptic(Haptic.TAP); result.success(null) }
+                    "error" -> { playHaptic(Haptic.ERROR); result.success(null) }
                     else -> result.notImplemented()
                 }
             }
     }
 
-    /// [selection]: 선택이 바뀜(가벼운 틱). 아니면 버튼 누름(클릭).
+    /// 햅틱 종류: 선택이 바뀜(가벼운 틱), 버튼 누름(클릭), 막힌 동작(더블 클릭).
+    private enum class Haptic { SELECTION, TAP, ERROR }
+
     /// 사용자가 시스템 설정에서 터치 진동을 끄면 따른다(Android 13+는 USAGE_TOUCH가 그 설정을 본다).
-    private fun playHaptic(selection: Boolean) {
+    private fun playHaptic(kind: Haptic) {
         val vibrator = vibrator()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && vibrator?.hasVibrator() == true) {
             val effect = VibrationEffect.createPredefined(
-                if (selection) VibrationEffect.EFFECT_TICK else VibrationEffect.EFFECT_CLICK,
+                when (kind) {
+                    Haptic.SELECTION -> VibrationEffect.EFFECT_TICK
+                    Haptic.TAP -> VibrationEffect.EFFECT_CLICK
+                    Haptic.ERROR -> VibrationEffect.EFFECT_DOUBLE_CLICK
+                },
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 vibrator.vibrate(
@@ -71,7 +78,11 @@ class MainActivity : FlutterFragmentActivity() {
         }
         // Android 9 이하이거나 진동 장치를 못 찾으면 화면(View)의 햅틱으로.
         window.decorView.performHapticFeedback(
-            if (selection) HapticFeedbackConstants.CLOCK_TICK else HapticFeedbackConstants.VIRTUAL_KEY,
+            when (kind) {
+                Haptic.SELECTION -> HapticFeedbackConstants.CLOCK_TICK
+                Haptic.TAP -> HapticFeedbackConstants.VIRTUAL_KEY
+                Haptic.ERROR -> HapticFeedbackConstants.LONG_PRESS
+            },
         )
     }
 

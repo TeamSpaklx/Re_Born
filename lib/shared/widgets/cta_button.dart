@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
@@ -26,8 +28,9 @@ enum CtaVariant {
 /// 주요 버튼. Figma CTA(`862:2951`)처럼 알약 모양이고 폭은 부모를 채운다.
 /// 글자는 높이 60 이상이면 18 SemiBold(Figma CTA), 52 이상이면 16, 그보다 낮으면 14다.
 /// 하단 고정 버튼은 높이 60([BottomCtaBar]), 카드 안 버튼은 자리에 맞춘 높이(44·48·52)를 쓴다.
-/// [onPressed]가 null이면 비활성(흐리게, 눌리지 않음). 눌리면 살짝 흐려진다(머티리얼 번짐 없음).
-class CtaButton extends StatelessWidget {
+/// [onPressed]가 null이면 비활성(흐리게). 비활성 버튼을 누르면 좌우로 흔들리고 오류 햅틱이 울린다
+/// (아직 할 수 없다는 것을 알린다. 움직임 줄이기 설정이면 흔들지 않고 햅틱만). 눌리면 살짝 흐려진다(머티리얼 번짐 없음).
+class CtaButton extends StatefulWidget {
   const CtaButton({
     super.key,
     required this.label,
@@ -41,21 +44,51 @@ class CtaButton extends StatelessWidget {
   final double height;
   final CtaVariant variant;
 
+  @override
+  State<CtaButton> createState() => _CtaButtonState();
+}
+
+class _CtaButtonState extends State<CtaButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: AppMotion.shake,
+  );
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
+
   void _press() {
     AppHaptics.tap();
-    onPressed!();
+    widget.onPressed!();
   }
+
+  void _pressDisabled() {
+    AppHaptics.error();
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    _shake.forward(from: 0);
+  }
+
+  /// 흔들기 위치: 사인파 [AppMotion.shakeCycles]번 왕복, 끝으로 갈수록 줄어든다.
+  double _shakeOffset(double t) =>
+      math.sin(t * math.pi * 2 * AppMotion.shakeCycles) *
+      AppMotion.shakeDistance *
+      (1 - t);
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final enabled = onPressed != null;
-    final (fill, text) = switch (variant) {
+    final enabled = widget.onPressed != null;
+    final (fill, text) = switch (widget.variant) {
       CtaVariant.primary => (colors.ctaPrimary, colors.onCta),
       CtaVariant.soft => (colors.ctaSoft, colors.onCtaSoft),
       CtaVariant.secondary => (colors.ctaSecondary, colors.textStrong),
       CtaVariant.destructive => (colors.dangerTile, colors.danger),
     };
+    final height = widget.height;
     final style = height >= ComponentLayout.ctaLargeTextMinHeight
         ? AppTextStyles.ctaLarge
         : height >= ComponentLayout.ctaMediumTextMinHeight
@@ -64,23 +97,32 @@ class CtaButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: label,
+      label: widget.label,
       excludeSemantics: true,
       onTap: enabled ? _press : null,
-      child: AnimatedOpacity(
-        opacity: enabled ? 1 : 0.4,
-        duration: AppMotion.fast,
-        child: Pressable(
-          onTap: enabled ? _press : null,
-          child: Container(
-            height: height,
-            width: double.infinity,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: fill,
-              borderRadius: AppRadii.pillBorderRadius,
+      child: AnimatedBuilder(
+        animation: _shake,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(_shakeOffset(_shake.value), 0),
+          child: child,
+        ),
+        child: AnimatedOpacity(
+          opacity: enabled ? 1 : 0.4,
+          duration: AppMotion.fast,
+          child: Pressable(
+            onTap: enabled ? _press : _pressDisabled,
+            // 비활성일 때는 눌림(줄어듦·흐려짐) 반응 없이 흔들기만.
+            feedback: enabled ? PressFeedback.scale : PressFeedback.none,
+            child: Container(
+              height: height,
+              width: double.infinity,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: AppRadii.pillBorderRadius,
+              ),
+              child: Text(widget.label, style: style.copyWith(color: text)),
             ),
-            child: Text(label, style: style.copyWith(color: text)),
           ),
         ),
       ),

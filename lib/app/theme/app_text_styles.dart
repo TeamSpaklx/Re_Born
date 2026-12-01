@@ -143,6 +143,10 @@ abstract final class AppTextStyles {
   /// 그래프 위 이모지.
   static final graphEmoji = _style(22, _regular, -0.22);
 
+  /// 요인 아이콘 고르기 격자의 이모지(44 칸)와 고른 아이콘 미리보기(56 칸). (추정)
+  static final emojiMedium = _style(22, _regular, 0, lineHeight: 28);
+  static final emojiLarge = _style(28, _regular, 0, lineHeight: 34);
+
   // ── 공통 컴포넌트 (Figma 컴포넌트 섹션 `749:337`) ──
 
   /// 큰 CTA 글자 18 SemiBold, 자간 -0.45 (Figma `862:2952`).
