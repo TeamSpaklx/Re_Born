@@ -10,7 +10,9 @@ import 'package:reborn_app/features/entries/models/emotion.dart';
 import 'package:reborn_app/features/entries/presentation/widgets/entry_card.dart';
 import 'package:reborn_app/features/record/presentation/record_form_screen.dart';
 import 'package:reborn_app/features/record/presentation/record_result_screen.dart';
+import 'package:reborn_app/features/settings/presentation/settings_providers.dart';
 import 'package:reborn_app/features/todos/models/todo.dart';
+import 'package:reborn_app/shared/widgets/choice_chip_button.dart';
 import 'package:reborn_app/shared/widgets/cta_button.dart';
 import 'package:reborn_app/shared/widgets/page_scaffold.dart';
 import 'package:reborn_app/shared/widgets/swipe_action_row.dart';
@@ -504,6 +506,143 @@ void main() {
       final chip = find.byKey(const Key('factor-동아리'));
       expect(chip, findsOneWidget);
       expect(tester.getSemantics(chip), containsSemantics(isSelected: true));
+    });
+
+    /// 2단계에서 "＋ 직접 추가" 시트를 연다.
+    Future<void> openAddFactorSheet(WidgetTester tester) async {
+      await pickEmotionAndIntensity(tester);
+      await tapNext(tester);
+      await tester.ensureVisible(find.byKey(const Key('factor-add')));
+      await tester.tap(find.byKey(const Key('factor-add')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapInSheet(WidgetTester tester, Key key) async {
+      await tester.ensureVisible(find.byKey(key));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('아이콘 격자는 접혀 있다가 아이콘 버튼을 누르면 펼쳐지고, 고르면 접힌다', (tester) async {
+      await pumpApp(tester);
+      await openRecordForm(tester);
+      await openAddFactorSheet(tester);
+      expect(find.byKey(const Key('factor-icon-🎵')), findsNothing);
+
+      await tapInSheet(tester, const Key('factor-icon-preview'));
+      expect(find.byKey(const Key('factor-icon-🎵')), findsOneWidget);
+
+      await tapInSheet(tester, const Key('factor-icon-🎵'));
+      expect(find.byKey(const Key('factor-icon-🎵')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('factor-icon-preview')),
+          matching: find.text('🎵'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('직접 추가에서 격자 아이콘을 고르면 새 칩 앞에 그 아이콘이 붙는다', (tester) async {
+      await pumpApp(tester);
+      await openRecordForm(tester);
+      await openAddFactorSheet(tester);
+
+      await tapInSheet(tester, const Key('factor-icon-preview'));
+      await tapInSheet(tester, const Key('factor-icon-🎵'));
+      await tester.enterText(find.byKey(const Key('factor-add-field')), '동아리');
+      await tapInSheet(tester, const Key('factor-add-save'));
+
+      expect(find.text('🎵 동아리'), findsOneWidget);
+    });
+
+    testWidgets('아이콘 "직접"에는 이모지 하나만 들어간다', (tester) async {
+      await pumpApp(tester);
+      await openRecordForm(tester);
+      await openAddFactorSheet(tester);
+      await tester.enterText(find.byKey(const Key('factor-add-field')), '동아리');
+
+      await tapInSheet(tester, const Key('factor-icon-preview'));
+      await tapInSheet(tester, const Key('factor-icon-custom'));
+      await tester.enterText(find.byKey(const Key('factor-icon-field')), 'ab');
+      await tester.pump();
+      expect(find.text('이모지 하나만 넣어 주세요.'), findsOneWidget);
+      await tapInSheet(tester, const Key('factor-add-save'));
+      expect(find.text('🦄 동아리'), findsNothing, reason: '틀린 값으로는 저장하지 않는다');
+      expect(find.byKey(const Key('factor-add-save')), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('factor-icon-field')), '🦄');
+      await tester.pump();
+      expect(find.text('이모지 하나만 넣어 주세요.'), findsNothing);
+      await tapInSheet(tester, const Key('factor-add-save'));
+
+      expect(find.text('🦄 동아리'), findsOneWidget);
+    });
+
+    testWidgets('직접 만든 요인을 길게 누르면 아이콘·이름을 고치고, 지울 수도 있다', (tester) async {
+      await pumpApp(tester);
+      await openRecordForm(tester);
+      await openAddFactorSheet(tester);
+      await tapInSheet(tester, const Key('factor-icon-preview'));
+      await tapInSheet(tester, const Key('factor-icon-🎵'));
+      await tester.enterText(find.byKey(const Key('factor-add-field')), '동아리');
+      await tapInSheet(tester, const Key('factor-add-save'));
+
+      await tester.ensureVisible(find.byKey(const Key('factor-동아리')));
+      await tester.longPress(find.byKey(const Key('factor-동아리')));
+      await tester.pumpAndSettle();
+      expect(find.text('요인 수정'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('factor-add-field')))
+            .controller!
+            .text,
+        '동아리',
+        reason: '지금 이름이 채워져 있다',
+      );
+
+      await tapInSheet(tester, const Key('factor-icon-preview'));
+      await tapInSheet(tester, const Key('factor-icon-🎸'));
+      await tester.enterText(find.byKey(const Key('factor-add-field')), '밴드');
+      await tapInSheet(tester, const Key('factor-add-save'));
+
+      expect(find.text('🎸 밴드'), findsOneWidget);
+      expect(find.byKey(const Key('factor-동아리')), findsNothing);
+      expect(
+        tester
+            .widget<ChoiceChipButton>(find.byKey(const Key('factor-밴드')))
+            .selected,
+        isTrue,
+        reason: '고른 상태는 새 이름으로 이어진다',
+      );
+
+      await tester.longPress(find.byKey(const Key('factor-밴드')));
+      await tester.pumpAndSettle();
+      await tapInSheet(tester, const Key('factor-delete'));
+      expect(find.text("'밴드' 요인을 지울까요?"), findsOneWidget);
+      await tester.tap(find.text('지우기'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('factor-밴드')), findsNothing);
+    });
+
+    testWidgets('직접 만든 요인의 이름을 바꾸면 그 요인을 고른 기록도 새 이름이 된다', (tester) async {
+      final container = await pumpApp(tester);
+      final entries = container.read(entriesRepositoryProvider);
+      final settings = container.read(settingsActionsProvider);
+      await settings.addCustomFactor('동아리', emoji: '🎵');
+      final entry = (await entries.list()).first;
+      await entries.update(entry.copyWith(factors: ['동아리', '공부']));
+
+      await settings.updateCustomFactor('동아리', label: '밴드', emoji: '🎸');
+
+      final after = await entries.get(entry.id);
+      expect(after!.factors, ['밴드', '공부']);
+      final custom = (await container.read(settingsRepositoryProvider).get())
+          .customFactors;
+      expect(custom.single.label, '밴드');
+      expect(custom.single.emoji, '🎸');
     });
 
     testWidgets('요인은 5개까지만 고를 수 있다', (tester) async {

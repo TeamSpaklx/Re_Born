@@ -19,6 +19,7 @@ import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/tab_page_scaffold.dart';
 import '../../analysis/emotion_stats_builder.dart';
 import '../../analysis/factor_stats_builder.dart';
+import '../../settings/presentation/settings_providers.dart';
 import '../../entries/models/factor.dart';
 import '../../entries/models/entry.dart';
 import '../../entries/models/intensity_level.dart';
@@ -240,14 +241,16 @@ class _StatsBody extends StatelessWidget {
 }
 
 /// 요인 묶음: 제목 아래 "📚 공부 · 평균 −2.0 · 3번" 줄들.
-class _FactorGroup extends StatelessWidget {
+class _FactorGroup extends ConsumerWidget {
   const _FactorGroup({super.key, required this.title, required this.stats});
 
   final String title;
   final List<FactorStat> stats;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final custom =
+        ref.watch(settingsProvider).value?.customFactors ?? const <Factor>[];
     final colors = context.colors;
     String signed(double v) =>
         v > 0 ? '+${v.toStringAsFixed(1)}' : v.toStringAsFixed(1);
@@ -272,7 +275,7 @@ class _FactorGroup extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '${Factor.resolve(s.label).emoji} ${s.label}',
+                      '${Factor.resolve(s.label, custom).emoji} ${s.label}',
                       style: AppTextStyles.body.copyWith(
                         color: colors.textBlack,
                         fontWeight: FontWeight.w600,

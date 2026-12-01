@@ -57,17 +57,55 @@ class SettingsActions {
     _ref.read(dataRevisionProvider.notifier).bump();
   }
 
-  /// 직접 만든 영향 요인을 더한다(같은 이름이면 그대로).
-  Future<void> addCustomFactor(String label) async {
+  /// 직접 만든 영향 요인을 더한다(같은 이름이면 그대로). [emoji]는 칩 앞 아이콘.
+  Future<void> addCustomFactor(
+    String label, {
+    String emoji = Factor.customEmoji,
+  }) async {
     final repo = _ref.read(settingsRepositoryProvider);
     final current = await repo.get();
     final name = label.trim();
     if (current.customFactors.any((f) => f.label == name)) return;
     await repo.save(
       current.copyWith(
-        customFactors: [...current.customFactors, Factor.custom(name)],
+        customFactors: [
+          ...current.customFactors,
+          Factor.custom(name, emoji: emoji),
+        ],
       ),
     );
+    _ref.read(dataRevisionProvider.notifier).bump();
+  }
+
+  /// 직접 만든 요인의 이름·아이콘을 바꾼다(목록 순서는 그대로).
+  /// 이름이 바뀌면 그 요인을 고른 일기의 요인 이름도 새 이름으로 바꿔, 기록 카드·통계가 끊기지 않게 한다.
+  Future<void> updateCustomFactor(
+    String oldLabel, {
+    required String label,
+    required String emoji,
+  }) async {
+    final repo = _ref.read(settingsRepositoryProvider);
+    final current = await repo.get();
+    final name = label.trim();
+    await repo.save(
+      current.copyWith(
+        customFactors: [
+          for (final f in current.customFactors)
+            if (f.label == oldLabel) Factor.custom(name, emoji: emoji) else f,
+        ],
+      ),
+    );
+    if (name != oldLabel) {
+      final entries = _ref.read(entriesRepositoryProvider);
+      for (final entry in await entries.list()) {
+        if (!entry.factors.contains(oldLabel)) continue;
+        await entries.update(
+          entry.copyWith(
+            factors: [for (final l in entry.factors) l == oldLabel ? name : l],
+          ),
+        );
+      }
+    }
     _ref.read(dataRevisionProvider.notifier).bump();
   }
 
