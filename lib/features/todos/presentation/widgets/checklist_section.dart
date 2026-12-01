@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../app/theme/app_assets.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -10,7 +9,6 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/errors/app_error_log.dart';
 import '../../../../core/providers/clock_provider.dart';
-import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/utils/dates.dart';
 import '../../../../core/utils/korean_date.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
@@ -21,12 +19,13 @@ import '../../../../shared/widgets/check_row.dart';
 import '../../../../shared/widgets/cta_button.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/list_section_header.dart';
-import '../../../../shared/widgets/swipe_to_delete.dart';
+import '../../../../shared/widgets/swipe_action_row.dart';
 import '../../models/todo.dart';
 import '../todos_providers.dart';
 
 /// 기록 탭의 체크리스트 (F-04): 완료율 막대, 추가 입력줄, 담은 날짜별 묶음("오늘"·"어제"·"11월 27일 금요일")과 "완료" 묶음.
-/// 체크하면 핑크 원이 차오르고(완료 시각 기록), 연필을 누르면 제목을 고치고, 밀거나 휴지통을 누르면 지워진다.
+/// 체크하면 핑크 원이 차오르고(완료 시각 기록), 왼쪽으로 밀면 수정·삭제 버튼이 드러난다.
+/// 수정은 제목 고치기 시트, 삭제는 확인 창을 거쳐 지운다(밀기만으로는 지워지지 않는다).
 class ChecklistSection extends ConsumerStatefulWidget {
   const ChecklistSection({super.key});
 
@@ -88,57 +87,55 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
     return day.year == today.year ? label : '${day.year}년 $label';
   }
 
-  Widget _iconButton({
-    required Key key,
-    required String label,
-    required String asset,
-    required VoidCallback onTap,
-  }) {
-    final colors = context.colors;
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-        key: key,
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          AppHaptics.tap();
-          onTap();
-        },
-        child: SizedBox(
-          width: 44,
-          height: 48,
-          child: Center(
-            child: SvgPicture.asset(
-              asset,
-              width: 20,
-              height: 20,
-              colorFilter: ColorFilter.mode(
-                colors.textSecondary,
-                BlendMode.srcIn,
-              ),
-            ),
-          ),
-        ),
-      ),
+  Future<void> _delete(Todo todo) async {
+    final ok = await showAppConfirmDialog(
+      context,
+      title: '할 일을 삭제할까요?',
+      message: '‘${todo.title}’을(를) 체크리스트에서 지워요. 되돌릴 수 없어요.',
+      confirmLabel: '삭제',
+      destructive: true,
     );
+    if (!ok) return;
+    try {
+      await ref.read(todoActionsProvider).delete(todo.id);
+    } catch (error, stack) {
+      ref.read(appErrorLogProvider).record(error, stack, where: 'delete-todo');
+      if (mounted) showAppToast(context, '삭제하지 못했어요. 다시 시도해 주세요.');
+    }
   }
 
   Widget _tile(Todo todo) {
     final colors = context.colors;
-    void delete() => ref.read(todoActionsProvider).delete(todo.id);
+    final radius = BorderRadius.circular(AppRadii.card - 8);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.space8),
-      child: SwipeToDelete(
-        dismissKey: Key('todo-${todo.id}'),
-        onDelete: delete,
+      child: SwipeActionRow(
+        key: Key('todo-${todo.id}'),
+        borderRadius: radius,
+        actions: [
+          SwipeAction(
+            key: Key('todo-edit-${todo.id}'),
+            label: '수정',
+            asset: AppAssets.ixEdit,
+            color: colors.swipeEdit,
+            onTap: () => _edit(todo),
+          ),
+          SwipeAction(
+            key: Key('todo-delete-${todo.id}'),
+            label: '삭제',
+            asset: AppAssets.trash,
+            color: colors.swipeDelete,
+            onTap: () => _delete(todo),
+          ),
+        ],
         child: Container(
-          padding: const EdgeInsets.only(left: AppSpacing.space16),
+          padding: const EdgeInsets.only(
+            left: AppSpacing.space16,
+            right: AppSpacing.space8,
+          ),
           decoration: BoxDecoration(
             color: colors.cardWhite,
-            borderRadius: BorderRadius.circular(AppRadii.card - 8),
+            borderRadius: radius,
           ),
           child: KeyedSubtree(
             key: Key('todo-check-${todo.id}'),
@@ -146,24 +143,6 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
               title: todo.title,
               checked: todo.done,
               onChanged: (_) => _toggle(todo),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _iconButton(
-                    key: Key('todo-edit-${todo.id}'),
-                    label: '${todo.title} 고치기',
-                    asset: AppAssets.ixEdit,
-                    onTap: () => _edit(todo),
-                  ),
-                  _iconButton(
-                    key: Key('todo-delete-${todo.id}'),
-                    label: '${todo.title} 삭제',
-                    asset: AppAssets.trash,
-                    onTap: delete,
-                  ),
-                  const SizedBox(width: 4),
-                ],
-              ),
             ),
           ),
         ),

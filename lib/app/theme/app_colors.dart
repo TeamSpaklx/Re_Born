@@ -45,6 +45,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.toggleOff,
     required this.danger,
     required this.dangerTile,
+    required this.swipeEdit,
+    required this.swipeDelete,
+    required this.onSwipeAction,
     required this.ctaPrimary,
     required this.toggleOn,
     required this.segmentTrack,
@@ -156,6 +159,12 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// 위험한 동작 버튼 배경 (추정).
   final Color dangerTile;
+
+  /// 행을 밀면 드러나는 동작 버튼([SwipeActionRow]) 면: 수정(진한 회색)·삭제(빨강)와 그 위 흰 아이콘.
+  /// 레퍼런스(할 일 앱의 파랑·빨강·회색 사각 버튼)를 앱 팔레트로 옮긴 추정 값. 흰 아이콘 대비 4.5:1 이상.
+  final Color swipeEdit;
+  final Color swipeDelete;
+  final Color onSwipeAction;
 
   /// 주요 CTA 배경 #FF80A6 (Figma CTA `862:2951`). 글자는 [onCta].
   final Color ctaPrimary;
@@ -291,6 +300,9 @@ class AppColors extends ThemeExtension<AppColors> {
     toggleOff: Color(0x4D3C3C43), // rgba(60,60,67,0.3)
     danger: Color(0xFFD1242F), // 흰 배경 위 5.2:1
     dangerTile: Color(0xFFFDECEE),
+    swipeEdit: Color(0xFF4C535F), // 흰 아이콘 7.8:1
+    swipeDelete: Color(0xFFD1242F), // 흰 아이콘 5.2:1
+    onSwipeAction: Color(0xFFFFFFFF),
     ctaPrimary: Color(0xFFFF80A6),
     toggleOn: Color(0xFFFFAFC7),
     segmentTrack: Color(0xFFFFFFFF),
@@ -371,6 +383,11 @@ class AppColors extends ThemeExtension<AppColors> {
     toggleOff: Color(0x52787880),
     danger: Color(0xFFFF6B70),
     dangerTile: Color(0xFF3A1D20),
+    swipeEdit: Color(0xFF4A4D58), // 흰 아이콘 8.4:1
+    swipeDelete: Color(
+      0xFFC62F38,
+    ), // 흰 아이콘 5.4:1 (다크 danger #FF6B70은 흰 글자와 대비가 낮아 따로 둔다)
+    onSwipeAction: Color(0xFFFFFFFF),
     ctaPrimary: Color(0xFFFF80A6),
     toggleOn: Color(0xFFFFAFC7),
     segmentTrack: Color(0xFF1C1D23),
@@ -449,6 +466,9 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? toggleOff,
     Color? danger,
     Color? dangerTile,
+    Color? swipeEdit,
+    Color? swipeDelete,
+    Color? onSwipeAction,
     Color? ctaPrimary,
     Color? toggleOn,
     Color? segmentTrack,
@@ -525,6 +545,9 @@ class AppColors extends ThemeExtension<AppColors> {
       toggleOff: toggleOff ?? this.toggleOff,
       danger: danger ?? this.danger,
       dangerTile: dangerTile ?? this.dangerTile,
+      swipeEdit: swipeEdit ?? this.swipeEdit,
+      swipeDelete: swipeDelete ?? this.swipeDelete,
+      onSwipeAction: onSwipeAction ?? this.onSwipeAction,
       ctaPrimary: ctaPrimary ?? this.ctaPrimary,
       toggleOn: toggleOn ?? this.toggleOn,
       segmentTrack: segmentTrack ?? this.segmentTrack,
@@ -607,6 +630,9 @@ class AppColors extends ThemeExtension<AppColors> {
       toggleOff: mix(toggleOff, other.toggleOff),
       danger: mix(danger, other.danger),
       dangerTile: mix(dangerTile, other.dangerTile),
+      swipeEdit: mix(swipeEdit, other.swipeEdit),
+      swipeDelete: mix(swipeDelete, other.swipeDelete),
+      onSwipeAction: mix(onSwipeAction, other.onSwipeAction),
       ctaPrimary: mix(ctaPrimary, other.ctaPrimary),
       toggleOn: mix(toggleOn, other.toggleOn),
       segmentTrack: mix(segmentTrack, other.segmentTrack),
