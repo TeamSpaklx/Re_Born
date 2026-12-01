@@ -22,6 +22,11 @@ abstract final class AppHaptics {
       ? _play('tap', HapticFeedback.mediumImpact)
       : HapticFeedback.mediumImpact();
 
+  /// 막힌 동작(비활성 버튼을 눌렀을 때 등): "안 돼요"를 알리는 오류 진동.
+  /// iOS는 오류 알림 햅틱(짧게 두세 번), Android는 기기 기본 더블 클릭 효과.
+  static Future<void> error() =>
+      _play('error', HapticFeedback.errorNotification);
+
   static Future<void> _play(
     String kind,
     Future<void> Function() fallback,

@@ -78,6 +78,7 @@ class MonthHeader extends StatelessWidget {
               onTap: () => _pickMonth(context),
               child: Pressable(
                 key: const Key('month-title'),
+                feedback: PressFeedback.fade,
                 onTap: () => _pickMonth(context),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(

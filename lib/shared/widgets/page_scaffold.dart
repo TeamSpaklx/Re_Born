@@ -255,6 +255,7 @@ class PageIconAction extends StatelessWidget {
       onTap: onTap,
       child: Pressable(
         onTap: onTap,
+        feedback: PressFeedback.fade,
         child: SizedBox(
           width: AppSpacing.minTouchTarget,
           height: AppSpacing.minTouchTarget,

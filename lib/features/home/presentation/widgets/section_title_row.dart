@@ -53,6 +53,7 @@ class SectionTitleRow extends StatelessWidget {
                 excludeSemantics: true,
                 onTap: onTitleTap,
                 child: Pressable(
+                  feedback: PressFeedback.fade,
                   onTap: () {
                     AppHaptics.tap();
                     onTitleTap!();

@@ -79,7 +79,7 @@ class ProfileRow extends StatelessWidget {
       label: subtitle == null ? title : '$title, $subtitle',
       excludeSemantics: true,
       onTap: onTap,
-      child: Pressable(onTap: onTap, child: row),
+      child: Pressable(onTap: onTap, feedback: PressFeedback.fade, child: row),
     );
   }
 }

@@ -15,7 +15,7 @@
 2. **큰 굵은 제목 → 보조 설명.** 제목(26/20)과 본문(14/16)의 크기 차이로 위계를 만들고, 색은 검정과 회색 두 단계로 나눕니다. 핑크는 행동·선택·강조에만 씁니다.
 3. **여백이 위계를 만든다.** 화면 좌우 24, 카드 안쪽 20, 카드 사이·섹션 사이는 12~32. 빽빽한 화면보다 스크롤을 택합니다.
 4. **면으로 구분한다.** 차가운 회색 배경 `#F2F2F4` 위에 흰 둥근 카드(24)를 얹고, 카드에는 그림자·테두리를 기본으로 넣지 않습니다(떠 있는 요소만 그림자).
-5. **모든 눌림에 반응한다.** 눌린 동안 흐려지고(0.7) 가벼운 햅틱이 따라옵니다. 머티리얼 번짐(리플)은 쓰지 않습니다.
+5. **모든 눌림에 반응한다.** 손가락이 닿는 **순간**(스크롤 안에서도 기다리지 않고) 스프링으로 살짝 줄어들고(긴 변 약 6pt, 배율 0.94~0.985 — 큰 요소는 덜, 작은 요소는 조금 더) 0.85로 흐려지며, 놓으면 지금 값에서 부드럽게 돌아옵니다(튕김 없음, 중간에 다시 눌러도 이어짐). 화면 폭 목록 행·글자 버튼·달력 날짜는 흐려지기만, 움직임 줄이기 설정이면 모두 흐려지기만 합니다. 햅틱은 실행되는 순간(손 뗄 때) 한 번. 모두 `Pressable`(`PressFeedback.scale`/`fade`/`none`)로 하고, 머티리얼 번짐(리플)은 쓰지 않습니다.
 6. **상태를 빠뜨리지 않는다.** 모든 데이터 화면은 로딩·빈 상태·오류·정상 네 가지를 갖춥니다.
 7. **부드럽게 말한다.** 문구는 해요체로 짧게, 경고도 다정하게(8장). 감정 기록 앱이라 사용자를 평가하거나 놀라게 하는 표현을 쓰지 않습니다.
 
@@ -198,7 +198,8 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 
 | 토큰 | 값 | 쓰임 |
 |---|---|---|
-| `press` | 100ms | 눌림 반응(불투명도 `pressedOpacity` 0.7) |
+| `pressDownSpring` / `pressUpSpring` | response 0.15s / 0.3s, damping 1.0 | 눌림·놓임 스프링(`AppMotion.spring`: stiffness = (2π/response)², damping = 4π·ratio/response, mass 1). 불투명도 `pressedOpacity` 0.85, 줄어드는 양 `pressShrink` 6pt (추정, iOS 버튼 느낌) |
+| `press` | 100ms | (예전 눌림 길이, 지금 `Pressable`은 위 스프링을 씀) |
 | `fast` | 200ms | 토글·체크·세그먼트·칩 상태 변화, 버튼 비활성 전환 |
 | `normal` | 300ms | 바텀시트·모달·화면 전환 |
 | `slow` | 500ms | 맨 위로 스크롤처럼 긴 이동 |
@@ -206,7 +207,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `refreshMinDuration` | 600ms | 당겨서 새로고침 스피너 최소 표시 시간(데이터가 즉시 와도 번쩍 사라지지 않게) |
 | `enter` / `exit` / `move` | easeOutCubic / easeInCubic / easeInOutCubic | 나타남 / 사라짐 / 위치 이동 |
 
-- **햅틱(`AppHaptics`):** 버튼·링크 `tap`(가벼운 톡), 토글·칩·체크·세그먼트·탭 바 `selection`. 오류·완료 같은 큰 사건에는 쓰지 않습니다. iOS는 Flutter 기본 햅틱(Taptic Engine), Android는 기본 햅틱이 기기마다 거의 안 느껴져서 `MainActivity.kt`의 `reborn/haptics` 채널로 기기 기본 효과(`tap`=클릭, `selection`=틱)를 재생합니다. 시스템의 터치 진동 설정을 따릅니다.
+- **햅틱(`AppHaptics`):** 버튼·링크 `tap`(가벼운 톡), 토글·칩·체크·세그먼트·탭 바 `selection`, 비활성 버튼을 눌렀을 때 `error`(iOS 오류 알림 햅틱 `HapticFeedback.errorNotification`, Android 기기 기본 더블 클릭), 저장 완료 `success`. iOS는 Flutter 기본 햅틱(Taptic Engine), Android는 기본 햅틱이 기기마다 거의 안 느껴져서 `MainActivity.kt`의 `reborn/haptics` 채널로 기기 기본 효과(`tap`=클릭, `selection`=틱, `error`=더블 클릭)를 재생합니다. 시스템의 터치 진동 설정을 따릅니다.
 - **화면 전환:** 앱 시작 시 투데이 화면으로 바로 진입합니다. 탭 위로 쌓이는 화면(상세·작성·알림·설정 등)은 iOS·Android 모두 오른쪽에서 밀려 들어오고(iOS식), **화면 어디서나 오른쪽으로 밀어** 이전 페이지로 돌아갑니다(`SwipeBackPage`, `lib/app/swipe_back_page.dart`). 절반 넘게 밀었거나 오른쪽으로 빠르게(화면 폭/초 1배 이상) 튕기면 뒤로, 아니면 제자리. 가로로 미는 안쪽 요소가 먼저이고, 첫 화면·`PopScope`로 막은 화면은 밀리지 않습니다. 하단 탭 전환·스플래시 페이드는 그대로. 다이얼로그는 페이드 + 0.96→1 확대(200ms), 바텀시트는 아래에서 올라옴(300ms, 닫을 때 200ms), 바텀시트는 손가락을 따라 끌리고 놓으면 스프링으로 돌아오거나 닫힘(7.4), 토스트는 12 올라오며 250ms 페이드, 전체 3초('확인'을 누르면 바로 사라짐). 스켈레톤은 1.2초 왕복으로 깜빡임.
 - **움직임 줄이기:** 애니메이션의 시스템 설정 대응은 화면 롤아웃 때 추가합니다(확인 필요).
 
@@ -224,7 +225,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 ### 7.1 버튼 · 입력 · 선택
 | 컴포넌트 | 파일 | 변형·상태 | 치수·규칙 | 접근성 | 상태 |
 |---|---|---|---|---|---|
-| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6 + 흰 글자) · `soft`(연한 핑크) · `secondary`(`ctaSecondary` 반투명 회색 — 배경·흰 카드 어디서나 버튼 면이 보임) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 0.7, 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
+| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6 + 흰 글자) · `soft`(연한 핑크) · `secondary`(`ctaSecondary` 반투명 회색 — 배경·흰 카드 어디서나 버튼 면이 보임) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4. 누르면 좌우로 흔들림(`AppMotion.shake` 400ms, 최대 8, 3번 왕복하며 줄어듦) + `AppHaptics.error`, 움직임 줄이기면 햅틱만) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 `Pressable.scale`(닿는 순간 줄어듦), 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
 | 하단 CTA 바 `BottomCtaBar` | `bottom_cta_bar.dart` | 주요 버튼 하나 + 아래 보조 링크(선택) | 좌우 24, 위 12, 아래 16(+홈 인디케이터), 버튼 52. `PageScaffold(bottom:)`에 넣음 | 버튼과 같음 | ✅ |
 | 글자 버튼 `AppTextButton` | `app_text_button.dart` | 색을 지정, 눌림 흐려짐 | 최소 44×44 | `button`, label | ✅ |
 | 입력창 `AppTextField` | `app_text_field.dart` | 기본 · 포커스(`brand`) · 오류(`danger` + 문구) · 비활성 · 비밀번호(가림 + `suffix` "보기") · 라벨 · 도움말 · 글자 수 | 모서리 12, 테두리 1.5, 안쪽 16, 글자 16 | TextField 기본 | ✅ |

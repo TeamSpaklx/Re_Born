@@ -9,6 +9,7 @@ import '../../../core/utils/app_haptics.dart';
 import '../../../shared/widgets/app_text_button.dart';
 import '../../entries/models/intensity_level.dart';
 import '../../entries/presentation/widgets/intensity_level_guide.dart';
+import '../../../shared/widgets/pressable.dart';
 
 /// 감정 강도 선택(1~5단계 기준표). 다섯 칸을 한 줄로 두고(번호 + 단계 이름),
 /// 고른 단계의 기준 설명을 아래에 한 줄로 보여 준다. 전체 기준표는 "기준표 보기"로 연다.
@@ -101,7 +102,7 @@ class _LevelTile extends StatelessWidget {
       label: '${level.value}단계 ${level.label}, ${level.description}',
       excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
+      child: Pressable(
         key: Key('intensity-${level.value}'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

@@ -4,6 +4,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../core/utils/app_haptics.dart';
+import 'pressable.dart';
 
 /// 고르는 알약 버튼 (감정, 강도, 영향 요인, 시간대 선택). 임시 디자인: 홈의 칩·버튼 값으로 조합.
 /// [leading]은 글자 앞에 붙는 이모지, [onLongPress]는 길게 눌렀을 때(직접 만든 요인 지우기 등),
@@ -37,7 +38,7 @@ class ChoiceChipButton extends StatelessWidget {
       excludeSemantics: true,
       onTap: enabled ? onTap : null,
       onLongPress: onLongPress,
-      child: GestureDetector(
+      child: Pressable(
         behavior: HitTestBehavior.opaque,
         onTap: enabled
             ? () {
