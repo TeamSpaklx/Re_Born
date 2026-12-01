@@ -102,7 +102,7 @@ void main() {
     expect(find.text('담백하게'), findsOneWidget);
   });
 
-  testWidgets('F-11: 기록 전체 삭제는 확인 후 일기를 지우고 체크리스트는 남긴다', (tester) async {
+  testWidgets('F-11: 기록 전체 삭제는 확인 후 일기와 체크리스트를 모두 지운다', (tester) async {
     final container = await pumpAll(tester);
     await tester.scrollUntilVisible(
       find.byKey(const Key('delete-records')),
@@ -113,11 +113,20 @@ void main() {
     await tester.tap(find.byKey(const Key('delete-records')));
     await tester.pumpAndSettle();
     expect(find.text('기록을 모두 삭제할까요?'), findsOneWidget);
+    expect(
+      find.text('일기, AI 코멘트, 체크리스트가 모두 지워지고, 되돌릴 수 없어요.'),
+      findsOneWidget,
+    );
+    expect(
+      await container.read(todosRepositoryProvider).list(),
+      isNotEmpty,
+      reason: '샘플 체크리스트가 있는 상태에서 시작',
+    );
     await tester.tap(find.text('삭제').last);
     await tester.pumpAndSettle();
 
     expect(await container.read(entriesRepositoryProvider).list(), isEmpty);
-    expect(await container.read(todosRepositoryProvider).list(), isNotEmpty);
+    expect(await container.read(todosRepositoryProvider).list(), isEmpty);
   });
 
   testWidgets('계정 삭제 행은 재인증 화면으로 이동한다', (tester) async {

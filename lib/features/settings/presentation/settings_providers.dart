@@ -215,9 +215,12 @@ class SettingsActions {
     return false;
   }
 
-  /// 기록 전체 삭제: 일기와 거기 붙은 AI 코멘트를 지운다. 체크리스트는 남긴다.
+  /// 기록 전체 삭제: 일기와 거기 붙은 AI 코멘트, 체크리스트를 모두 지운다.
+  /// 체크리스트도 기록 탭 안에 있고, AI 제안에서 담은 할 일은 일기 내용으로 만든 것이라 함께 지운다
+  /// (계정 삭제와 같은 범위, 프로필·설정은 남는다).
   Future<void> deleteAllRecords() async {
     await _ref.read(entriesRepositoryProvider).deleteAll();
+    await _ref.read(todosRepositoryProvider).deleteAll();
     _ref.read(dataRevisionProvider.notifier).bump();
   }
 }
