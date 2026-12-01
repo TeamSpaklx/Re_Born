@@ -18,7 +18,7 @@ enum CtaVariant {
   /// 연한 핑크 + 검정 글자: 기록 카드처럼 카드 안의 부드러운 주요 행동.
   soft,
 
-  /// 연한 회색 + 진한 글자: 보조 행동 ("취소", "나중에").
+  /// 반투명 회색 + 진한 글자: 보조 행동 ("취소", "나중에").
   secondary,
 
   /// 연한 빨강 + 빨간 글자: 되돌릴 수 없는 행동 ("삭제").
@@ -85,7 +85,7 @@ class _CtaButtonState extends State<CtaButton>
     final (fill, text) = switch (widget.variant) {
       CtaVariant.primary => (colors.ctaPrimary, colors.onCta),
       CtaVariant.soft => (colors.ctaSoft, colors.onCtaSoft),
-      CtaVariant.secondary => (colors.chip, colors.textStrong),
+      CtaVariant.secondary => (colors.ctaSecondary, colors.textStrong),
       CtaVariant.destructive => (colors.dangerTile, colors.danger),
     };
     final height = widget.height;

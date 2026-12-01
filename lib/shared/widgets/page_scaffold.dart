@@ -8,6 +8,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_text_styles.dart';
 import 'app_text_button.dart';
+import 'blur_step_switcher.dart';
 import 'pressable.dart';
 import 'tinted_svg.dart';
 
@@ -20,6 +21,8 @@ import 'tinted_svg.dart';
 /// - [progress]: 바 아래·제목 위에 놓는 진행 표시(보통 [StepProgressBar]).
 /// - [showBack]: false면 뒤로 가기 버튼을 그리지 않는다(로그인처럼 돌아갈 곳이 없는 화면).
 /// - [bottom]: 화면 맨 아래에 고정되는 영역(보통 [BottomCtaBar]).
+/// - [titleTransitionDirection]: 주면 큰 제목이 바뀔 때 [BlurStepSwitcher]로 녹아 바뀐다(1 앞으로, -1 뒤로).
+///   단계형 화면에서 본문도 같은 전환으로 감싸면 제목과 본문이 한 덩어리로 움직인다.
 class PageScaffold extends StatelessWidget {
   const PageScaffold({
     super.key,
@@ -33,6 +36,7 @@ class PageScaffold extends StatelessWidget {
     this.showBack = true,
     this.bottom,
     this.titleTrailing,
+    this.titleTransitionDirection,
   });
 
   final String title;
@@ -45,6 +49,13 @@ class PageScaffold extends StatelessWidget {
   final bool showBack;
   final Widget? bottom;
   final Widget? titleTrailing;
+  final int? titleTransitionDirection;
+
+  Widget _switchTitle(Widget text) {
+    final direction = titleTransitionDirection;
+    if (direction == null) return text;
+    return BlurStepSwitcher(stepKey: title, direction: direction, child: text);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,13 +122,15 @@ class PageScaffold extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                title,
-                                style: AppTextStyles.greeting.copyWith(
-                                  color: colors.textBlack,
-                                  height: 1.3,
+                            _switchTitle(
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  title,
+                                  style: AppTextStyles.greeting.copyWith(
+                                    color: colors.textBlack,
+                                    height: 1.3,
+                                  ),
                                 ),
                               ),
                             ),

@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../app/theme/app_assets.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_motion.dart';
 import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
@@ -93,27 +94,42 @@ class RecordedAtPicker extends StatelessWidget {
             ),
           ),
         ),
-        if (!compact) ...[
-          const SizedBox(height: AppSpacing.space12),
-          Wrap(
-            spacing: AppSpacing.space8,
-            runSpacing: AppSpacing.space8,
-            children: [
-              for (final part in DayPart.values)
-                ChoiceChipButton(
-                  key: Key('day-part-${part.name}'),
-                  label: part.label,
-                  selected: part == current,
-                  // 오늘인데 그 시간대 대표 시각이 아직 안 왔으면 고를 수 없다(지금 시간대는 그대로 둔다).
-                  enabled: part == current || !part.on(value).isAfter(now),
-                  onTap: () {
-                    if (part == current) return;
-                    onChanged(part.on(value));
-                  },
-                ),
-            ],
+        // 단계가 바뀌며 칩 줄이 생기고 없어질 때 툭 바뀌지 않게 높이와 투명도를 함께 바꾼다.
+        AnimatedSize(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppMotion.normal,
+          curve: AppMotion.move,
+          alignment: Alignment.topCenter,
+          child: AnimatedOpacity(
+            opacity: compact ? 0 : 1,
+            duration: AppMotion.fast,
+            child: compact
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.space12),
+                    child: Wrap(
+                      spacing: AppSpacing.space8,
+                      runSpacing: AppSpacing.space8,
+                      children: [
+                        for (final part in DayPart.values)
+                          ChoiceChipButton(
+                            key: Key('day-part-${part.name}'),
+                            label: part.label,
+                            selected: part == current,
+                            // 오늘인데 그 시간대 대표 시각이 아직 안 왔으면 고를 수 없다(지금 시간대는 그대로 둔다).
+                            enabled:
+                                part == current || !part.on(value).isAfter(now),
+                            onTap: () {
+                              if (part == current) return;
+                              onChanged(part.on(value));
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
           ),
-        ],
+        ),
       ],
     );
   }
