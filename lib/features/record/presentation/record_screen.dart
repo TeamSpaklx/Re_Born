@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../app/theme/app_assets.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_radii.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/providers/clock_provider.dart';
@@ -18,7 +20,7 @@ import '../../../shared/widgets/choice_chip_button.dart';
 import '../../../shared/widgets/month_calendar.dart';
 import '../../../shared/widgets/month_header.dart';
 import '../../../shared/widgets/segmented_control.dart';
-import '../../../shared/widgets/swipe_to_delete.dart';
+import '../../../shared/widgets/swipe_action_row.dart';
 import '../../../shared/widgets/tab_page_scaffold.dart';
 import '../../entries/models/emotion.dart';
 import '../../entries/models/entry.dart';
@@ -78,17 +80,23 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     _emotionFilter = null;
   });
 
-  /// 밀어서 지운 기록. 다시 불러오는 동안에도 이전 목록을 보여 주므로(`skipLoadingOnReload`),
-  /// 지운 카드는 여기서 바로 뺀다(Dismissible은 닫히자마자 화면에서 사라져야 한다).
+  /// 지운 기록. 다시 불러오는 동안에도 이전 목록을 보여 주므로(`skipLoadingOnReload`),
+  /// 지운 카드는 여기서 바로 뺀다.
   final _removed = <String>{};
 
-  Future<bool> _confirmDelete() => showAppConfirmDialog(
-    context,
-    title: '기록을 삭제할까요?',
-    message: '삭제하면 되돌릴 수 없어요.',
-    confirmLabel: '삭제',
-    destructive: true,
-  );
+  /// 밀어서 드러난 "삭제" 버튼: 확인 창을 거쳐 지운다.
+  Future<void> _delete(Entry entry) async {
+    final ok = await showAppConfirmDialog(
+      context,
+      title: '기록을 삭제할까요?',
+      message: '삭제하면 되돌릴 수 없어요.',
+      confirmLabel: '삭제',
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _removed.add(entry.id));
+    ref.read(recordActionsProvider).delete(entry.id);
+  }
 
   @override
   void didUpdateWidget(RecordScreen oldWidget) {
@@ -210,13 +218,25 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
     Widget cardFor(Entry entry) => Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.actionCardGap),
-      child: SwipeToDelete(
-        dismissKey: Key('entry-${entry.id}'),
-        confirm: _confirmDelete,
-        onDelete: () {
-          setState(() => _removed.add(entry.id));
-          ref.read(recordActionsProvider).delete(entry.id);
-        },
+      child: SwipeActionRow(
+        key: Key('entry-${entry.id}'),
+        borderRadius: AppRadii.cardBorderRadius,
+        actions: [
+          SwipeAction(
+            key: Key('entry-edit-${entry.id}'),
+            label: '수정',
+            asset: AppAssets.ixEdit,
+            color: colors.swipeEdit,
+            onTap: () => context.push(AppRoutes.recordEdit(entry.id)),
+          ),
+          SwipeAction(
+            key: Key('entry-delete-${entry.id}'),
+            label: '삭제',
+            asset: AppAssets.trash,
+            color: colors.swipeDelete,
+            onTap: () => _delete(entry),
+          ),
+        ],
         child: EntryCard(
           entry: entry,
           onTap: () => context.push(AppRoutes.recordDetail(entry.id)),

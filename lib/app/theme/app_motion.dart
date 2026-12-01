@@ -26,6 +26,24 @@ abstract final class AppMotion {
   static const exit = Curves.easeInCubic;
   static const move = Curves.easeInOutCubic;
 
+  /// 여러 단계 화면(기록 작성)에서 단계를 바꿀 때: 지금 단계는 블러로 녹아 나가고 다음 단계는 블러가 걷히며 맺힌다.
+  /// 나가기는 누르는 즉시 시작해 앞 [stepOutEnd] 구간(약 170ms) 동안 감속(easeOut)으로 빠지고,
+  /// 들어오기는 [stepInStart]부터 위치·블러는 스프링으로, 투명도는 그 앞쪽 [stepInFadePortion] 동안 먼저 차오른다.
+  /// [stepStagger]만큼 본문이 제목보다 늦게 들어와 위에서 아래로 이어지는 느낌을 준다. (추정, 토스 단계 전환 느낌)
+  static const stepTransition = Duration(milliseconds: 420);
+  static const stepOutEnd = 0.4;
+  static const stepInStart = 0.1;
+  static const stepInFadePortion = 0.55;
+  static const stepStagger = 0.06;
+  static const stepBlur = 6.0; // 홈 인사말 블러(greetingBlur)와 같은 값
+  static const stepOutShift = 12.0;
+  static const stepInShift = 20.0;
+  static const stepOutCurve = Curves.easeOutCubic;
+  static const stepInFadeCurve = Curves.easeOut;
+
+  /// 움직임 줄이기 설정일 때 단계 전환(페이드만).
+  static const stepFadeReduced = Duration(milliseconds: 150);
+
   /// 바텀시트를 끌다 놓았을 때 제자리로 돌아오는 스프링(살짝 덜 튕기는 정도, 추정).
   static const sheetSpring = SpringDescription(
     mass: 1,
