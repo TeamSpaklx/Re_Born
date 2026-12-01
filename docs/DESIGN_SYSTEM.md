@@ -38,7 +38,8 @@
 | 흰 카드 | `cardWhite` | `#FFFFFF` | Figma |
 | 핑크 카드 (기록 완료) | `cardPink` | `#FEDAE5` | Figma |
 | 카드 테두리·구분선 | `cardBorder` | `#EEE6E9` | Figma |
-| 칩·보조 버튼·세그먼트 배경 | `chip` | `#F0F2F3` | Figma |
+| 칩·세그먼트 배경 | `chip` | `#F0F2F3` | Figma |
+| 보조 버튼 면 (`CtaButton.secondary`) | `ctaSecondary` | `rgba(118,118,128,0.16)` (배경 위 #DFDFE2, 흰 카드 위 #ECECEE) | 추정: `chip`은 배경 #F2F2F4와 같아 화면 배경 위 보조 버튼이 글자만 떠 보여서 바꿈. 다크는 `#2D2F39` |
 | 아바타 배경 | `avatar` | `#D9D9D9` | Figma |
 | 아이콘 타일 배경 | `iconTile` | `rgba(217,217,217,0.5)` | Figma |
 | 홈 상단 바 덮개 | `topBarTint` | `rgba(255,255,255,0.1)` | Figma 수정안 |
@@ -221,7 +222,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 ### 7.1 버튼 · 입력 · 선택
 | 컴포넌트 | 파일 | 변형·상태 | 치수·규칙 | 접근성 | 상태 |
 |---|---|---|---|---|---|
-| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6 + 흰 글자) · `soft`(연한 핑크) · `secondary`(회색) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 0.7, 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
+| 버튼 `CtaButton` | `cta_button.dart` | `primary`(`ctaPrimary` #FF80A6 + 흰 글자) · `soft`(연한 핑크) · `secondary`(`ctaSecondary` 반투명 회색 — 배경·흰 카드 어디서나 버튼 면이 보임) · `destructive`(연한 빨강) · 비활성(`onPressed: null`, 0.4) | Figma CTA `862:2951`: 알약(100), 폭은 부모를 채움. 하단 고정 60(글자 18 SemiBold) / 카드 안 52(글자 16) / 48·44(글자 14), 눌림 0.7, 햅틱 `tap` | `button`, `enabled`, label | ✅ (Figma) |
 | 하단 CTA 바 `BottomCtaBar` | `bottom_cta_bar.dart` | 주요 버튼 하나 + 아래 보조 링크(선택) | 좌우 24, 위 12, 아래 16(+홈 인디케이터), 버튼 52. `PageScaffold(bottom:)`에 넣음 | 버튼과 같음 | ✅ |
 | 글자 버튼 `AppTextButton` | `app_text_button.dart` | 색을 지정, 눌림 흐려짐 | 최소 44×44 | `button`, label | ✅ |
 | 입력창 `AppTextField` | `app_text_field.dart` | 기본 · 포커스(`brand`) · 오류(`danger` + 문구) · 비활성 · 비밀번호(가림 + `suffix` "보기") · 라벨 · 도움말 · 글자 수 | 모서리 12, 테두리 1.5, 안쪽 16, 글자 16 | TextField 기본 | ✅ |

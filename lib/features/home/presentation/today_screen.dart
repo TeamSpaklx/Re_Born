@@ -255,20 +255,6 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                     ),
                   ],
                   if (suggestions.length > 2) ...[
-                    const SizedBox(height: AppSpacing.space16),
-                    card(
-                      CtaButton(
-                        key: const Key('home-suggestions-toggle'),
-                        label: _suggestionsExpanded
-                            ? 'AI 코멘트 제안 접기'
-                            : 'AI 코멘트 제안 펼치기',
-                        height: 48,
-                        variant: CtaVariant.secondary,
-                        onPressed: () => setState(
-                          () => _suggestionsExpanded = !_suggestionsExpanded,
-                        ),
-                      ),
-                    ),
                     ClipRect(
                       child: AnimatedSize(
                         duration: MediaQuery.disableAnimationsOf(context)
@@ -304,6 +290,20 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                                 ),
                               )
                             : const SizedBox(width: double.infinity),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.space16),
+                    card(
+                      CtaButton(
+                        key: const Key('home-suggestions-toggle'),
+                        label: _suggestionsExpanded
+                            ? 'AI 코멘트 제안 접기'
+                            : 'AI 코멘트 제안 펼치기',
+                        height: 48,
+                        variant: CtaVariant.secondary,
+                        onPressed: () => setState(
+                          () => _suggestionsExpanded = !_suggestionsExpanded,
+                        ),
                       ),
                     ),
                   ],

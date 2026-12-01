@@ -387,7 +387,7 @@ void main() {
     expect(find.bySemanticsLabel('이번 주 감정 흐름, 분석 보기'), findsOneWidget);
   });
 
-  testWidgets('AI 코멘트 제안을 펼치고 접으면 나머지 제안이 나타난다', (tester) async {
+  testWidgets('AI 코멘트 제안을 펼치면 나머지 제안이 버튼 위에 나타난다', (tester) async {
     useDesignScreen(tester);
     await pumpHome(tester);
 
@@ -401,7 +401,14 @@ void main() {
     expect(find.text('AI 코멘트 제안 접기'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text(latestSuggestions()[2]), findsOneWidget);
+    // 펼친 제안은 버튼 위에 쌓이고, 버튼은 목록 맨 아래에 남는다.
+    expect(
+      tester.getRect(find.text(latestSuggestions()[2])).bottom,
+      lessThan(tester.getRect(toggle).top),
+    );
 
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(find.text(latestSuggestions()[2]), findsNothing);
