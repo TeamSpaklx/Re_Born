@@ -370,34 +370,50 @@ class _FactorEditBodyState extends State<_FactorEditBody> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: AppSpacing.space16),
-                      Wrap(
-                        spacing: AppSpacing.space8,
-                        runSpacing: AppSpacing.space8,
-                        children: [
-                          for (final e in Factor.iconChoices)
-                            _cell(
-                              key: Key('factor-icon-$e'),
-                              semantics: '아이콘 $e',
-                              selected: !_typing && _emoji == e,
-                              onTap: () => _pick(e),
-                              child: Text(e, style: AppTextStyles.emojiMedium),
-                            ),
-                          _cell(
-                            key: const Key('factor-icon-custom'),
-                            semantics: '아이콘 직접 넣기',
-                            selected: _typing,
-                            onTap: () {
-                              AppHaptics.selection();
-                              setState(() => _typing = true);
-                            },
-                            child: Text(
-                              '직접',
-                              style: AppTextStyles.chipLabel.copyWith(
-                                color: colors.textStrong,
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final columns =
+                              ((constraints.maxWidth + AppSpacing.space8) /
+                                      (_cellSize + AppSpacing.space8))
+                                  .floor()
+                                  .clamp(1, Factor.iconChoices.length + 1);
+                          final spacing = columns > 1
+                              ? (constraints.maxWidth - columns * _cellSize) /
+                                    (columns - 1)
+                              : 0.0;
+                          return Wrap(
+                            spacing: spacing,
+                            runSpacing: AppSpacing.space8,
+                            children: [
+                              for (final e in Factor.iconChoices)
+                                _cell(
+                                  key: Key('factor-icon-$e'),
+                                  semantics: '아이콘 $e',
+                                  selected: !_typing && _emoji == e,
+                                  onTap: () => _pick(e),
+                                  child: Text(
+                                    e,
+                                    style: AppTextStyles.emojiMedium,
+                                  ),
+                                ),
+                              _cell(
+                                key: const Key('factor-icon-custom'),
+                                semantics: '아이콘 직접 넣기',
+                                selected: _typing,
+                                onTap: () {
+                                  AppHaptics.selection();
+                                  setState(() => _typing = true);
+                                },
+                                child: Text(
+                                  '직접',
+                                  style: AppTextStyles.chipLabel.copyWith(
+                                    color: colors.textStrong,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        ],
+                            ],
+                          );
+                        },
                       ),
                       if (_typing) ...[
                         const SizedBox(height: AppSpacing.space12),

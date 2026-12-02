@@ -13,6 +13,7 @@ import 'app/router.dart';
 import 'core/config/supabase_config.dart';
 import 'core/errors/app_error_log.dart';
 import 'core/errors/error_handlers.dart';
+import 'core/platform/android_theme_mode.dart';
 import 'features/auth/data/auth_session_store.dart';
 import 'features/auth/data/in_memory_auth_repository.dart';
 import 'features/onboarding/data/intro_store.dart';
@@ -40,6 +41,8 @@ Future<void> main() async {
   final introStore = await _loadIntroStore(errorLog);
   // 다크 모드 선택도 첫 프레임 색을 정해서 미리 읽는다.
   final themeModeStore = await _loadThemeModeStore(errorLog);
+  // 기존 설치의 저장된 모드도 Android 시스템 시작 화면 설정에 동기화한다.
+  await AndroidThemeMode.apply(themeModeStore.mode);
   // 첫 프레임 전의 상태 바 글자색도 저장된 모드에 맞춘다(이후에는 앱이 화면별로 정한다).
   SystemChrome.setSystemUIOverlayStyle(
     AppOverlayStyles.of(switch (themeModeStore.mode) {

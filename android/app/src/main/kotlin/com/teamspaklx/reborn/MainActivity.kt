@@ -1,5 +1,6 @@
 package com.teamspaklx.reborn
 
+import android.app.UiModeManager
 import android.media.AudioAttributes
 import android.os.Build
 import android.os.VibrationAttributes
@@ -7,6 +8,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.HapticFeedbackConstants
+import androidx.appcompat.app.AppCompatDelegate
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -15,6 +17,34 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "reborn/theme_mode")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "setThemeMode") {
+                    val mode = call.arguments as? String
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        // 다음 실행에서 OS가 시작 화면을 그리기 전에 모드를 알 수 있도록 영속화한다.
+                        // AUTO는 앱별 강제를 해제해 기기 설정을 따르게 한다.
+                        val nightMode = when (mode) {
+                            "dark" -> UiModeManager.MODE_NIGHT_YES
+                            "light" -> UiModeManager.MODE_NIGHT_NO
+                            else -> UiModeManager.MODE_NIGHT_AUTO
+                        }
+                        getSystemService(UiModeManager::class.java)
+                            .setApplicationNightMode(nightMode)
+                    } else {
+                        AppCompatDelegate.setDefaultNightMode(
+                            when (mode) {
+                                "dark" -> AppCompatDelegate.MODE_NIGHT_YES
+                                "light" -> AppCompatDelegate.MODE_NIGHT_NO
+                                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                            },
+                        )
+                    }
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
         // 앱 잠금이 켜져 있으면 최근 앱(앱 전환) 화면에 기록 미리보기를 남기지 않는다(Android 13+).
         // 그보다 낮은 버전은 Flutter 쪽 로고 덮개로 가린다. Dart: lib/core/platform/device_auth_service.dart
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "reborn/app_lock")

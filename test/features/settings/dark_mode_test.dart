@@ -29,6 +29,16 @@ class _Store extends InMemoryThemeModeStore {
 }
 
 void main() {
+  const nativeThemeChannel = MethodChannel('reborn/theme_mode');
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(nativeThemeChannel, (_) async => null);
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(nativeThemeChannel, null);
+  });
+
   Future<ProviderContainer> pumpApp(
     WidgetTester tester,
     ThemeModeStore store, {
@@ -106,6 +116,36 @@ void main() {
     expect(store.mode, ThemeMode.system);
     expect(store.saves, 2);
   });
+
+  testWidgets('화면 모드 선택을 Android 시작 화면에도 전달한다', (tester) async {
+    const channel = MethodChannel('reborn/theme_mode');
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      calls.add(call);
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    final store = _Store();
+    final container = await pumpApp(tester, store);
+    for (final mode in [ThemeMode.dark, ThemeMode.light, ThemeMode.system]) {
+      await container.read(themeModeProvider.notifier).setMode(mode);
+      await tester.pumpAndSettle();
+      expect(store.mode, mode);
+    }
+    expect(calls.map((call) => call.method), [
+      'setThemeMode',
+      'setThemeMode',
+      'setThemeMode',
+    ]);
+    expect(calls.map((call) => call.arguments), ['dark', 'light', 'system']);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('저장이 실패해도 이번 실행에서는 바로 다크가 된다', (tester) async {
     final container = await pumpApp(tester, _Store(ThemeMode.system, true));

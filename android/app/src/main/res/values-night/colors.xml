@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Flutter AppColors.dark.splashBackground / textBlack와 동일. -->
+    <color name="launch_background_color">#0F1013</color>
+    <color name="launch_foreground_color">#E4E4E4</color>
+</resources>
