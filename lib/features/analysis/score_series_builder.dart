@@ -34,7 +34,8 @@ class ScoreSeries {
   final List<ScoreBucket> buckets;
   final int entryCount;
 
-  /// 창 안 일기 하나하나의 점수 평균. 일기가 없으면 null.
+  /// 일기 있는 막대들의 평균을 다시 평균한 값(그래프 점선과 같은 기준).
+  /// 하루에 일기를 여러 개 쓴 날이 더 무겁게 세지지 않는다. 일기가 없으면 null.
   final double? average;
 }
 
@@ -50,7 +51,9 @@ ScoreSeries buildScoreSeries(List<Entry> entries, StatsWindow window) {
   }
   double? avg(List<int> list) =>
       list.isEmpty ? null : list.reduce((a, b) => a + b) / list.length;
-  final all = scores.expand((s) => s).toList();
+  double? mean(List<double> list) =>
+      list.isEmpty ? null : list.reduce((a, b) => a + b) / list.length;
+  final bucketAverages = [for (final s in scores) ?avg(s)];
   return ScoreSeries(
     window: window,
     buckets: [
@@ -68,8 +71,8 @@ ScoreSeries buildScoreSeries(List<Entry> entries, StatsWindow window) {
           average: avg(scores[i]),
         ),
     ],
-    entryCount: all.length,
-    average: avg(all),
+    entryCount: scores.fold(0, (n, s) => n + s.length),
+    average: mean(bucketAverages),
   );
 }
 
