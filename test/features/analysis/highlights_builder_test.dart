@@ -87,6 +87,24 @@ void main() {
     expect(h, hasLength(3));
   });
 
+  test('모든 요일이 0 이하면 가장 좋았다고 하지 않고 덜 힘들었다고 한다', () {
+    final month = StatsWindow.of(StatsPeriod.month, now);
+    final h = highlightsFor([
+      e(DateTime(2026, 12, 1, 9), Emotion.sadness, -1), // 화
+      e(DateTime(2026, 12, 3, 9), Emotion.sadness, -3), // 목
+      e(DateTime(2026, 11, 28, 9), Emotion.anger, -4), // 토
+    ], month);
+    expect(h, contains('화요일이 그나마 덜 힘들었어요.'));
+    expect(h.any((s) => s.contains('가장 좋았어요')), isFalse);
+
+    final zero = highlightsFor([
+      e(DateTime(2026, 12, 1, 9), Emotion.joy, 0), // 화
+      e(DateTime(2026, 12, 3, 9), Emotion.sadness, -3), // 목
+      e(DateTime(2026, 11, 28, 9), Emotion.anger, -4), // 토
+    ], month);
+    expect(zero, contains('화요일이 그나마 덜 힘들었어요.'));
+  });
+
   test('일기가 없으면 빈 목록', () {
     expect(highlightsFor(const [], week), isEmpty);
   });

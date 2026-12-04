@@ -4,7 +4,8 @@ import 'score_series_builder.dart';
 import 'weekday_pattern_builder.dart';
 
 /// 분석 탭 하이라이트 문장(최대 3개). 일기가 없으면 빈 목록.
-/// 순서: 추세 → 가장 자주 느낀 감정 → 기분이 가장 좋았던 요일(1주 제외) → 기록한 날 수.
+/// 순서: 추세 → 가장 자주 느낀 감정 → 기분이 가장 좋았던 요일(1주 제외, 모든 요일이
+/// 0 이하면 "그나마 덜 힘들었어요") → 기록한 날 수.
 List<String> buildHighlights({
   required ScoreSeries current,
   required ScoreSeries previous,
@@ -41,7 +42,13 @@ List<String> buildHighlights({
       final v = weekdays.averages[i];
       if (v != null && (best < 0 || v > weekdays.averages[best]!)) best = i;
     }
-    out.add('${WeekdayPattern.labels[best]}요일에 기분이 가장 좋았어요.');
+    final day = WeekdayPattern.labels[best];
+    // 가장 높은 요일도 0 이하면 "좋았다"가 아니라 "덜 힘들었다".
+    out.add(
+      weekdays.averages[best]! > 0
+          ? '$day요일에 기분이 가장 좋았어요.'
+          : '$day요일이 그나마 덜 힘들었어요.',
+    );
   }
 
   if (out.length < 3) {
