@@ -96,7 +96,7 @@ class AnalysisHeader extends StatelessWidget {
                     '평균',
                     style: caption.copyWith(fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: ComponentLayout.analysisHeaderLineGap),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
@@ -111,7 +111,9 @@ class AnalysisHeader extends StatelessWidget {
                                 .copyWith(color: colors.textBlack),
                       ),
                       if (value != null) ...[
-                        const SizedBox(width: 2),
+                        const SizedBox(
+                          width: ComponentLayout.analysisHeaderUnitGap,
+                        ),
                         Text(
                           '점',
                           style: AppTextStyles.statUnit.copyWith(
@@ -121,7 +123,7 @@ class AnalysisHeader extends StatelessWidget {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: ComponentLayout.analysisHeaderLineGap),
                   Text(
                     '${window.rangeLabel} · 일기 ${series.entryCount}개',
                     key: const Key('emotion-score-summary'),
