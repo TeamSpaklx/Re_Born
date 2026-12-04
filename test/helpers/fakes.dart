@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:reborn_app/core/platform/notification_service.dart';
 
 /// 알림 서비스 가짜: OS 권한 허용 여부를 정해 두고, 예약·취소 호출을 기록한다.
@@ -9,6 +11,9 @@ class FakeNotificationService implements NotificationService {
   final scheduled = <(int, int)>[];
   int cancels = 0;
   final testNotifications = <Duration>[];
+  final aiCommentNotifications = <({String entryId, Duration delay})>[];
+  final openedController = StreamController<String>.broadcast();
+  String? launchId;
 
   @override
   Future<bool> hasPermission() async => allowed && permissionRequests > 0;
@@ -31,4 +36,16 @@ class FakeNotificationService implements NotificationService {
   @override
   Future<void> showTestNotification({Duration delay = Duration.zero}) async =>
       testNotifications.add(delay);
+
+  @override
+  Future<void> showAiCommentNotification({
+    required String entryId,
+    Duration delay = Duration.zero,
+  }) async => aiCommentNotifications.add((entryId: entryId, delay: delay));
+
+  @override
+  Stream<String> get openedEntryIds => openedController.stream;
+
+  @override
+  Future<String?> launchEntryId() async => launchId;
 }

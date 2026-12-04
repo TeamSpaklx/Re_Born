@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reborn_app/features/record/presentation/record_detail_screen.dart';
 import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/router.dart';
@@ -121,6 +122,18 @@ void main() {
 
     await tester.pump(SplashLayout.maxDuration);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('알림을 눌러 앱이 켜지면 스플래시가 홈으로 넘긴 뒤 그 일기 상세가 열린다', (tester) async {
+    final probe = ProviderContainer();
+    addTearDown(probe.dispose);
+    final entries = await probe.read(entriesRepositoryProvider).list();
+    notifications.launchId = entries.firstWhere((e) => e.feedback != null).id;
+
+    await pumpSplash(tester);
+    await tester.pump(SplashLayout.minDuration);
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordDetailScreen), findsOneWidget);
   });
 
   testWidgets('홈 데이터가 빨라도 최소 표시 시간이 지나야 넘어간다', (tester) async {
