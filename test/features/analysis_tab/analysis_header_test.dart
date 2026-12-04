@@ -68,4 +68,37 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('막대를 고른 동안에는 머리글 전체가 흐려지고 기간 버튼이 눌리지 않는다', (tester) async {
+    final taps = <String>[];
+    final series = buildScoreSeries([e(DateTime(2026, 12, 3, 9))], window);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: const [AppColors.light]),
+        home: Scaffold(
+          body: AnalysisHeader(
+            series: series,
+            selected: 5,
+            onPrevious: () => taps.add('prev'),
+            onNext: () => taps.add('next'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final fade = find.byKey(const Key('analysis-header-text'));
+    expect(tester.widget<AnimatedOpacity>(fade).opacity, 0);
+    expect(
+      find.descendant(
+        of: fade,
+        matching: find.byKey(const Key('analysis-prev')),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.byKey(const Key('analysis-prev')),
+      warnIfMissed: false,
+    );
+    expect(taps, isEmpty);
+  });
 }

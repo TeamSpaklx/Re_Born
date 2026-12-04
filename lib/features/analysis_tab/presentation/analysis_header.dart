@@ -75,71 +75,76 @@ class AnalysisHeader extends StatelessWidget {
     final value = series.average;
     final caption = AppTextStyles.caption.copyWith(color: colors.textSecondary);
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          // 막대를 고르면 그래프 툴팁이 이 자리에 뜨므로 글자는 흐려진다.
-          child: AnimatedOpacity(
-            key: const Key('analysis-header-text'),
-            opacity: selected == null ? 1 : 0,
-            duration: AppMotion.fast,
-            curve: AppMotion.move,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '평균',
-                  style: caption.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      value == null ? '기록 없음' : signedScore(value),
-                      key: const Key('analysis-value'),
-                      style:
-                          (value == null
-                                  ? AppTextStyles.sectionTitle
-                                  : AppTextStyles.statNumber)
-                              .copyWith(color: colors.textBlack),
-                    ),
-                    if (value != null) ...[
-                      const SizedBox(width: 2),
+    // 막대를 고르면 그래프 툴팁이 이 자리에 뜨므로 머리글 전체가 흐려지고
+    // 기간 버튼도 눌리지 않는다(툴팁에 가려지므로). 애플 건강 앱 해석.
+    final showing = selected == null;
+    return IgnorePointer(
+      ignoring: !showing,
+      child: AnimatedOpacity(
+        key: const Key('analysis-header-text'),
+        opacity: showing ? 1 : 0,
+        duration: AppMotion.fast,
+        curve: AppMotion.move,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '평균',
+                    style: caption.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
                       Text(
-                        '점',
-                        style: AppTextStyles.statUnit.copyWith(
-                          color: colors.textSecondary,
-                        ),
+                        value == null ? '기록 없음' : signedScore(value),
+                        key: const Key('analysis-value'),
+                        style:
+                            (value == null
+                                    ? AppTextStyles.sectionTitle
+                                    : AppTextStyles.statNumber)
+                                .copyWith(color: colors.textBlack),
                       ),
+                      if (value != null) ...[
+                        const SizedBox(width: 2),
+                        Text(
+                          '점',
+                          style: AppTextStyles.statUnit.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${window.rangeLabel} · 일기 ${series.entryCount}개',
-                  key: const Key('emotion-score-summary'),
-                  style: caption,
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${window.rangeLabel} · 일기 ${series.entryCount}개',
+                    key: const Key('emotion-score-summary'),
+                    style: caption,
+                  ),
+                ],
+              ),
             ),
-          ),
+            _NavButton(
+              key: const Key('analysis-prev'),
+              flip: true,
+              label: '이전 기간',
+              onTap: onPrevious,
+            ),
+            _NavButton(
+              key: const Key('analysis-next'),
+              flip: false,
+              label: '다음 기간',
+              onTap: onNext,
+            ),
+          ],
         ),
-        _NavButton(
-          key: const Key('analysis-prev'),
-          flip: true,
-          label: '이전 기간',
-          onTap: onPrevious,
-        ),
-        _NavButton(
-          key: const Key('analysis-next'),
-          flip: false,
-          label: '다음 기간',
-          onTap: onNext,
-        ),
-      ],
+      ),
     );
   }
 }
