@@ -101,4 +101,25 @@ void main() {
     await pump(tester, [1, 2], reduceMotion: true);
     expect(painter().progress, 1);
   });
+
+  testWidgets('화면 읽기로 막대를 누를 수 있고, 값 없는 칸은 버튼이 아니다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, [1, null]);
+    expect(
+      tester.getSemantics(find.byKey(const Key('score-bar-0'))),
+      matchesSemantics(
+        label: '막대 0',
+        isButton: true,
+        hasTapAction: true,
+        hasSelectedState: true,
+      ),
+    );
+    tester.semantics.tap(find.semantics.byLabel('막대 0'));
+    expect(selections, [0]);
+    expect(
+      tester.getSemantics(find.byKey(const Key('score-bar-1'))),
+      matchesSemantics(label: '막대 1', hasSelectedState: true),
+    );
+    handle.dispose();
+  });
 }

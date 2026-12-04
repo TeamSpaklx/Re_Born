@@ -90,4 +90,27 @@ void main() {
   test('일기가 없으면 빈 목록', () {
     expect(highlightsFor(const [], week), isEmpty);
   });
+
+  test('0.05 이상 차이면 비슷하다고 하지 않는다(추세 줄과 같은 기준)', () {
+    final h = highlightsFor([
+      e(DateTime(2026, 11, 25, 9), Emotion.joy, 1),
+      e(DateTime(2026, 11, 26, 9), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 9), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 10), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 11), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 12), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 13), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 14), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 15), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 16), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 17), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 18), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 19), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 20), Emotion.joy, 1),
+      e(DateTime(2026, 11, 27, 21), Emotion.neutral, 0),
+      // 지난 주 평균 14/15 ≈ 0.933, 이번 주 1 → 차이 약 +0.067
+      e(DateTime(2026, 12, 3, 9), Emotion.joy, 1),
+    ], week);
+    expect(h.first, '지난 기간보다 평균 감정 수치가 0.1점 올랐어요.');
+  });
 }

@@ -85,7 +85,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                   final card = _ScoreCard(
                     series: series,
                     trend: scoreTrend(series, previous),
-                    selected: _selected,
+                    selected: validSelection(series, _selected),
                     onSelect: (i) => setState(() => _selected = i),
                     onPrevious: () => _move(_period, _offset + 1),
                     onNext: window.next() == null

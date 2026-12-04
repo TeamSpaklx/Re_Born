@@ -17,7 +17,7 @@ List<String> buildHighlights({
   final trend = scoreTrend(current, previous);
   if (trend != null) {
     out.add(
-      trend.abs() < 0.1
+      trend.abs() < 0.05
           ? '지난 기간과 평균 감정 수치가 비슷해요.'
           : '지난 기간보다 평균 감정 수치가 ${trend.abs().toStringAsFixed(1)}점 '
                 '${trend > 0 ? '올랐어요' : '내려갔어요'}.',

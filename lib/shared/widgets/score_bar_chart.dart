@@ -139,6 +139,9 @@ class _ScoreBarChartState extends State<ScoreBarChart> {
                               label: widget.bars[i].semanticLabel,
                               button: widget.bars[i].value != null,
                               selected: i == widget.selectedIndex,
+                              onTap: widget.bars[i].value == null
+                                  ? null
+                                  : () => _tap(i),
                               child: const SizedBox.expand(),
                             ),
                           ),

@@ -18,6 +18,24 @@ String signedScore(double v) {
   return v > 0 ? '+$text' : text;
 }
 
+/// 추세 글자: 차이가 0.05 미만이면 "0"(하이라이트의 "비슷해요"와 같은 기준), 아니면 부호와 소수 한 자리.
+/// 비교할 기록이 없으면(null) "계산할 수 없음".
+String trendText(double? t) {
+  if (t == null) return '계산할 수 없음';
+  if (t.abs() < 0.05) return '0';
+  final text = t.abs().toStringAsFixed(1);
+  return t > 0 ? '+$text' : '-$text';
+}
+
+/// 선택한 막대가 아직 값이 있을 때만 그 번호, 아니면 null.
+/// 일기를 지우거나 날짜가 바뀌어 그 칸이 비면 선택이 풀린다.
+int? validSelection(ScoreSeries series, int? selected) {
+  if (selected == null || selected < 0 || selected >= series.buckets.length) {
+    return null;
+  }
+  return series.buckets[selected].average == null ? null : selected;
+}
+
 /// 막대 하나가 가리키는 기간: "10월 21일 (수)", "11월 24일~30일", "2026년 11월".
 String bucketLabel(ScoreBucket b, StatsBucketUnit unit) => switch (unit) {
   StatsBucketUnit.day =>
@@ -186,9 +204,7 @@ class AnalysisTrendRow extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.space8),
         Text(
-          t == null
-              ? '계산할 수 없음'
-              : signedScore(double.parse(t.toStringAsFixed(1))),
+          trendText(t),
           style: AppTextStyles.body.copyWith(
             color: t == null ? colors.textSecondary : colors.textBlack,
             fontWeight: FontWeight.w600,
