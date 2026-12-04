@@ -5,6 +5,7 @@ import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/router.dart';
 import 'package:reborn_app/core/providers/clock_provider.dart';
+import 'package:reborn_app/features/auth/data/in_memory_auth_repository.dart';
 import 'package:reborn_app/features/entries/data/in_memory_entries_repository.dart';
 import 'package:reborn_app/features/record/presentation/record_detail_screen.dart';
 import 'package:reborn_app/features/notifications/models/app_notification.dart';
@@ -29,6 +30,7 @@ void main() {
     WidgetTester tester,
     String location, {
     bool noEntries = false,
+    bool signedIn = true,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(402, 1000);
@@ -39,6 +41,11 @@ void main() {
           clockProvider.overrideWithValue(() => fixedNow),
           notificationServiceProvider.overrideWithValue(service),
           initialLocationProvider.overrideWithValue(location),
+          authRepositoryProvider.overrideWithValue(
+            InMemoryAuthRepository(
+              signedInEmail: signedIn ? InMemoryAuthRepository.demoEmail : null,
+            ),
+          ),
           if (noEntries)
             entriesRepositoryProvider.overrideWithValue(
               InMemoryEntriesRepository(),
@@ -136,6 +143,13 @@ void main() {
     service.launchId = await idWithFeedback(probe);
     await pumpAt(tester, AppRoutes.today);
     expect(find.byType(RecordDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('로그아웃 상태에서 기기 알림을 누르면 일기를 열지 않는다', (tester) async {
+    final c = await pumpAt(tester, AppRoutes.login, signedIn: false);
+    service.openedController.add(await idWithFeedback(c));
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordDetailScreen), findsNothing);
   });
 
   testWidgets('없는 일기 알림을 누르면 상세의 찾을 수 없음 상태가 나온다', (tester) async {

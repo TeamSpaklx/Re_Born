@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/data_providers.dart';
 import '../../../app/router.dart';
+import '../../auth/presentation/auth_providers.dart';
 
 /// 기기 알림(AI 코멘트 도착)을 누르면 그 일기 상세를 연다(SPEC F-10 "탭 → 화면 이동").
 /// 앱이 켜져 있을 때 누른 것과, 알림을 눌러 앱이 처음 켜진 것을 모두 받는다.
-/// 잠금·로그인 리다이렉트는 라우터 규칙에 맡긴다.
+/// 로그아웃 상태면 열지 않는다(라우터에 로그인 리다이렉트가 없어 여기서 막는다).
+/// 앱 잠금이 켜져 있으면 상세는 잠금 화면 아래에 열리고, 잠금을 풀어야 보인다.
 class NotificationTapRouter extends ConsumerStatefulWidget {
   const NotificationTapRouter({super.key, required this.child});
 
@@ -51,8 +53,10 @@ class _NotificationTapRouterState extends ConsumerState<NotificationTapRouter> {
     router.routerDelegate.addListener(listener);
   }
 
-  void _open(String entryId) =>
-      ref.read(routerProvider).push(AppRoutes.recordDetail(entryId));
+  void _open(String entryId) {
+    if (ref.read(sessionProvider) == null) return;
+    ref.read(routerProvider).push(AppRoutes.recordDetail(entryId));
+  }
 
   @override
   void dispose() {
