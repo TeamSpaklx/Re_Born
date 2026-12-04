@@ -5,9 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme/app_assets.dart';
-import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 import '../../../../shared/widgets/settings_group.dart';
@@ -21,7 +19,7 @@ import '../../../settings/presentation/settings_providers.dart';
 /// - 앱 사용: 알림, 알림 설정, 화면 모드(기기 설정 / 라이트 / 다크), 앱 잠금
 /// - AI 코멘트: 말투(다정하게 / 담백하게)
 /// - 계정: 로그아웃, 기록 전체 삭제(확인 팝업), 계정 삭제(재인증 화면)
-/// 맨 아래에 의료 서비스 아님 안내.
+/// 의료·상담 서비스 아님 안내는 기록 저장 때 위기 안내 시트에만 둔다(2026-12-05 사용자 요청으로 마이 탭에서 뺌).
 class SettingsSection extends ConsumerWidget {
   const SettingsSection({super.key});
 
@@ -108,7 +106,6 @@ class SettingsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
     final unread = ref.watch(unreadNotificationCountProvider);
     final tone =
         ref.watch(settingsProvider).value?.commentTone ?? CommentTone.warm;
@@ -193,11 +190,6 @@ class SettingsSection extends ConsumerWidget {
             ],
           ),
         ],
-        const SizedBox(height: AppSpacing.space16),
-        Text(
-          '리본은 의료·상담 서비스가 아니에요. 힘든 마음이 계속되면 가까운 사람이나 전문 기관의 도움을 받아 보세요.',
-          style: AppTextStyles.caption.copyWith(color: colors.textSecondary),
-        ),
       ],
     );
   }
