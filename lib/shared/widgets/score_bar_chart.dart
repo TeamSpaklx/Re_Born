@@ -1,0 +1,317 @@
+import 'package:flutter/material.dart';
+
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_motion.dart';
+import '../../app/theme/app_radii.dart';
+import '../../core/utils/app_haptics.dart';
+
+/// 막대 그래프의 칸 하나.
+class ScoreBar {
+  const ScoreBar({
+    required this.label,
+    required this.value,
+    required this.semanticLabel,
+  });
+
+  /// x축 글자. 빈 문자열이면 적지 않는다.
+  final String label;
+
+  /// −5~+5. 기록이 없으면 null(막대 없음, 누를 수 없음).
+  final double? value;
+
+  /// 화면 읽기 프로그램이 읽을 이름.
+  final String semanticLabel;
+}
+
+/// 감정 수치 위아래 막대 그래프 (SPEC F-09). 패키지 없이 직접 그린다.
+/// 0 기준선에서 플러스는 위로 [AppColors.brand], 마이너스는 아래로
+/// [AppColors.chartNegative]. [average]가 있으면 점선 가로줄.
+/// 누르거나 가로로 끌면 손가락 아래 칸을 [onSelect]로 알리고, 선택된 칸을
+/// 다시 누르면 null(선택 해제). 선택 중에는 다른 막대가 흐려진다.
+class ScoreBarChart extends StatefulWidget {
+  const ScoreBarChart({
+    super.key,
+    required this.bars,
+    this.average,
+    this.selectedIndex,
+    this.onSelect,
+    this.height = 180,
+    this.min = -5,
+    this.max = 5,
+  });
+
+  final List<ScoreBar> bars;
+  final double? average;
+  final int? selectedIndex;
+  final ValueChanged<int?>? onSelect;
+  final double height;
+  final double min;
+  final double max;
+
+  /// 그림 영역 여백(왼쪽은 세로축 글자 자리).
+  static const padding = EdgeInsets.fromLTRB(28, 12, 4, 22);
+
+  @override
+  State<ScoreBarChart> createState() => _ScoreBarChartState();
+}
+
+class _ScoreBarChartState extends State<ScoreBarChart> {
+  int? _dragIndex;
+
+  int? _indexAt(double dx, double width) {
+    final plotWidth = width - ScoreBarChart.padding.horizontal;
+    final n = widget.bars.length;
+    if (n == 0 || plotWidth <= 0) return null;
+    final i = ((dx - ScoreBarChart.padding.left) / (plotWidth / n)).floor();
+    return i < 0 || i >= n ? null : i;
+  }
+
+  void _select(int? i) {
+    widget.onSelect?.call(i);
+    AppHaptics.selection();
+  }
+
+  void _tap(int? i) {
+    if (i == null || widget.bars[i].value == null) return;
+    _select(i == widget.selectedIndex ? null : i);
+  }
+
+  void _drag(int? i) {
+    if (i == null || i == _dragIndex || widget.bars[i].value == null) return;
+    _dragIndex = i;
+    _select(i);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (d) => _tap(_indexAt(d.localPosition.dx, width)),
+          onHorizontalDragStart: (d) {
+            _dragIndex = null;
+            _drag(_indexAt(d.localPosition.dx, width));
+          },
+          onHorizontalDragUpdate: (d) =>
+              _drag(_indexAt(d.localPosition.dx, width)),
+          onHorizontalDragEnd: (_) => _dragIndex = null,
+          child: SizedBox(
+            height: widget.height,
+            width: width,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
+                    duration: reduceMotion ? Duration.zero : _grow,
+                    curve: AppMotion.enter,
+                    builder: (context, progress, _) => CustomPaint(
+                      key: const Key('score-bar-chart-paint'),
+                      painter: ScoreBarChartPainter(
+                        bars: widget.bars,
+                        average: widget.average,
+                        selectedIndex: widget.selectedIndex,
+                        progress: progress,
+                        min: widget.min,
+                        max: widget.max,
+                        positive: colors.brand,
+                        negative: colors.chartNegative,
+                        zero: colors.iconMuted,
+                        grid: colors.gridLine,
+                        label: colors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: Padding(
+                    padding: ScoreBarChart.padding,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < widget.bars.length; i++)
+                          Expanded(
+                            child: Semantics(
+                              key: Key('score-bar-$i'),
+                              label: widget.bars[i].semanticLabel,
+                              button: widget.bars[i].value != null,
+                              selected: i == widget.selectedIndex,
+                              child: const SizedBox.expand(),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// 막대가 0에서 자라는 시간(추정).
+  static const _grow = Duration(milliseconds: 350);
+}
+
+/// [ScoreBarChart]를 그린다. [progress] 0~1만큼 막대가 자란 상태.
+class ScoreBarChartPainter extends CustomPainter {
+  ScoreBarChartPainter({
+    required this.bars,
+    required this.average,
+    required this.selectedIndex,
+    required this.progress,
+    required this.min,
+    required this.max,
+    required this.positive,
+    required this.negative,
+    required this.zero,
+    required this.grid,
+    required this.label,
+  });
+
+  final List<ScoreBar> bars;
+  final double? average;
+  final int? selectedIndex;
+  final double progress;
+  final double min;
+  final double max;
+  final Color positive;
+  final Color negative;
+  final Color zero;
+  final Color grid;
+  final Color label;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final plot = ScoreBarChart.padding.deflateRect(Offset.zero & size);
+    double yOf(double v) =>
+        plot.bottom - plot.height * (v.clamp(min, max) - min) / (max - min);
+    final zeroY = yOf(0);
+
+    final thin = Paint()
+      ..color = grid.withValues(alpha: grid.a * 0.5)
+      ..strokeWidth = 1;
+    for (final v in [max, min]) {
+      canvas.drawLine(
+        Offset(plot.left, yOf(v)),
+        Offset(plot.right, yOf(v)),
+        thin,
+      );
+    }
+    canvas.drawLine(
+      Offset(plot.left, zeroY),
+      Offset(plot.right, zeroY),
+      Paint()
+        ..color = grid
+        ..strokeWidth = 1,
+    );
+    for (final v in [max, 0.0, min]) {
+      _text(canvas, _format(v), Offset(0, yOf(v) - 6), 10);
+    }
+
+    final n = bars.length;
+    if (n == 0) return;
+    final slot = plot.width / n;
+    final barWidth = (slot * 0.56).clamp(3.0, 24.0);
+    final radius = Radius.circular(
+      (barWidth / 2).clamp(0.0, AppRadii.graphBarTop),
+    );
+    for (var i = 0; i < n; i++) {
+      final v = bars[i].value;
+      final cx = plot.left + slot * (i + 0.5);
+      if (bars[i].label.isNotEmpty) {
+        _text(
+          canvas,
+          bars[i].label,
+          Offset(cx, plot.bottom + 6),
+          10,
+          center: true,
+        );
+      }
+      if (v == null) continue;
+      final dim = selectedIndex != null && selectedIndex != i;
+      final top = yOf(v * progress);
+      final color = v > 0 ? positive : (v < 0 ? negative : zero);
+      final paint = Paint()
+        ..color = dim ? color.withValues(alpha: 0.35) : color;
+      final left = cx - barWidth / 2;
+      final right = cx + barWidth / 2;
+      if (v == 0) {
+        canvas.drawRect(
+          Rect.fromLTRB(left, zeroY - 1, right, zeroY + 1),
+          paint,
+        );
+      } else if (v > 0) {
+        canvas.drawRRect(
+          RRect.fromRectAndCorners(
+            Rect.fromLTRB(left, top, right, zeroY),
+            topLeft: radius,
+            topRight: radius,
+          ),
+          paint,
+        );
+      } else {
+        canvas.drawRRect(
+          RRect.fromRectAndCorners(
+            Rect.fromLTRB(left, zeroY, right, top),
+            bottomLeft: radius,
+            bottomRight: radius,
+          ),
+          paint,
+        );
+      }
+    }
+
+    final avg = average;
+    if (avg != null) {
+      final y = yOf(avg);
+      final dash = Paint()
+        ..color = label.withValues(alpha: 0.5)
+        ..strokeWidth = 1.2;
+      for (var x = plot.left; x < plot.right; x += 6) {
+        canvas.drawLine(
+          Offset(x, y),
+          Offset((x + 3).clamp(x, plot.right), y),
+          dash,
+        );
+      }
+    }
+  }
+
+  static String _format(double v) {
+    final text = v.toStringAsFixed(0);
+    return v > 0 ? '+$text' : text;
+  }
+
+  void _text(
+    Canvas canvas,
+    String text,
+    Offset at,
+    double fontSize, {
+    bool center = false,
+  }) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(color: label, fontSize: fontSize),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, center ? at - Offset(tp.width / 2, 0) : at);
+  }
+
+  @override
+  bool shouldRepaint(ScoreBarChartPainter old) =>
+      old.bars != bars ||
+      old.average != average ||
+      old.selectedIndex != selectedIndex ||
+      old.progress != progress ||
+      old.positive != positive ||
+      old.negative != negative ||
+      old.label != label;
+}
