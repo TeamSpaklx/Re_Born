@@ -28,33 +28,15 @@ abstract final class AppAssets {
   static const bellUnread = '$_icons/bell_unread.svg';
   static const sealCheck = '$_icons/seal_check.svg';
 
-  /// 알림 화면 오른쪽 위 설정 톱니 (Iconsax setting, Figma `834:1153`).
-  static const ixSetting = '$_icons/ix_setting.svg';
-
   /// 아이콘 세그먼트 예시 아이콘 (Phosphor Rabbit·Smiley, Figma `834:1241`, `834:1244`).
   static const segmentRabbit = '$_icons/seg_rabbit.svg';
   static const segmentSmiley = '$_icons/seg_smiley.svg';
 
-  // 임시 디자인 화면용 아이콘. check는 Phosphor Icons(MIT), `ix_*`는 Iconsax(Linear)다.
-  // 한 가지 색이라 쓰는 곳에서 `colorFilter`로 색을 입힌다.
+  /// 체크 표시 (Phosphor Icons, MIT). 한 가지 색이라 쓰는 곳에서 색을 입힌다.
   static const check = '$_icons/check.svg';
-  static const trash = '$_icons/ix_trash.svg';
-  static const ixAdd = '$_icons/ix_add.svg';
-  static const ixEdit = '$_icons/ix_edit.svg';
-  static const ixCamera = '$_icons/ix_camera.svg';
-  static const ixGallery = '$_icons/ix_gallery.svg';
-  static const ixEye = '$_icons/ix_eye.svg';
-  static const ixEyeOff = '$_icons/ix_eye_off.svg';
 
-  // 전체 탭 설정 행 아이콘 (Iconsax Linear).
-  static const ixMessageText = '$_icons/ix_message_text.svg';
-  static const ixLock = '$_icons/ix_lock.svg';
-  static const ixNotification = '$_icons/ix_notification.svg';
-  static const ixMoon = '$_icons/ix_moon.svg';
-  static const ixLogout = '$_icons/ix_logout.svg';
-  static const ixProfileDelete = '$_icons/ix_profile_delete.svg';
-
-  /// 마이 탭 설정 행 아이콘. Phosphor Icons Bold(MIT), raw/bold/<이름>-bold.svg.
+  /// UI 아이콘. Phosphor Icons Bold(MIT), raw/bold/<이름>-bold.svg.
+  /// 한 가지 색(`currentColor`)이라 `TintedSvg`로 색을 입힌다. 화살표만 Iconsax.
   static const phBellBold = '$_icons/ph_bell_bold.svg';
   static const phGearSixBold = '$_icons/ph_gear_six_bold.svg';
   static const phMoonBold = '$_icons/ph_moon_bold.svg';
@@ -64,8 +46,14 @@ abstract final class AppAssets {
   static const phSignOutBold = '$_icons/ph_sign_out_bold.svg';
   static const phTrashBold = '$_icons/ph_trash_bold.svg';
   static const phUserMinusBold = '$_icons/ph_user_minus_bold.svg';
+  static const phPencilSimpleBold = '$_icons/ph_pencil_simple_bold.svg';
+  static const phPlusBold = '$_icons/ph_plus_bold.svg';
+  static const phCameraBold = '$_icons/ph_camera_bold.svg';
+  static const phImageBold = '$_icons/ph_image_bold.svg';
+  static const phEyeBold = '$_icons/ph_eye_bold.svg';
+  static const phEyeSlashBold = '$_icons/ph_eye_slash_bold.svg';
 
-  /// 설정 행 오른쪽 꺾쇠 `>` (Iconsax `arrow-right-1`). 설정 묶음 안 아이콘을 Iconsax로 통일한다.
+  /// 설정 행 오른쪽 꺾쇠 `>` (Iconsax `arrow-right-1`). 앱에서 Iconsax로 남은 유일한 아이콘(2026-12-05 사용자 결정).
   static const ixArrowRight = '$_icons/ix_arrow_right.svg';
 
   /// 소셜 로그인 버튼 마크(단순화한 로고, 출시 전 브랜드 가이드 확인 필요).
@@ -135,18 +123,10 @@ abstract final class AppAssets {
     forum,
     bell,
     bellUnread,
-    ixSetting,
     segmentRabbit,
     segmentSmiley,
     sealCheck,
     check,
-    trash,
-    ixAdd,
-    ixEdit,
-    ixCamera,
-    ixGallery,
-    ixEye,
-    ixEyeOff,
     phBellBold,
     phGearSixBold,
     phMoonBold,
@@ -155,6 +135,13 @@ abstract final class AppAssets {
     phSignOutBold,
     phTrashBold,
     phUserMinusBold,
+    phPencilSimpleBold,
+    phPlusBold,
+    phCameraBold,
+    phImageBold,
+    phEyeBold,
+    phEyeSlashBold,
+    ixArrowRight,
     googleG,
     kakaoBubble,
     chevronSignal,

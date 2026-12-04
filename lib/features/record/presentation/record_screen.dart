@@ -225,14 +225,14 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           SwipeAction(
             key: Key('entry-edit-${entry.id}'),
             label: '수정',
-            asset: AppAssets.ixEdit,
+            asset: AppAssets.phPencilSimpleBold,
             color: colors.swipeEdit,
             onTap: () => context.push(AppRoutes.recordEdit(entry.id)),
           ),
           SwipeAction(
             key: Key('entry-delete-${entry.id}'),
             label: '삭제',
-            asset: AppAssets.trash,
+            asset: AppAssets.phTrashBold,
             color: colors.swipeDelete,
             onTap: () => _delete(entry),
           ),

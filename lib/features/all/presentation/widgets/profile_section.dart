@@ -160,20 +160,20 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
         children: [
           SheetActionRow(
             key: const Key('profile-camera'),
-            iconAsset: AppAssets.ixCamera,
+            iconAsset: AppAssets.phCameraBold,
             label: '사진 찍기',
             onTap: () => Navigator.of(context).pop(_PhotoChoice.camera),
           ),
           SheetActionRow(
             key: const Key('profile-gallery'),
-            iconAsset: AppAssets.ixGallery,
+            iconAsset: AppAssets.phImageBold,
             label: '앨범에서 선택',
             onTap: () => Navigator.of(context).pop(_PhotoChoice.gallery),
           ),
           if (photo != null)
             SheetActionRow(
               key: const Key('profile-reset'),
-              iconAsset: AppAssets.trash,
+              iconAsset: AppAssets.phTrashBold,
               label: '기본 캐릭터로 되돌리기',
               destructive: true,
               onTap: () => Navigator.of(context).pop(_PhotoChoice.reset),
@@ -242,7 +242,7 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
                       child: Padding(
                         padding: const EdgeInsets.all(6),
                         child: SvgPicture.asset(
-                          AppAssets.ixEdit,
+                          AppAssets.phPencilSimpleBold,
                           colorFilter: ColorFilter.mode(
                             colors.onCta,
                             BlendMode.srcIn,

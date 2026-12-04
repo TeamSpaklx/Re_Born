@@ -72,7 +72,7 @@ class _SwipeToDeleteState extends State<SwipeToDelete> {
             borderRadius: BorderRadius.circular(AppRadii.card - 8),
           ),
           child: SvgPicture.asset(
-            AppAssets.trash,
+            AppAssets.phTrashBold,
             width: 24,
             height: 24,
             colorFilter: ColorFilter.mode(colors.danger, BlendMode.srcIn),

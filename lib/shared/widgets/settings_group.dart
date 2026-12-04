@@ -89,7 +89,7 @@ class SettingsGroupHeader extends StatelessWidget {
   }
 }
 
-/// 설정 행 하나(높이 60). 왼쪽에 선택적 아이콘([iconAsset], 24)을 둔다. 마이 탭 설정 행 아이콘은 Phosphor Bold, 오른쪽 꺾쇠는 Iconsax(Linear).
+/// 설정 행 하나(높이 60). 왼쪽에 선택적 아이콘([iconAsset], 24)을 둔다. 아이콘은 Phosphor Bold, 오른쪽 꺾쇠만 Iconsax(Linear).
 ///
 /// 오른쪽 끝에 토글([SettingsRow.toggle]), 값과 화살표([SettingsRow.link]),
 /// 또는 아무것도 없는 위험 동작 행([SettingsRow.destructive], 빨강)을 둔다.

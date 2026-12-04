@@ -403,14 +403,14 @@ void main() {
           SwipeAction(
             key: Key('edit-$id'),
             label: '수정',
-            asset: AppAssets.ixEdit,
+            asset: AppAssets.phPencilSimpleBold,
             color: Colors.grey,
             onTap: () => log.add('edit-$id'),
           ),
           SwipeAction(
             key: Key('delete-$id'),
             label: '삭제',
-            asset: AppAssets.trash,
+            asset: AppAssets.phTrashBold,
             color: Colors.red,
             onTap: () => log.add('delete-$id'),
           ),
