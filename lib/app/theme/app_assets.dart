@@ -54,6 +54,17 @@ abstract final class AppAssets {
   static const ixLogout = '$_icons/ix_logout.svg';
   static const ixProfileDelete = '$_icons/ix_profile_delete.svg';
 
+  /// 마이 탭 설정 행 아이콘. Phosphor Icons Bold(MIT), raw/bold/<이름>-bold.svg.
+  static const phBellBold = '$_icons/ph_bell_bold.svg';
+  static const phGearSixBold = '$_icons/ph_gear_six_bold.svg';
+  static const phMoonBold = '$_icons/ph_moon_bold.svg';
+  static const phLockBold = '$_icons/ph_lock_bold.svg';
+  static const phChatCenteredTextBold =
+      '$_icons/ph_chat_centered_text_bold.svg';
+  static const phSignOutBold = '$_icons/ph_sign_out_bold.svg';
+  static const phTrashBold = '$_icons/ph_trash_bold.svg';
+  static const phUserMinusBold = '$_icons/ph_user_minus_bold.svg';
+
   /// 설정 행 오른쪽 꺾쇠 `>` (Iconsax `arrow-right-1`). 설정 묶음 안 아이콘을 Iconsax로 통일한다.
   static const ixArrowRight = '$_icons/ix_arrow_right.svg';
 
@@ -136,6 +147,14 @@ abstract final class AppAssets {
     ixGallery,
     ixEye,
     ixEyeOff,
+    phBellBold,
+    phGearSixBold,
+    phMoonBold,
+    phLockBold,
+    phChatCenteredTextBold,
+    phSignOutBold,
+    phTrashBold,
+    phUserMinusBold,
     googleG,
     kakaoBubble,
     chevronSignal,
