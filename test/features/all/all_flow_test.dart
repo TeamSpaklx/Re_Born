@@ -115,6 +115,13 @@ void main() {
     expect(find.byKey(const Key('app-lock')), findsOneWidget);
   });
 
+  testWidgets('마이 탭 맨 아래에 의료·상담 서비스 안내 문구가 없다', (tester) async {
+    await pumpAll(tester);
+    await tester.drag(find.text('AI 코멘트'), const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('의료·상담 서비스'), findsNothing);
+  });
+
   testWidgets('AI 코멘트 말투를 고르면 설정에 저장되고 행에 보인다', (tester) async {
     final container = await pumpAll(tester);
     await tester.scrollUntilVisible(
