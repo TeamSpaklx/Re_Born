@@ -72,6 +72,16 @@ void main() {
       expect(once.detail, '하루 더 쓰면 흐름을 보여 드려요.');
     });
 
+    test('모든 날이 0 이하면 가장 좋았다고 하지 않고 덜 힘들었다고 한다', () {
+      WeeklyEmotionFlow flow(List<int> scores) => buildWeeklyEmotion([
+        for (var i = 0; i < scores.length; i++)
+          entry(DateTime(2026, 10, 19 + i, 9), scores[i]),
+      ], now);
+
+      expect(flow([-1, -3, -2]).detail, '월요일이 그나마 덜 힘들었고, 화요일이 가장 힘들었어요.');
+      expect(flow([0, -4]).detail, '월요일이 그나마 덜 힘들었고, 화요일이 가장 힘들었어요.');
+    });
+
     test('기록이 없으면 설명은 한 줄이다', () {
       final caption = weeklyCaption(List.filled(7, null));
       expect(caption.summary, contains('기록이 쌓이면'));
