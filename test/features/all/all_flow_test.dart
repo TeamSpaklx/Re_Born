@@ -12,6 +12,7 @@ import 'package:reborn_app/features/auth/data/in_memory_auth_repository.dart';
 import 'package:reborn_app/features/ai_comment/models/ai_feedback.dart';
 import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
+import '../../helpers/fakes.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
 
@@ -43,6 +44,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+
           clockProvider.overrideWithValue(() => fixedNow),
           if (picker != null)
             imagePickerServiceProvider.overrideWithValue(picker),
@@ -113,10 +118,7 @@ void main() {
     await tester.tap(find.byKey(const Key('delete-records')));
     await tester.pumpAndSettle();
     expect(find.text('기록을 모두 삭제할까요?'), findsOneWidget);
-    expect(
-      find.text('일기, AI 코멘트, 체크리스트가 모두 지워지고, 되돌릴 수 없어요.'),
-      findsOneWidget,
-    );
+    expect(find.text('일기, AI 코멘트, 체크리스트가 모두 지워지고, 되돌릴 수 없어요.'), findsOneWidget);
     expect(
       await container.read(todosRepositoryProvider).list(),
       isNotEmpty,

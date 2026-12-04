@@ -11,6 +11,8 @@ import 'package:reborn_app/features/home/presentation/today_screen.dart';
 import 'package:reborn_app/features/record/presentation/record_form_screen.dart';
 import 'package:reborn_app/features/record/presentation/record_screen.dart';
 import 'package:reborn_app/features/analysis_tab/presentation/analysis_screen.dart';
+import 'package:reborn_app/app/data_providers.dart';
+import '../helpers/fakes.dart';
 
 void main() {
   /// 하단 탭 바의 라벨 (탭 화면의 제목과 글자가 같을 수 있어 탭 바 안에서만 찾는다).
@@ -52,7 +54,16 @@ void main() {
   });
 
   Future<ProviderContainer> pumpApp(WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: RebornApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+        ],
+        child: const RebornApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     return ProviderScope.containerOf(tester.element(find.byType(MainShell)));
   }
