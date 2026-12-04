@@ -18,24 +18,20 @@ Future<void> showIntensityLevelGuide(BuildContext context) {
           for (final level in IntensityLevel.values)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.space12),
-              child: Row(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: 84,
-                    child: Text(
-                      '${level.value} ${level.label}',
-                      style: AppTextStyles.button.copyWith(
-                        color: colors.textBlack,
-                      ),
+                  Text(
+                    '${level.value} ${level.label}',
+                    style: AppTextStyles.button.copyWith(
+                      color: colors.textBlack,
                     ),
                   ),
-                  Expanded(
-                    child: Text(
-                      level.description,
-                      style: AppTextStyles.body.copyWith(
-                        color: colors.textSecondary,
-                      ),
+                  const SizedBox(height: AppSpacing.space4),
+                  Text(
+                    level.description,
+                    style: AppTextStyles.body.copyWith(
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
