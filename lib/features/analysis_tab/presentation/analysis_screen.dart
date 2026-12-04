@@ -198,6 +198,15 @@ class _ScoreCard extends StatelessWidget {
                   ScoreBar(
                     label: axis(i),
                     value: buckets[i].average,
+                    tooltip: buckets[i].average == null
+                        ? null
+                        : ScoreBarTooltip(
+                            value: signedScore(buckets[i].average!),
+                            unit: '점',
+                            caption:
+                                '${bucketLabel(buckets[i], unit)} · '
+                                '일기 ${buckets[i].count}개',
+                          ),
                     semanticLabel: buckets[i].average == null
                         ? '${bucketLabel(buckets[i], unit)}, 기록 없음'
                         : '${bucketLabel(buckets[i], unit)}, '

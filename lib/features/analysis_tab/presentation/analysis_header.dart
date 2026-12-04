@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_assets.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_motion.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../shared/widgets/pressable.dart';
@@ -47,7 +48,7 @@ String bucketLabel(ScoreBucket b, StatsBucketUnit unit) => switch (unit) {
   StatsBucketUnit.month => '${b.start.year}년 ${b.start.month}월',
 };
 
-/// 분석 그래프 카드 머리글: 작은 제목(평균/막대 날짜), 큰 숫자, 기간·일기 수,
+/// 분석 그래프 카드 머리글: "평균", 기간 평균 큰 숫자, 기간·일기 수,
 /// 오른쪽 이전·다음 기간 버튼. 애플 건강 앱 상세 화면 머리글을 해석(추정).
 class AnalysisHeader extends StatelessWidget {
   const AnalysisHeader({
@@ -60,7 +61,7 @@ class AnalysisHeader extends StatelessWidget {
 
   final ScoreSeries series;
 
-  /// 선택된 막대 번호(없으면 null).
+  /// 선택된 막대 번호(없으면 null). 고르면 왼쪽 글자가 흐려진다(툴팁 자리).
   final int? selected;
   final VoidCallback onPrevious;
 
@@ -71,55 +72,59 @@ class AnalysisHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final window = series.window;
-    final bucket = selected == null ? null : series.buckets[selected!];
-    final value = bucket == null ? series.average : bucket.average;
+    final value = series.average;
     final caption = AppTextStyles.caption.copyWith(color: colors.textSecondary);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                bucket == null ? '평균' : bucketLabel(bucket, window.unit),
-                style: caption.copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 2),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    value == null ? '기록 없음' : signedScore(value),
-                    key: const Key('analysis-value'),
-                    style:
-                        (value == null
-                                ? AppTextStyles.sectionTitle
-                                : AppTextStyles.statNumber)
-                            .copyWith(color: colors.textBlack),
-                  ),
-                  if (value != null) ...[
-                    const SizedBox(width: 2),
+          // 막대를 고르면 그래프 툴팁이 이 자리에 뜨므로 글자는 흐려진다.
+          child: AnimatedOpacity(
+            key: const Key('analysis-header-text'),
+            opacity: selected == null ? 1 : 0,
+            duration: AppMotion.fast,
+            curve: AppMotion.move,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '평균',
+                  style: caption.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
                     Text(
-                      '점',
-                      style: AppTextStyles.statUnit.copyWith(
-                        color: colors.textSecondary,
-                      ),
+                      value == null ? '기록 없음' : signedScore(value),
+                      key: const Key('analysis-value'),
+                      style:
+                          (value == null
+                                  ? AppTextStyles.sectionTitle
+                                  : AppTextStyles.statNumber)
+                              .copyWith(color: colors.textBlack),
                     ),
+                    if (value != null) ...[
+                      const SizedBox(width: 2),
+                      Text(
+                        '점',
+                        style: AppTextStyles.statUnit.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                bucket == null
-                    ? '${window.rangeLabel} · 일기 ${series.entryCount}개'
-                    : '일기 ${bucket.count}개',
-                key: const Key('emotion-score-summary'),
-                style: caption,
-              ),
-            ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${window.rangeLabel} · 일기 ${series.entryCount}개',
+                  key: const Key('emotion-score-summary'),
+                  style: caption,
+                ),
+              ],
+            ),
           ),
         ),
         _NavButton(

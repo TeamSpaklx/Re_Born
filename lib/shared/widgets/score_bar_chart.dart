@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_motion.dart';
 import '../../app/theme/app_radii.dart';
+import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../core/utils/app_haptics.dart';
 
@@ -12,6 +13,7 @@ class ScoreBar {
     required this.label,
     required this.value,
     required this.semanticLabel,
+    this.tooltip,
   });
 
   /// x축 글자. 빈 문자열이면 적지 않는다.
@@ -22,6 +24,22 @@ class ScoreBar {
 
   /// 화면 읽기 프로그램이 읽을 이름.
   final String semanticLabel;
+
+  /// 이 막대를 고르면 그래프 위에 뜨는 값·날짜. null이면 툴팁 없음.
+  final ScoreBarTooltip? tooltip;
+}
+
+/// 선택한 막대 위 툴팁 내용: 큰 [value]와 [unit], 아래 [caption](날짜 등).
+class ScoreBarTooltip {
+  const ScoreBarTooltip({
+    required this.value,
+    required this.unit,
+    required this.caption,
+  });
+
+  final String value;
+  final String unit;
+  final String caption;
 }
 
 /// 감정 수치 위아래 막대 그래프 (SPEC F-09). 패키지 없이 직접 그린다.
@@ -29,6 +47,8 @@ class ScoreBar {
 /// [AppColors.chartNegative]. [average]가 있으면 점선 가로줄.
 /// 누르거나 가로로 끌면 손가락 아래 칸을 [onSelect]로 알리고, 선택된 칸을
 /// 다시 누르면 null(선택 해제). 선택 중에는 다른 막대가 흐려진다.
+/// 선택한 막대에 [ScoreBar.tooltip]이 있으면 그래프 바로 위(그래프 밖, 머리글
+/// 자리)에 회색 툴팁이 뜨고 세로줄이 막대 끝까지 이어진다(애플 건강 앱 해석).
 class ScoreBarChart extends StatefulWidget {
   const ScoreBarChart({
     super.key,
@@ -104,6 +124,7 @@ class _ScoreBarChartState extends State<ScoreBarChart> {
             height: widget.height,
             width: width,
             child: Stack(
+              clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
                   child: TweenAnimationBuilder<double>(
@@ -128,6 +149,7 @@ class _ScoreBarChartState extends State<ScoreBarChart> {
                     ),
                   ),
                 ),
+                ..._tooltip(context, width),
                 Positioned.fill(
                   child: Padding(
                     padding: ScoreBarChart.padding,
@@ -156,6 +178,94 @@ class _ScoreBarChartState extends State<ScoreBarChart> {
         );
       },
     );
+  }
+
+  /// 선택한 막대의 툴팁과 툴팁~막대 끝 세로줄. 툴팁은 그래프 위쪽 밖에 뜨고,
+  /// 가로로는 막대 위치 비율에 맞춰 놓여 끝 막대여도 그래프 폭을 넘지 않는다.
+  List<Widget> _tooltip(BuildContext context, double width) {
+    final i = widget.selectedIndex;
+    if (i == null || i < 0 || i >= widget.bars.length) return const [];
+    final bar = widget.bars[i];
+    final tip = bar.tooltip;
+    final v = bar.value;
+    if (tip == null || v == null) return const [];
+    final colors = context.colors;
+    final plot = ScoreBarChart.padding.deflateRect(
+      Offset.zero & Size(width, widget.height),
+    );
+    double yOf(double x) =>
+        plot.bottom -
+        plot.height *
+            (x.clamp(widget.min, widget.max) - widget.min) /
+            (widget.max - widget.min);
+    final cx = plot.left + plot.width / widget.bars.length * (i + 0.5);
+    final lineEnd = v > 0 ? yOf(v) : yOf(0);
+    return [
+      Positioned(
+        left: cx - 0.5,
+        top: 0,
+        width: 1,
+        height: lineEnd,
+        child: ColoredBox(color: colors.gridLine),
+      ),
+      Positioned(
+        left: 0,
+        right: 0,
+        bottom: widget.height,
+        child: Align(
+          alignment: Alignment(width <= 0 ? 0 : cx / width * 2 - 1, 1),
+          heightFactor: 1,
+          child: ExcludeSemantics(
+            child: DecoratedBox(
+              key: const Key('score-bar-tooltip'),
+              decoration: BoxDecoration(
+                color: colors.chip,
+                borderRadius: AppRadii.buttonBorderRadius,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space12,
+                  vertical: AppSpacing.space8,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          tip.value,
+                          style: AppTextStyles.statNumber.copyWith(
+                            color: colors.textBlack,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          tip.unit,
+                          style: AppTextStyles.statUnit.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      tip.caption,
+                      style: AppTextStyles.caption.copyWith(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ];
   }
 
   /// 막대가 0에서 자라는 시간(추정).

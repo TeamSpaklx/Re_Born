@@ -162,18 +162,28 @@ void main() {
     expect(find.byKey(const Key('score-bar-26')), findsNothing);
   });
 
-  testWidgets('막대를 누르면 머리글이 그날 값으로 바뀐다', (tester) async {
+  testWidgets('막대를 누르면 툴팁에 그날 값이 뜨고 머리글은 흐려진다', (tester) async {
     await openAnalysis(tester);
+    final tip = find.byKey(const Key('score-bar-tooltip'));
+    double headerOpacity() => tester
+        .widget<AnimatedOpacity>(find.byKey(const Key('analysis-header-text')))
+        .opacity;
     expect(inCard(find.text('평균')), findsOneWidget);
+    expect(tip, findsNothing);
+    expect(headerOpacity(), 1);
     // 1주 창 10/16~10/22, 어제(10/21)는 5번 칸: 슬픔 강도 3 → −3.
     await tester.tap(inCard(find.byKey(const Key('score-bar-5'))));
     await tester.pumpAndSettle();
-    expect(inCard(find.text('-3')), findsOneWidget);
-    expect(inCard(find.text('일기 1개')), findsOneWidget);
-    expect(inCard(find.text('10월 21일 (수)')), findsOneWidget);
+    expect(find.descendant(of: tip, matching: find.text('-3')), findsOneWidget);
+    expect(
+      find.descendant(of: tip, matching: find.text('10월 21일 (수) · 일기 1개')),
+      findsOneWidget,
+    );
+    expect(headerOpacity(), 0);
     await tester.tap(inCard(find.byKey(const Key('score-bar-5'))));
     await tester.pumpAndSettle();
-    expect(inCard(find.text('평균')), findsOneWidget);
+    expect(tip, findsNothing);
+    expect(headerOpacity(), 1);
   });
 
   testWidgets('이전 버튼으로 지난 주, 다음 버튼으로 돌아온다', (tester) async {

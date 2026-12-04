@@ -122,4 +122,67 @@ void main() {
     );
     handle.dispose();
   });
+
+  Future<void> pumpTip(WidgetTester tester, {int? selected}) {
+    const values = [1.0, -2.0, 3.0];
+    return tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: const [AppColors.light]),
+        home: Center(
+          child: SizedBox(
+            width: 300,
+            child: ScoreBarChart(
+              bars: [
+                for (var i = 0; i < values.length; i++)
+                  ScoreBar(
+                    label: '$i',
+                    value: values[i],
+                    semanticLabel: '막대 $i',
+                    tooltip: ScoreBarTooltip(
+                      value: '${values[i]}',
+                      unit: '점',
+                      caption: '날짜 $i',
+                    ),
+                  ),
+              ],
+              selectedIndex: selected,
+              onSelect: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('선택한 막대에만 값·날짜 툴팁이 뜬다', (tester) async {
+    await pumpTip(tester);
+    expect(find.byKey(const Key('score-bar-tooltip')), findsNothing);
+
+    await pumpTip(tester, selected: 1);
+    final tip = find.byKey(const Key('score-bar-tooltip'));
+    expect(tip, findsOneWidget);
+    expect(
+      find.descendant(of: tip, matching: find.text('-2.0')),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: tip, matching: find.text('점')), findsOneWidget);
+    expect(
+      find.descendant(of: tip, matching: find.text('날짜 1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('툴팁은 그래프 위에 뜨고, 끝 막대여도 그래프 가로 안에 들어간다', (tester) async {
+    for (final i in [0, 2]) {
+      await pumpTip(tester, selected: i);
+      final chart = tester.getRect(find.byType(ScoreBarChart));
+      final tip = tester.getRect(find.byKey(const Key('score-bar-tooltip')));
+      final bar = tester.getRect(find.byKey(Key('score-bar-$i')));
+      expect(tip.bottom, lessThanOrEqualTo(chart.top + 0.01));
+      expect(tip.left, greaterThanOrEqualTo(chart.left - 0.01));
+      expect(tip.right, lessThanOrEqualTo(chart.right + 0.01));
+      expect(tip.left, lessThanOrEqualTo(bar.center.dx));
+      expect(tip.right, greaterThanOrEqualTo(bar.center.dx));
+    }
+  });
 }
