@@ -135,14 +135,18 @@ void main() {
     await tester.tap(find.text('목록'));
     await tester.pumpAndSettle();
 
-    final october = all.where((e) => e.createdAt.month == 10).length;
+    final october = all
+        .where((e) => e.createdAt.year == 2026 && e.createdAt.month == 10)
+        .length;
     expect(find.text('2026년 10월'), findsOneWidget);
     expect(find.text('전체 $october'), findsOneWidget);
     expect(find.text('9월 30일 수요일'), findsNothing, reason: '9월 일기는 안 보인다');
 
     await tester.tap(find.bySemanticsLabel('이전 달'));
     await tester.pumpAndSettle();
-    final september = all.where((e) => e.createdAt.month == 9).length;
+    final september = all
+        .where((e) => e.createdAt.year == 2026 && e.createdAt.month == 9)
+        .length;
     expect(find.text('2026년 9월'), findsOneWidget);
     expect(find.text('전체 $september'), findsOneWidget);
     expect(find.text('9월 30일 수요일'), findsOneWidget);
@@ -187,7 +191,7 @@ void main() {
   testWidgets('목록: 감정 칩을 누르면 그 감정 일기만 보이고 "전체"로 돌아온다', (tester) async {
     final container = await pumpApp(tester);
     final october = (await container.read(entriesRepositoryProvider).list())
-        .where((e) => e.createdAt.month == 10)
+        .where((e) => e.createdAt.year == 2026 && e.createdAt.month == 10)
         .toList();
     final sadness = october.where((e) => e.emotion == Emotion.sadness).toList();
     await tester.tap(find.text('기록'));
@@ -429,12 +433,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('기록하기'), findsOneWidget);
 
-    // 샘플 일기는 9·10월뿐이라 8월은 비어 있다.
-    for (var i = 0; i < 2; i++) {
+    // 샘플 일기는 약 1년 전(2025년 10월 말)부터라 2025년 9월은 비어 있다.
+    for (var i = 0; i < 13; i++) {
       await tester.tap(find.bySemanticsLabel('이전 달'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('2026년 8월'), findsOneWidget);
+    expect(find.text('2025년 9월'), findsOneWidget);
     expect(find.text('이 달에 쓴 일기가 없어요'), findsOneWidget);
     expect(find.text('일기 쓰기'), findsOneWidget);
     expect(find.text('기록하기'), findsNothing);
