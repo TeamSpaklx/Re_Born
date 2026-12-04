@@ -65,7 +65,10 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
               entries.when(
                 skipLoadingOnReload: true,
                 data: (all) {
-                  final stats = buildEmotionStats(all, now, _period);
+                  final stats = buildEmotionStats(
+                    all,
+                    StatsWindow.of(_period, now),
+                  );
                   if (stats.entryCount == 0) {
                     return EmptyState(
                       message: '이 기간에 쓴 일기가 없어요',
@@ -77,7 +80,10 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                   }
                   return _StatsBody(
                     stats: stats,
-                    factors: buildFactorStats(all, now, _period),
+                    factors: buildFactorStats(
+                      all,
+                      StatsWindow.of(_period, now),
+                    ),
                   );
                 },
                 loading: () => const SkeletonList(count: 3),

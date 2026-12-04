@@ -15,7 +15,10 @@ void main() {
 
   group('감정 수치 통계 (순수 함수)', () {
     test('1주: 기간 안 일기만 세고, 날짜별 평균 점수를 오름차순으로', () {
-      final stats = buildEmotionStats(sample, fixedNow, StatsPeriod.week);
+      final stats = buildEmotionStats(
+        sample,
+        StatsWindow.of(StatsPeriod.week, fixedNow),
+      );
       // 샘플 최근 일주일: 1·2·3·4·5일 전.
       expect(stats.entryCount, 5);
       expect(stats.daily.map((d) => d.date.day), [17, 18, 19, 20, 21]);
@@ -31,13 +34,22 @@ void main() {
     });
 
     test('1달은 더 많은 일기를 포함한다', () {
-      final week = buildEmotionStats(sample, fixedNow, StatsPeriod.week);
-      final month = buildEmotionStats(sample, fixedNow, StatsPeriod.month);
+      final week = buildEmotionStats(
+        sample,
+        StatsWindow.of(StatsPeriod.week, fixedNow),
+      );
+      final month = buildEmotionStats(
+        sample,
+        StatsWindow.of(StatsPeriod.month, fixedNow),
+      );
       expect(month.entryCount, greaterThan(week.entryCount));
     });
 
     test('일기가 없으면 평균은 null', () {
-      final stats = buildEmotionStats(const [], fixedNow, StatsPeriod.week);
+      final stats = buildEmotionStats(
+        const [],
+        StatsWindow.of(StatsPeriod.week, fixedNow),
+      );
       expect(stats.entryCount, 0);
       expect(stats.averageScore, isNull);
     });
@@ -104,7 +116,10 @@ void main() {
 
     await tester.tap(find.text('1달'));
     await tester.pumpAndSettle();
-    final month = buildEmotionStats(sample, fixedNow, StatsPeriod.month);
+    final month = buildEmotionStats(
+      sample,
+      StatsWindow.of(StatsPeriod.month, fixedNow),
+    );
     expect(find.textContaining('일기 ${month.entryCount}개'), findsOneWidget);
   });
 }
