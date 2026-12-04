@@ -414,7 +414,7 @@ void main() {
             children: [
               SettingsRow.link(
                 key: const Key('row-a'),
-                iconAsset: AppAssets.ixNotification,
+                iconAsset: AppAssets.phBellBold,
                 title: '알림',
                 trailingText: '2개 안 읽음',
                 trailingEmphasis: true,
@@ -422,7 +422,7 @@ void main() {
               ),
               SettingsRow.link(
                 key: const Key('row-b'),
-                iconAsset: AppAssets.ixSetting,
+                iconAsset: AppAssets.phGearSixBold,
                 title: '언어',
                 trailingText: '한국어',
                 onTap: () {},
@@ -475,7 +475,7 @@ void main() {
         SizedBox(
           width: 354,
           child: SettingsInfoCard(
-            iconAsset: AppAssets.ixMessageText,
+            iconAsset: AppAssets.phChatCenteredTextBold,
             title: '기록은 이 기기 안에서만 분석해요',
             description: '기록 내용을 밖으로 보내지 않아요.',
             onTap: () => tapped++,

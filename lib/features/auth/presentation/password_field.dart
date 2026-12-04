@@ -65,7 +65,7 @@ class _PasswordFieldState extends State<PasswordField> {
             height: 48,
             child: Center(
               child: SvgPicture.asset(
-                _hidden ? AppAssets.ixEye : AppAssets.ixEyeOff,
+                _hidden ? AppAssets.phEyeBold : AppAssets.phEyeSlashBold,
                 width: 22,
                 height: 22,
                 colorFilter: ColorFilter.mode(

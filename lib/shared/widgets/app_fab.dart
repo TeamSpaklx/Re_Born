@@ -45,7 +45,7 @@ class AppFab extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               SvgPicture.asset(
-                AppAssets.ixAdd,
+                AppAssets.phPlusBold,
                 width: 22,
                 height: 22,
                 colorFilter: ColorFilter.mode(colors.onCta, BlendMode.srcIn),

@@ -96,16 +96,7 @@ void main() {
     ]) {
       expect(uses(asset), isTrue, reason: asset);
     }
-    for (final old in [
-      AppAssets.ixNotification,
-      AppAssets.ixMoon,
-      AppAssets.ixLock,
-      AppAssets.ixMessageText,
-      AppAssets.ixLogout,
-      AppAssets.ixProfileDelete,
-    ]) {
-      expect(uses(old), isFalse, reason: old);
-    }
+    // 예전 Iconsax 아이콘이 없다는 것은 app_theme_test의 에셋 검사가 지킨다.
   });
 
   testWidgets('마이 탭: 설정이 보이고 체크리스트는 없다(기록 탭으로 옮김)', (tester) async {

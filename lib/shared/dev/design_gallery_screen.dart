@@ -352,7 +352,7 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
                 builder: (context) => Column(
                   children: [
                     SheetActionRow(
-                      iconAsset: AppAssets.ixCamera,
+                      iconAsset: AppAssets.phCameraBold,
                       label: '사진 찍기',
                       onTap: () => Navigator.of(context).pop(),
                     ),
