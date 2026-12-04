@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reborn_app/app/theme/app_colors.dart';
 import 'package:reborn_app/features/analysis/score_series_builder.dart';
 import 'package:reborn_app/features/analysis/stats_window.dart';
 import 'package:reborn_app/features/analysis_tab/presentation/analysis_header.dart';
@@ -34,5 +36,36 @@ void main() {
     expect(trendText(0.8), '+0.8');
     expect(trendText(-3.6), '-3.6');
     expect(trendText(null), '계산할 수 없음');
+  });
+
+  testWidgets('화면 읽기로 이전·다음 기간 버튼을 누를 수 있고, 막힌 다음 버튼은 누를 수 없다', (tester) async {
+    final handle = tester.ensureSemantics();
+    final taps = <String>[];
+    final series = buildScoreSeries([e(DateTime(2026, 12, 3, 9))], window);
+    Future<void> pump({required bool canNext}) => tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: const [AppColors.light]),
+        home: Scaffold(
+          body: AnalysisHeader(
+            series: series,
+            selected: null,
+            onPrevious: () => taps.add('prev'),
+            onNext: canNext ? () => taps.add('next') : null,
+          ),
+        ),
+      ),
+    );
+
+    await pump(canNext: true);
+    tester.semantics.tap(find.semantics.byLabel('이전 기간'));
+    tester.semantics.tap(find.semantics.byLabel('다음 기간'));
+    expect(taps, ['prev', 'next']);
+
+    await pump(canNext: false);
+    expect(
+      tester.getSemantics(find.byKey(const Key('analysis-next'))),
+      matchesSemantics(label: '다음 기간', isButton: true, hasEnabledState: true),
+    );
+    handle.dispose();
   });
 }

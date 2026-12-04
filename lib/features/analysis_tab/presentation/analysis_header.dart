@@ -158,6 +158,7 @@ class _NavButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,

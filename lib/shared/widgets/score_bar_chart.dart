@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_motion.dart';
 import '../../app/theme/app_radii.dart';
+import '../../app/theme/app_text_styles.dart';
 import '../../core/utils/app_haptics.dart';
 
 /// 막대 그래프의 칸 하나.
@@ -214,7 +215,7 @@ class ScoreBarChartPainter extends CustomPainter {
         ..strokeWidth = 1,
     );
     for (final v in [max, 0.0, min]) {
-      _text(canvas, _format(v), Offset(0, yOf(v) - 6), 10);
+      _text(canvas, _format(v), Offset(0, yOf(v) - 6));
     }
 
     final n = bars.length;
@@ -228,13 +229,7 @@ class ScoreBarChartPainter extends CustomPainter {
       final v = bars[i].value;
       final cx = plot.left + slot * (i + 0.5);
       if (bars[i].label.isNotEmpty) {
-        _text(
-          canvas,
-          bars[i].label,
-          Offset(cx, plot.bottom + 6),
-          10,
-          center: true,
-        );
+        _text(canvas, bars[i].label, Offset(cx, plot.bottom + 6), center: true);
       }
       if (v == null) continue;
       final dim = selectedIndex != null && selectedIndex != i;
@@ -291,17 +286,12 @@ class ScoreBarChartPainter extends CustomPainter {
     return v > 0 ? '+$text' : text;
   }
 
-  void _text(
-    Canvas canvas,
-    String text,
-    Offset at,
-    double fontSize, {
-    bool center = false,
-  }) {
+  /// 축 글자는 [AppTextStyles.caption](10pt)에 [label] 색.
+  void _text(Canvas canvas, String text, Offset at, {bool center = false}) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(color: label, fontSize: fontSize),
+        style: AppTextStyles.caption.copyWith(color: label),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
