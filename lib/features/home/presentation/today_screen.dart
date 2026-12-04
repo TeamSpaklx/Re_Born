@@ -238,7 +238,7 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                               ),
                             ),
                     ),
-                  for (final (i, s) in suggestions.take(2).indexed) ...[
+                  for (final (i, s) in suggestions.take(4).indexed) ...[
                     if (i > 0) const SizedBox(height: AppSpacing.actionCardGap),
                     card(
                       AnimatedSwitcher(
@@ -254,7 +254,7 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                       ),
                     ),
                   ],
-                  if (suggestions.length > 2) ...[
+                  if (suggestions.length > 4) ...[
                     ClipRect(
                       child: AnimatedSize(
                         duration: MediaQuery.disableAnimationsOf(context)
@@ -270,8 +270,8 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                                 child: Column(
                                   children: [
                                     for (final (i, s)
-                                        in suggestions.indexed.skip(2)) ...[
-                                      if (i > 2)
+                                        in suggestions.indexed.skip(4)) ...[
+                                      if (i > 4)
                                         const SizedBox(
                                           height: AppSpacing.actionCardGap,
                                         ),

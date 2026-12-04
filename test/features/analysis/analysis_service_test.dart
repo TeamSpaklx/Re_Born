@@ -78,7 +78,7 @@ void main() {
 
     expect(done.analysisStatus, AnalysisStatus.done);
     expect(done.feedback!.comment, isNotEmpty);
-    expect(done.feedback!.suggestions, hasLength(5));
+    expect(done.feedback!.suggestions, hasLength(10));
     expect(done.analysis!.keywords, isNotNull, reason: '규칙 분석 결과는 그대로 남는다');
     expect((await entries.get(saved.id))!.feedback, isNotNull);
   });

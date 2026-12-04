@@ -36,7 +36,7 @@
 | 데이터 | 필드 |
 |---|---|
 | `entries` | id, user_id, body, emotion(7종), **intensity(1~5)**, **score(−5~+5)**, created_at(**사용자가 고른 기록 시각**, 미래 불가), **factors**(text[], 영향 요인 이름 1~5개), analysis_status(pending/done/failed), keywords |
-| `ai_feedback` (entry당 1개) | entry_id, **comment**(1~3문장), **suggestions**(문자열 0~5개), created_at |
+| `ai_feedback` (entry당 1개) | entry_id, **comment**(1~3문장), **suggestions**(문자열 0~10개), created_at |
 | `profiles` | nickname, profile_image, **comment_tone**(warm/plain), 알림 설정(ai_comment, reminder, reminder_time), **custom_factors**(jsonb `[{label, emoji}]`, 사용자가 직접 만든 영향 요인과 그 아이콘 이모지. 이름을 바꾸면 그 요인을 고른 `entries.factors`도 새 이름으로 바꾼다) |
 | `todos` | id, title, done, done_at, source(manual/suggestion), **entry_id**(제안이 나온 일기, 없으면 null), created_at |
 | AI 코멘트 API | 입력: entry_id(또는 본문·감정·강도), tone. 출력: comment, suggestions. 실패하면 오류 → 앱은 `failed`와 "다시 분석"을 보여 줌. **앱은 30초 안에 응답이 없으면 실패로 처리**하므로 서버도 그 안에 응답하거나 오류를 돌려줌(처음엔 요청-응답 방식, 스트리밍은 나중에 협의) |
@@ -214,7 +214,7 @@
 | 목적 | 일기에서 감정 수치를 만들고, AI가 일기를 읽고 공감 코멘트와 행동 제안을 준다 |
 | 사용자·조건 | 일기를 저장하거나 고쳤을 때 자동 실행 |
 | 입력 | entryId, 본문, 감정, 강도, 사용자가 고른 코멘트 말투(다정하게/담백하게) |
-| 처리 로직 | 1) 앱: 점수(−5~+5)·키워드(규칙) 계산, 저장<br>2) 백엔드 API: 외부 AI로 코멘트(1~3문장)와 행동 제안(0~5개) 생성, `ai_feedback` 저장<br>3) 완료 시 analysisStatus = done |
+| 처리 로직 | 1) 앱: 점수(−5~+5)·키워드(규칙) 계산, 저장<br>2) 백엔드 API: 외부 AI로 코멘트(1~3문장)와 행동 제안(0~10개) 생성, `ai_feedback` 저장<br>3) 완료 시 analysisStatus = done |
 | 출력 | AI 코멘트 카드(결과 화면·기록 상세·홈 기록 완료 카드), 행동 제안 |
 | 예시 | "오늘은 조금 지쳐 보이네요. 내일은 잠시 휴식을 취하며 좋아하는 일을 해보는 건 어떨까요?" |
 | 저장·조회 | `entries`(점수·키워드·상태), `ai_feedback`(comment, suggestions) |
@@ -239,7 +239,7 @@
 | 목적 | AI 코멘트와 함께 해 볼 만한 구체적인 행동을 제안한다 |
 | 사용자·조건 | AI 코멘트를 받은 일기 |
 | 입력 | AI 코멘트의 suggestions |
-| 출력 | 결과 화면·기록 상세의 제안 목록("체크리스트에 담기"), 홈 "오늘 해볼까요?" 카드(최근 일기의 제안 중 아직 안 담은 것 2개를 먼저 보여 주고 나머지는 펼치기) |
+| 출력 | 결과 화면·기록 상세의 제안 목록("체크리스트에 담기"), 홈 "오늘 해볼까요?" 카드(최근 일기의 제안 중 아직 안 담은 것 4개를 먼저 보여 주고 나머지는 펼치기) |
 | 저장·조회 | 담기를 누르면 F-04 항목(source = suggestion, entryId)이 생성됨 |
 | 연동 | F-05, F-04 |
 | 예외 | 제안이 없으면 섹션을 숨기고, 모두 담았으면 "오늘 제안을 모두 담았어요" |

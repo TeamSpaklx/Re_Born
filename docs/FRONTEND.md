@@ -39,7 +39,7 @@ test/features/<기능>/   lib과 같은 구조
 
 **알림 권한·리마인드:** `NotificationService`(`core/platform/notification_service.dart`). 가입 마지막 "알림 켜기"와 알림 설정의 리마인드 토글이 OS 권한을 요청하고, 허용되면 매일 정해진 시각(기본 21:00)에 로컬 알림을 예약합니다. 시각은 알림 설정의 "알림 시간"에서 휠(`showAppTimePickerSheet`)로 시·분까지 자유롭게 고릅니다(`reminderTime` "HH:mm"). 거부되면 토글이 켜지지 않고 안내만 나옵니다. 설정이 메모리 저장이라 앱을 켤 때 `syncReminder()`가 저장된 설정대로 예약을 맞춥니다(켜져 있지 않으면 남은 예약 취소). 알림 문구에는 기록 내용이 들어가지 않습니다.
 
-**홈 인사말:** `GreetingPool`(8개 문구)에서 앱을 켤 때 한 번 뽑습니다(`greetingIndexProvider`). 기록 전 카드는 감정 캐릭터 7개(누르면 그 감정으로 작성 시작)와 연속 기록 문구, 기록 후 카드는 오늘 감정·강도·개수를 보여 주고, 이번 주 그래프 제목은 분석 탭으로 갑니다. 출석 체크 패널은 `HomeLayout.showAttendance`(false)로 숨겨 둡니다. "오늘 해볼까요?"는 이미 체크리스트에 있는 제안(완료 포함)을 빼고 두 장을 보여 주고, 담으면 원이 채워졌다가 0.7초 뒤 다음 제안이 옵니다.
+**홈 인사말:** `GreetingPool`(8개 문구)에서 앱을 켤 때 한 번 뽑습니다(`greetingIndexProvider`). 기록 전 카드는 감정 캐릭터 7개(누르면 그 감정으로 작성 시작)와 연속 기록 문구, 기록 후 카드는 오늘 감정·강도·개수를 보여 주고, 이번 주 그래프 제목은 분석 탭으로 갑니다. 출석 체크 패널은 `HomeLayout.showAttendance`(false)로 숨겨 둡니다. "오늘 해볼까요?"는 이미 체크리스트에 있는 제안(완료 포함)을 빼고 네 장을 보여 주고, 담으면 원이 채워졌다가 0.7초 뒤 다음 제안이 옵니다.
 
 **시작 화면:** 앱은 스플래시(`/splash`, Figma `805:953`: 흰 배경, 가운데 로고 160, 아래 "TeamSpaklx")로 시작합니다. 스플래시 뒤의 이동은 `splash_screen.dart`의 `_goNext()` 한 곳에서 정합니다. 로그인한 상태면 최소 1초(홈 데이터가 준비될 때까지, 최대 3초) 보여 준 뒤 투데이(`/today`)로, 아니면 1초 뒤 로그인(`/login`)으로 서서히 넘어갑니다. 설치 후 처음 켠 것이면(`IntroStore.seen == false`) 로그인 앞에 인트로 온보딩(`/intro`)이 한 번 끼어듭니다(아래 인트로 항목). 시간 값은 Figma에 없는 추정값입니다. 시작할 때 저장된 설정대로 기록 리마인드 예약도 맞춥니다(`syncReminder`).
 
@@ -76,7 +76,7 @@ class HomeSummary {
   bool todayRecorded;           // true면 After(기록 완료 카드), false면 Before(기록 유도 카드)
   RecordStreak streak;          // After의 "N일 연속"
   WeeklyEmotionFlow weeklyEmotion;       // "이번 주 감정 흐름" 그래프
-  List<ActionSuggestion> suggestions;    // "오늘 해볼까요?" 카드들(기본 2장, 펼치면 최대 5장)
+  List<ActionSuggestion> suggestions;    // "오늘 해볼까요?" 카드들(기본 4장, 펼치면 최대 10장)
   bool suggestionsDone;         // 제안을 모두 담았으면 true
   String? todayEntryId;         // "오늘 기록 보기"
   String? todayComment;         // After 카드의 AI 코멘트(없으면 null)
@@ -126,7 +126,7 @@ class ActionSuggestion {
 }
 ```
 
-- AI 코멘트가 있는 가장 최근 일기의 제안(SPEC F-08) 중 아직 체크리스트에 없는 것(완료 포함)을 앞에서 두 장 보여 주고, 나머지는 펼치기로 보여 줍니다.
+- AI 코멘트가 있는 가장 최근 일기의 제안(SPEC F-08) 중 아직 체크리스트에 없는 것(완료 포함)을 앞에서 네 장 보여 주고, 나머지는 펼치기로 보여 줍니다.
 - 원을 누르면 F-04 체크리스트 항목이 `source = suggestion`, `entryId`로 생깁니다.
 
 ### AI 코멘트 (`AiCommentService`)
@@ -139,7 +139,7 @@ class AiFeedback { String comment; List<String> suggestions; DateTime createdAt;
 enum CommentTone { warm /* 다정하게 */, plain /* 담백하게 */ }
 ```
 
-- **교체 지점:** `lib/app/data_providers.dart`의 `aiCommentServiceProvider`. 지금은 `FakeAiCommentService`(감정 방향 × 강도 구간 × 말투로 앱 안 문장 풀에서 고름, 0.8초 지연, 제안 5개)입니다. 백엔드 API가 나오면 그 API를 부르는 구현으로 한 줄 바꿉니다. **외부 AI API 키는 앱에 넣지 않습니다.**
+- **교체 지점:** `lib/app/data_providers.dart`의 `aiCommentServiceProvider`. 지금은 `FakeAiCommentService`(감정 방향 × 강도 구간 × 말투로 앱 안 문장 풀에서 고름, 0.8초 지연, 제안 10개)입니다. 백엔드 API가 나오면 그 API를 부르는 구현으로 한 줄 바꿉니다. **외부 AI API 키는 앱에 넣지 않습니다.**
 - 흐름(`AnalysisService` + `RecordActions`): 저장 → 규칙 분석(점수·키워드, `pending`) → 결과 화면으로 이동 → 뒤에서 `requestFeedback` → 도착하면 `done` + 화면 갱신. 실패하면 `failed`와 "다시 분석"(`retryAnalysis`). 일기를 고치면 코멘트를 지우고 다시 받습니다.
 - 코멘트는 결과 화면·기록 상세(`AiFeedbackCard`)와 홈 기록 완료 카드에 보이고, 분석 탭 "최근 AI 코멘트"와 알림 목록에도 나옵니다.
 

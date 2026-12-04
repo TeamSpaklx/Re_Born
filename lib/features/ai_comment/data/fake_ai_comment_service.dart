@@ -43,9 +43,9 @@ class FakeAiCommentService implements AiCommentService {
     final pool = _comments[(mood, band, tone)]!;
     final comment = pool[seed % pool.length];
     final ideas = _suggestions[(mood, band)]!;
-    // 제안은 5개: 풀에서 seed 위치부터 이어서 고른다.
+    // 제안은 10개: 풀에서 seed 위치부터 이어서 고른다.
     final picks = [
-      for (var i = 0; i < 5; i++) ideas[(seed + i) % ideas.length],
+      for (var i = 0; i < 10; i++) ideas[(seed + i) % ideas.length],
     ];
     return AiFeedback(comment: comment, suggestions: picks, createdAt: now);
   }
@@ -140,6 +140,11 @@ const _suggestions = <(_Mood, _Band), List<String>>{
     '고마운 사람에게 짧게 연락하기',
     '잠깐 창밖을 보며 쉬기',
     '오늘 웃었던 순간 떠올리기',
+    '좋아하는 노래 제목 적어 보기',
+    '지금 기분을 색 하나로 표현하기',
+    '오늘 편안했던 순간 떠올리기',
+    '가까운 곳을 천천히 걸어 보기',
+    '스스로에게 수고했다고 말하기',
   ],
   (_Mood.positive, _Band.mid): [
     '좋았던 순간을 사진으로 남기기',
@@ -147,6 +152,11 @@ const _suggestions = <(_Mood, _Band), List<String>>{
     '내일도 할 수 있는 작은 즐거움 정하기',
     '기분 좋았던 이유 한 줄 적기',
     '좋아하는 장소에서 잠시 쉬기',
+    '오늘 잘한 일 하나 적어 보기',
+    '기분 좋은 노래 한 곡 공유하기',
+    '즐거웠던 대화 다시 떠올리기',
+    '내일 기대되는 일 하나 정하기',
+    '가까운 사람에게 안부 전하기',
   ],
   (_Mood.positive, _Band.high): [
     '기쁜 일을 가까운 사람과 나누기',
@@ -154,6 +164,11 @@ const _suggestions = <(_Mood, _Band), List<String>>{
     '나에게 작은 선물 하기',
     '기분 좋은 순간을 사진으로 남기기',
     '오늘 해낸 일 하나 적기',
+    '기쁨을 느낀 이유 세 가지 적기',
+    '좋아하는 사람과 산책하기',
+    '오늘의 기분을 그림으로 표현하기',
+    '고마운 사람에게 마음 전하기',
+    '이 순간을 기억할 한마디 남기기',
   ],
   (_Mood.neutral, _Band.low): [
     '10분 산책하기',
@@ -161,6 +176,11 @@ const _suggestions = <(_Mood, _Band), List<String>>{
     '내일 하고 싶은 일 하나 적기',
     '잠시 창문을 열고 바람 쐬기',
     '좋아하는 음악 한 곡 듣기',
+    '물 한 잔 천천히 마시기',
+    '오늘 본 풍경 하나 떠올리기',
+    '가볍게 어깨 돌리기',
+    '잠깐 눈을 감고 쉬기',
+    '내일의 작은 계획 하나 세우기',
   ],
   (_Mood.neutral, _Band.mid): [
     '오늘 있었던 일 세 가지 적어 보기',
@@ -168,6 +188,11 @@ const _suggestions = <(_Mood, _Band), List<String>>{
     '잠들기 전 휴대폰 내려놓기',
     '오늘 마음에 남은 장면 떠올리기',
     '가볍게 몸 풀기',
+    '오늘 고마웠던 일 하나 적기',
+    '5분 동안 주변 정리하기',
+    '잠깐 밖에 나가 바람 쐬기',
+    '내일 먹고 싶은 음식 생각하기',
+    '편안한 음악 한 곡 듣기',
   ],
   (_Mood.neutral, _Band.high): [
     '5분 동안 천천히 숨 고르기',
@@ -175,6 +200,11 @@ const _suggestions = <(_Mood, _Band), List<String>>{
     '머릿속 생각을 종이에 모두 적어 보기',
     '해야 할 일 중 하나만 골라 보기',
     '조용한 곳에서 잠시 쉬기',
+    '생각을 한 문장으로 정리하기',
+    '가장 급한 일 하나만 적기',
+    '잠깐 물을 마시며 쉬기',
+    '믿을 만한 사람에게 안부 보내기',
+    '오늘은 충분히 쉬는 시간 정하기',
   ],
   (_Mood.negative, _Band.low): [
     '10분 산책하기',
@@ -182,6 +212,11 @@ const _suggestions = <(_Mood, _Band), List<String>>{
     '신경 쓰인 일을 한 줄로 정리하기',
     '잠깐 자리에서 일어나 몸 풀기',
     '편한 사람에게 안부 묻기',
+    '마음에 걸린 일을 잠시 메모하기',
+    '좋아하는 음악으로 기분 전환하기',
+    '깊게 숨을 세 번 쉬어 보기',
+    '오늘 괜찮았던 순간 하나 찾기',
+    '잠시 쉬어 갈 시간 정하기',
   ],
   (_Mood.negative, _Band.mid): [
     '내일 30분 휴식 시간 정해 두기',
@@ -189,6 +224,11 @@ const _suggestions = <(_Mood, _Band), List<String>>{
     '따뜻한 물로 샤워하기',
     '잠깐 휴대폰을 내려놓고 쉬기',
     '오늘 할 일 하나 줄이기',
+    '편한 사람에게 마음 이야기하기',
+    '5분 동안 조용히 앉아 있기',
+    '내일의 부담 하나 덜어 보기',
+    '좋아하는 음악을 들으며 쉬기',
+    '지금 필요한 것 한 가지 적기',
   ],
   (_Mood.negative, _Band.high): [
     '믿을 수 있는 사람에게 연락하기',
@@ -196,5 +236,10 @@ const _suggestions = <(_Mood, _Band), List<String>>{
     '따뜻한 음료 마시며 쉬기',
     '조용한 곳에서 천천히 숨 고르기',
     '지금 필요한 도움을 한 가지 적기',
+    '오늘은 충분히 쉴 시간 확보하기',
+    '혼자 하기 어려운 일 도움 요청하기',
+    '해야 할 일 중 미룰 수 있는 것 고르기',
+    '편안한 자리에서 잠시 눈 감기',
+    '마음을 나눌 사람 한 명 떠올리기',
   ],
 };
