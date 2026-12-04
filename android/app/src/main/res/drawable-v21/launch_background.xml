@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 앱이 켜지는 동안 보이는 시작 화면: 흰 배경 + 가운데 로고(160dp), Flutter 스플래시 화면(Figma 805:953)과 같은 모양 -->
+<!-- 화면 모드에 맞는 배경 + 가운데 로고(160dp). Flutter 스플래시와 같은 색을 쓴다. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
+    <item android:drawable="@color/launch_background_color" />
     <item>
         <bitmap
             android:gravity="center"
@@ -11,6 +11,7 @@
     <item android:bottom="32dp">
         <bitmap
             android:gravity="bottom|center_horizontal"
-            android:src="@drawable/launch_brand" />
+            android:src="@drawable/launch_brand"
+            android:tint="@color/launch_foreground_color" />
     </item>
 </layer-list>

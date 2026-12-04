@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/data_providers.dart';
 import '../../../app/data_revision.dart';
+import '../../../core/platform/android_theme_mode.dart';
 import '../../security/presentation/app_lock_controller.dart';
 import '../data/theme_mode_store.dart';
 import '../../ai_comment/models/ai_feedback.dart';
@@ -22,6 +23,7 @@ class ThemeModeController extends Notifier<ThemeMode> {
     try {
       await ref.read(themeModeStoreProvider).setMode(value);
     } catch (_) {}
+    await AndroidThemeMode.apply(value);
   }
 }
 

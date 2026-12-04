@@ -9,7 +9,7 @@ class AiFeedback {
   /// 사용자에게 건네는 짧은 코멘트(1~3문장).
   final String comment;
 
-  /// 체크리스트에 담을 수 있는 행동 제안(0~3개).
+  /// 체크리스트에 담을 수 있는 행동 제안(0~10개).
   final List<String> suggestions;
   final DateTime createdAt;
 }

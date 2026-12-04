@@ -16,7 +16,7 @@ void main() {
         createdAt: now,
       );
 
-  test('같은 일기에는 항상 같은 코멘트와 제안 3개', () {
+  test('같은 일기에는 항상 같은 코멘트와 제안 10개', () {
     final a = FakeAiCommentService.compose(
       entry(Emotion.sadness, 3),
       tone: CommentTone.warm,
@@ -29,8 +29,8 @@ void main() {
     );
     expect(a.comment, b.comment);
     expect(a.suggestions, b.suggestions);
-    expect(a.suggestions, hasLength(3));
-    expect(a.suggestions.toSet(), hasLength(3), reason: '제안이 겹치지 않는다');
+    expect(a.suggestions, hasLength(10));
+    expect(a.suggestions.toSet(), hasLength(10), reason: '제안이 겹치지 않는다');
   });
 
   test('감정 방향·강도·말투에 따라 다른 문장 풀에서 고른다', () {

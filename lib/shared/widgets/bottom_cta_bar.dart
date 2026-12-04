@@ -27,29 +27,37 @@ class BottomCtaBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ColoredBox(
-      color: colors.background,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.pageMargin,
-          ComponentLayout.ctaBarTop,
-          AppSpacing.pageMargin,
-          ComponentLayout.ctaBarBottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CtaButton(
-              label: label,
-              height: ComponentLayout.ctaButtonHeight,
-              variant: variant,
-              onPressed: onPressed,
-            ),
-            if (secondary != null) ...[
-              const SizedBox(height: AppSpacing.space8),
-              secondary!,
+    // 떠 있는 시트 아래 여백으로 뒤쪽 주요 버튼이 드러나지 않게 한다.
+    // 자리는 유지해 시트를 열고 닫을 때 폼의 스크롤 영역이 달라지지 않는다.
+    return Visibility(
+      visible: ModalRoute.isCurrentOf(context) ?? true,
+      maintainState: true,
+      maintainAnimation: true,
+      maintainSize: true,
+      child: ColoredBox(
+        color: colors.background,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageMargin,
+            ComponentLayout.ctaBarTop,
+            AppSpacing.pageMargin,
+            ComponentLayout.ctaBarBottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CtaButton(
+                label: label,
+                height: ComponentLayout.ctaButtonHeight,
+                variant: variant,
+                onPressed: onPressed,
+              ),
+              if (secondary != null) ...[
+                const SizedBox(height: AppSpacing.space8),
+                secondary!,
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

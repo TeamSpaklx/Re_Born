@@ -175,7 +175,7 @@ void main() {
       HomeLayout.actionTitleY - shift,
     );
     final actions = find.byType(ActionSuggestionCard);
-    expect(actions, findsNWidgets(2));
+    expect(actions, findsNWidgets(4));
     expectY('액션 카드 1', actions.at(0), HomeLayout.actionCardY1 - shift);
     expectY('액션 카드 2', actions.at(1), HomeLayout.actionCardY2 - shift);
   });
@@ -391,19 +391,23 @@ void main() {
     useDesignScreen(tester);
     await pumpHome(tester);
 
+    expect(latestSuggestions(), hasLength(10));
     final toggle = find.byKey(const Key('home-suggestions-toggle'));
     await tester.ensureVisible(toggle);
     await tester.pumpAndSettle();
-    expect(find.text(latestSuggestions()[2]), findsNothing);
+    expect(find.text(latestSuggestions()[3]), findsOneWidget);
+    expect(find.text(latestSuggestions()[4]), findsNothing);
+    expect(find.text(latestSuggestions()[9]), findsNothing);
 
     await tester.tap(toggle);
     await tester.pump();
     expect(find.text('AI 코멘트 제안 접기'), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(find.text(latestSuggestions()[2]), findsOneWidget);
+    expect(find.text(latestSuggestions()[4]), findsOneWidget);
+    expect(find.text(latestSuggestions()[9]), findsOneWidget);
     // 펼친 제안은 버튼 위에 쌓이고, 버튼은 목록 맨 아래에 남는다.
     expect(
-      tester.getRect(find.text(latestSuggestions()[2])).bottom,
+      tester.getRect(find.text(latestSuggestions()[9])).bottom,
       lessThan(tester.getRect(toggle).top),
     );
 
@@ -411,7 +415,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(toggle);
     await tester.pumpAndSettle();
-    expect(find.text(latestSuggestions()[2]), findsNothing);
+    expect(find.text(latestSuggestions()[4]), findsNothing);
+    expect(find.text(latestSuggestions()[9]), findsNothing);
     expect(find.text('AI 코멘트 제안 펼치기'), findsOneWidget);
   });
 
@@ -435,7 +440,7 @@ void main() {
     await pumpHome(tester);
 
     final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
-    // 기존 높이에 AI 코멘트 제안 펼치기 버튼과 위 간격이 추가됐다.
+    // 기본 제안이 두 장 늘어나고 AI 코멘트 제안 펼치기 버튼과 위 간격이 추가됐다.
     const removedSignalSection = 32 + 12 + 104 + 22;
     expect(
       scrollable.position.maxScrollExtent,
@@ -445,7 +450,8 @@ void main() {
             removedSignalSection +
             HomeLayout.graphDetailLineHeight +
             AppSpacing.space16 +
-            48,
+            48 +
+            2 * (HomeLayout.actionCardHeight + AppSpacing.actionCardGap),
         1,
       ),
     );
@@ -805,7 +811,8 @@ void main() {
       final pool = latestSuggestions();
       expect(find.text(pool[0]), findsOneWidget);
       expect(find.text(pool[1]), findsOneWidget);
-      expect(find.text(pool[2]), findsNothing);
+      expect(find.text(pool[3]), findsOneWidget);
+      expect(find.text(pool[4]), findsNothing);
 
       await tester.tap(
         find.descendant(
@@ -829,7 +836,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(pool[0]), findsNothing, reason: '담은 제안은 빠진다');
       expect(find.text(pool[1]), findsOneWidget);
-      expect(find.text(pool[2]), findsOneWidget, reason: '다음 제안이 채워진다');
+      expect(find.text(pool[4]), findsOneWidget, reason: '다음 제안이 채워진다');
     });
 
     testWidgets('제안을 모두 담으면 안내와 체크리스트 버튼이 나온다', (tester) async {

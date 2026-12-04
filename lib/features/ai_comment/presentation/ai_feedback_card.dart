@@ -122,6 +122,9 @@ class _AiFeedbackCardState extends ConsumerState<AiFeedbackCard>
 
     final Widget body;
     if (feedback != null) {
+      final suggestionStep = feedback.suggestions.length < 2
+          ? 0.0
+          : 0.3 / (feedback.suggestions.length - 1);
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -147,7 +150,7 @@ class _AiFeedbackCardState extends ConsumerState<AiFeedbackCard>
             const SizedBox(height: AppSpacing.space8),
             for (final (i, s) in feedback.suggestions.indexed)
               _rise(
-                0.2 + i * 0.15,
+                0.2 + i * suggestionStep,
                 _SuggestionRow(
                   key: Key('ai-suggestion-$i'),
                   title: s,
