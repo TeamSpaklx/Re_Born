@@ -66,9 +66,11 @@ final imagePickerServiceProvider = Provider<ImagePickerService>(
 );
 
 /// OS 알림 권한과 기록 리마인드 예약. 테스트에서 가짜로 바꾼다.
-final notificationServiceProvider = Provider<NotificationService>(
-  (ref) => LocalNotificationService(),
-);
+final notificationServiceProvider = Provider<NotificationService>((ref) {
+  final service = LocalNotificationService();
+  ref.onDispose(service.dispose);
+  return service;
+});
 
 /// 앱 잠금에 쓰는 기기 인증(Face ID·지문·기기 암호). 테스트에서 가짜로 바꾼다.
 final deviceAuthServiceProvider = Provider<DeviceAuthService>(

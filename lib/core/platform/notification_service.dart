@@ -8,9 +8,15 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 /// AI 코멘트 기기 알림의 id. 같은 일기는 같은 id라 코멘트가 다시 오면 알림이 바뀐다.
-/// 리마인드(1)·테스트(99)와 겹치지 않게 1000부터 쓴다.
-int aiCommentNotificationId(String entryId) =>
-    1000 + (entryId.hashCode & 0x7fff);
+/// 리마인드(1)·테스트(99)와 겹치지 않게 1000부터 쓴다. 실행마다 값이 같도록 `String.hashCode` 대신
+/// FNV-1a(32비트)를 쓰고, 30비트까지 써서 일기끼리 id가 겹칠 일을 거의 없앤다(안드로이드 id는 32비트 int).
+int aiCommentNotificationId(String entryId) {
+  var hash = 0x811c9dc5;
+  for (final unit in entryId.codeUnits) {
+    hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
+  }
+  return 1000 + (hash & 0x3fffffff);
+}
 
 /// 알림을 눌렀을 때 열 일기를 알려 주는 payload.
 String aiCommentPayload(String entryId) => 'entry:$entryId';
@@ -276,6 +282,9 @@ class LocalNotificationService implements NotificationService {
 
   @override
   Stream<String> get openedEntryIds => _opened.stream;
+
+  /// 알림 탭 스트림을 닫는다(provider가 사라질 때 부른다).
+  void dispose() => _opened.close();
 
   @override
   Future<String?> launchEntryId() => _safe(() async {

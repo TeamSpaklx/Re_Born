@@ -24,6 +24,9 @@ class NotificationTapRouter extends ConsumerStatefulWidget {
 class _NotificationTapRouterState extends ConsumerState<NotificationTapRouter> {
   StreamSubscription<String>? _sub;
 
+  /// 스플래시가 넘어가기를 기다리는 라우터 리스너(dispose에서 뗀다).
+  VoidCallback? _splashListener;
+
   @override
   void initState() {
     super.initState();
@@ -44,23 +47,37 @@ class _NotificationTapRouterState extends ConsumerState<NotificationTapRouter> {
     bool onSplash() =>
         router.routerDelegate.currentConfiguration.uri.path == AppRoutes.splash;
     if (!onSplash()) return _open(entryId);
+    _removeSplashListener();
     void listener() {
       if (onSplash()) return;
-      router.routerDelegate.removeListener(listener);
+      _removeSplashListener();
       if (mounted) _open(entryId);
     }
 
+    _splashListener = listener;
     router.routerDelegate.addListener(listener);
+  }
+
+  void _removeSplashListener() {
+    final listener = _splashListener;
+    if (listener == null) return;
+    ref.read(routerProvider).routerDelegate.removeListener(listener);
+    _splashListener = null;
   }
 
   void _open(String entryId) {
     if (ref.read(sessionProvider) == null) return;
-    ref.read(routerProvider).push(AppRoutes.recordDetail(entryId));
+    final router = ref.read(routerProvider);
+    final detail = AppRoutes.recordDetail(entryId);
+    // 같은 일기 상세가 이미 맨 위에 있으면 하나 더 쌓지 않는다.
+    if (router.state.matchedLocation == detail) return;
+    router.push(detail);
   }
 
   @override
   void dispose() {
     _sub?.cancel();
+    _removeSplashListener();
     super.dispose();
   }
 

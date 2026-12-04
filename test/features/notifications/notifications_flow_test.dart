@@ -135,6 +135,19 @@ void main() {
     expect(find.byKey(const Key('entry-score')), findsOneWidget);
   });
 
+  testWidgets('이미 열려 있는 일기의 알림을 누르면 상세를 하나 더 쌓지 않는다', (tester) async {
+    final c = await pumpAt(tester, AppRoutes.today);
+    final id = await idWithFeedback(c);
+    service.openedController.add(id);
+    await tester.pumpAndSettle();
+    service.openedController.add(id);
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(RecordDetailScreen, skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('알림으로 앱이 켜졌으면 첫 화면 뒤 그 일기 상세가 열린다', (tester) async {
     final probe = ProviderContainer(
       overrides: [clockProvider.overrideWithValue(() => fixedNow)],
