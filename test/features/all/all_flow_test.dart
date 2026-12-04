@@ -15,6 +15,8 @@ import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:reborn_app/shared/widgets/tinted_svg.dart';
 
+import '../../helpers/fakes.dart';
+
 final fixedNow = DateTime(2026, 10, 22, 12);
 
 /// 고른 사진 경로를 정해 둔 가짜 선택기. [fail]이면 권한 거부처럼 실패한다.
@@ -45,6 +47,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+
           clockProvider.overrideWithValue(() => fixedNow),
           if (picker != null)
             imagePickerServiceProvider.overrideWithValue(picker),

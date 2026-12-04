@@ -16,6 +16,7 @@ import 'package:reborn_app/shared/widgets/choice_chip_button.dart';
 import 'package:reborn_app/shared/widgets/cta_button.dart';
 import 'package:reborn_app/shared/widgets/page_scaffold.dart';
 import 'package:reborn_app/shared/widgets/swipe_action_row.dart';
+import '../../helpers/fakes.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
 
@@ -38,7 +39,12 @@ void main() {
     useDesignScreen(tester);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [clockProvider.overrideWithValue(() => fixedNow)],
+        overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+          clockProvider.overrideWithValue(() => fixedNow),
+        ],
         child: const RebornApp(),
       ),
     );
@@ -671,6 +677,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+
           clockProvider.overrideWithValue(() => fixedNow),
           // 실제 AI처럼 오래 걸린다.
           aiCommentServiceProvider.overrideWithValue(
@@ -720,6 +730,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+
           clockProvider.overrideWithValue(() => fixedNow),
           aiCommentServiceProvider.overrideWithValue(
             FakeAiCommentService(

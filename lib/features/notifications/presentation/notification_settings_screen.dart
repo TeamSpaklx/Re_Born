@@ -14,7 +14,8 @@ import '../../security/presentation/app_lock_controller.dart';
 import '../../settings/models/app_settings.dart';
 import '../../settings/presentation/settings_providers.dart';
 
-/// 알림 설정: AI 코멘트 알림, 기록 리마인드와 시각. 앱 안 알림 목록이 먼저이고 기기 푸시는 준비 중이다.
+/// 알림 설정: AI 코멘트 알림, 기록 리마인드와 시각. AI 코멘트는 앱 안 목록·토스트에 더해,
+/// 앱을 보고 있지 않을 때 기기 알림으로도 알린다. 앱이 꺼져 있을 때 오는 서버 푸시는 준비 중이다.
 class NotificationSettingsScreen extends ConsumerWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -74,6 +75,35 @@ class NotificationSettingsScreen extends ConsumerWidget {
     }
   }
 
+  /// 디버그 전용: 코멘트가 달린 가장 최근 일기로 10초 뒤 AI 코멘트 기기 알림을 예약한다.
+  /// 그 사이 홈 화면으로 나가면 배너를 보고, 누르면 그 일기 상세가 열리는지 확인한다.
+  Future<void> _sendAiCommentTest(BuildContext context, WidgetRef ref) async {
+    final entries = await ref.read(entriesRepositoryProvider).list();
+    final withFeedback = [
+      for (final e in entries)
+        if (e.feedback != null) e,
+    ]..sort((a, b) => b.feedback!.createdAt.compareTo(a.feedback!.createdAt));
+    if (withFeedback.isEmpty) {
+      if (context.mounted) showAppToast(context, '코멘트가 달린 기록이 없어요.');
+      return;
+    }
+    final service = ref.read(notificationServiceProvider);
+    final allowed = await ref
+        .read(appLockControllerProvider.notifier)
+        .suspendWhile(service.requestPermission);
+    if (!allowed) {
+      if (context.mounted) {
+        showAppToast(context, '알림 권한이 꺼져 있어요. 기기 설정에서 켜 주세요.');
+      }
+      return;
+    }
+    await service.showAiCommentNotification(
+      entryId: withFeedback.first.id,
+      delay: const Duration(seconds: 10),
+    );
+    if (context.mounted) showAppToast(context, '10초 안에 홈 화면으로 나가 보세요.');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
@@ -102,8 +132,12 @@ class NotificationSettingsScreen extends ConsumerWidget {
                   key: const Key('notify-ai-comment'),
                   title: 'AI 코멘트 알림',
                   value: prefs.aiComment,
-                  onChanged: (v) =>
-                      actions.saveNotifications(prefs.copyWith(aiComment: v)),
+                  onChanged: (v) async {
+                    final ok = await actions.setAiComment(v);
+                    if (!ok && context.mounted) {
+                      showAppToast(context, '기기 알림 권한이 꺼져 있어 앱 안에서만 알려 드려요.');
+                    }
+                  },
                 ),
                 SettingsRow.toggle(
                   key: const Key('notify-reminder'),
@@ -143,12 +177,17 @@ class NotificationSettingsScreen extends ConsumerWidget {
                       delay: const Duration(seconds: 10),
                     ),
                   ),
+                  SettingsRow.link(
+                    key: const Key('notify-test-ai-comment'),
+                    title: '10초 뒤 AI 코멘트 알림 (개발용)',
+                    onTap: () => _sendAiCommentTest(context, ref),
+                  ),
                 ],
               ),
             ],
             const SizedBox(height: AppSpacing.space16),
             Text(
-              '알림은 먼저 앱 안 알림 목록에 모여요. 기기로 오는 푸시 알림은 준비 중이에요.',
+              'AI 코멘트는 앱을 보고 있지 않을 때 기기 알림으로도 알려 드려요. 앱이 꺼져 있을 때 오는 알림은 준비 중이에요.',
               style: AppTextStyles.caption.copyWith(
                 color: colors.textSecondary,
               ),

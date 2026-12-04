@@ -170,6 +170,20 @@ class SettingsActions {
     }
   }
 
+  /// AI 코멘트 알림을 켜거나 끈다. 켤 때 OS 권한이 없으면 요청하고 그 결과를 돌려준다(끌 때는 true).
+  /// 거부돼도 설정은 켜 둔다: 앱 안 알림 목록과 토스트는 권한과 상관없이 쓴다(SPEC F-10).
+  Future<bool> setAiComment(bool on) async {
+    final prefs =
+        (await _ref.read(settingsRepositoryProvider).get()).notifications;
+    await saveNotifications(prefs.copyWith(aiComment: on));
+    if (!on) return true;
+    final service = _ref.read(notificationServiceProvider);
+    return await service.hasPermission() ||
+        await _ref
+            .read(appLockControllerProvider.notifier)
+            .suspendWhile(service.requestPermission);
+  }
+
   /// 기록 리마인드를 켜거나 끈다. 켤 때 OS 알림 권한이 없으면 요청하고, 거부되면 켜지 않고 false를 돌려준다.
   Future<bool> setReminder(bool on) async {
     final service = _ref.read(notificationServiceProvider);
