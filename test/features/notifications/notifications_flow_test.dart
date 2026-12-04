@@ -114,6 +114,37 @@ void main() {
     expect(find.byType(NotificationSettingsScreen), findsOneWidget);
   });
 
+  Future<String> idWithFeedback(ProviderContainer c) async {
+    final entries = await c.read(entriesRepositoryProvider).list();
+    return entries.firstWhere((e) => e.feedback != null).id;
+  }
+
+  testWidgets('기기 알림을 누르면 그 일기 상세가 열린다', (tester) async {
+    final c = await pumpAt(tester, AppRoutes.today);
+    final id = await idWithFeedback(c);
+    service.openedController.add(id);
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordDetailScreen), findsOneWidget);
+    expect(find.byKey(const Key('entry-score')), findsOneWidget);
+  });
+
+  testWidgets('알림으로 앱이 켜졌으면 첫 화면 뒤 그 일기 상세가 열린다', (tester) async {
+    final probe = ProviderContainer(
+      overrides: [clockProvider.overrideWithValue(() => fixedNow)],
+    );
+    addTearDown(probe.dispose);
+    service.launchId = await idWithFeedback(probe);
+    await pumpAt(tester, AppRoutes.today);
+    expect(find.byType(RecordDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('없는 일기 알림을 누르면 상세의 찾을 수 없음 상태가 나온다', (tester) async {
+    await pumpAt(tester, AppRoutes.today);
+    service.openedController.add('missing');
+    await tester.pumpAndSettle();
+    expect(find.text('기록을 찾을 수 없어요'), findsOneWidget);
+  });
+
   testWidgets('알림을 누르면 그 일기 상세가 열리고 읽음 처리되어 점이 사라진다', (tester) async {
     final c = await pumpAt(tester, AppRoutes.notifications);
     await tester.tap(find.text('AI 코멘트가 도착했어요').first);
