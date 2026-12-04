@@ -11,14 +11,17 @@ import '../../../core/providers/clock_provider.dart';
 import '../../../core/utils/korean_date.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_text_button.dart';
-import '../../../shared/widgets/emotion_line_chart.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/pressable.dart';
+import '../../../shared/widgets/score_bar_chart.dart';
 import '../../../shared/widgets/segmented_control.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/tab_page_scaffold.dart';
 import '../../analysis/emotion_stats_builder.dart';
 import '../../analysis/factor_stats_builder.dart';
+import '../../analysis/highlights_builder.dart';
+import '../../analysis/score_series_builder.dart';
+import '../../analysis/weekday_pattern_builder.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../../entries/models/factor.dart';
 import '../../entries/models/entry.dart';
@@ -27,8 +30,10 @@ import '../../entries/presentation/entries_providers.dart';
 import '../../entries/presentation/widgets/emotion_face.dart';
 import '../../entries/presentation/widgets/emotion_picker.dart';
 import '../../entries/presentation/widgets/intensity_level_guide.dart';
+import 'analysis_header.dart';
 
-/// 분석 탭: 기간(1주·1달)별 감정 수치 그래프, 감정·강도 분포, 최근 AI 코멘트.
+/// 분석 탭: 기간(1주·1달·6개월·1년)과 이전·다음 이동, 감정 수치 위아래 막대(누르면 그 막대 값),
+/// 추세, 하이라이트, 요일별 감정, 감정·영향 요인·강도 분포, 최근 AI 코멘트.
 /// 감정 수치는 일기의 점수(감정 방향 × 강도 1~5단계, −5~+5)를 날짜별로 평균한 값이다.
 class AnalysisScreen extends ConsumerStatefulWidget {
   const AnalysisScreen({super.key});
@@ -39,11 +44,20 @@ class AnalysisScreen extends ConsumerStatefulWidget {
 
 class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
   StatsPeriod _period = StatsPeriod.week;
+  int _offset = 0;
+  int? _selected;
+
+  void _move(StatsPeriod period, int offset) => setState(() {
+    _period = period;
+    _offset = offset;
+    _selected = null;
+  });
 
   @override
   Widget build(BuildContext context) {
     final now = ref.watch(clockProvider)();
     final entries = ref.watch(entriesProvider);
+    final window = StatsWindow.of(_period, now, offset: _offset);
     return TabPageScaffold(
       title: '분석',
       children: [
@@ -58,26 +72,60 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
               SegmentedControl(
                 labels: [for (final p in StatsPeriod.values) p.label],
                 selectedIndex: _period.index,
-                onChanged: (i) =>
-                    setState(() => _period = StatsPeriod.values[i]),
+                onChanged: (i) => _move(StatsPeriod.values[i], 0),
               ),
               const SizedBox(height: AppSpacing.space16),
               entries.when(
                 skipLoadingOnReload: true,
                 data: (all) {
-                  final stats = buildEmotionStats(all, now, _period);
+                  final series = buildScoreSeries(all, window);
+                  final previous = buildScoreSeries(all, window.previous());
+                  final stats = buildEmotionStats(all, window);
+                  final weekdays = buildWeekdayPattern(all, window);
+                  final card = _ScoreCard(
+                    series: series,
+                    trend: scoreTrend(series, previous),
+                    selected: validSelection(series, _selected),
+                    onSelect: (i) => setState(() => _selected = i),
+                    onPrevious: () => _move(_period, _offset + 1),
+                    onNext: window.next() == null
+                        ? null
+                        : () => _move(_period, _offset - 1),
+                  );
                   if (stats.entryCount == 0) {
-                    return EmptyState(
-                      message: '이 기간에 쓴 일기가 없어요',
-                      hint: '일기를 쓰면 감정 수치와 AI 코멘트가 여기에 모여요.',
-                      showMascot: true,
-                      actionLabel: '일기 쓰기',
-                      onAction: () => context.push(AppRoutes.recordNew),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        card,
+                        EmptyState(
+                          message: '이 기간에 쓴 일기가 없어요',
+                          hint: '일기를 쓰면 감정 수치와 AI 코멘트가 여기에 모여요.',
+                          showMascot: true,
+                          actionLabel: '일기 쓰기',
+                          onAction: () => context.push(AppRoutes.recordNew),
+                        ),
+                      ],
                     );
                   }
-                  return _StatsBody(
-                    stats: stats,
-                    factors: buildFactorStats(all, now, _period),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      card,
+                      _StatsBody(
+                        stats: stats,
+                        factors: buildFactorStats(all, window),
+                        highlights: buildHighlights(
+                          current: series,
+                          previous: previous,
+                          stats: stats,
+                          weekdays: weekdays,
+                        ),
+                        weekdays:
+                            weekdays.isMeaningful && _period != StatsPeriod.week
+                            ? weekdays
+                            : null,
+                      ),
+                    ],
                   );
                 },
                 loading: () => const SkeletonList(count: 3),
@@ -92,19 +140,108 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
   }
 }
 
+/// 감정 수치 카드: 머리글(평균·이동) + 위아래 막대 + 추세. 일기가 없으면 머리글만.
+class _ScoreCard extends StatelessWidget {
+  const _ScoreCard({
+    required this.series,
+    required this.trend,
+    required this.selected,
+    required this.onSelect,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  final ScoreSeries series;
+  final double? trend;
+  final int? selected;
+  final ValueChanged<int?> onSelect;
+  final VoidCallback onPrevious;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final unit = series.window.unit;
+    final buckets = series.buckets;
+    String axis(int i) {
+      final d = buckets[i].start;
+      return switch (unit) {
+        StatsBucketUnit.day when buckets.length <= 7 =>
+          WeekdayPattern.labels[d.weekday - 1],
+        StatsBucketUnit.day => i % 7 == 0 ? '${d.month}/${d.day}' : '',
+        StatsBucketUnit.week =>
+          i == 0 || buckets[i - 1].start.month != d.month ? '${d.month}월' : '',
+        StatsBucketUnit.month => '${d.month}',
+      };
+    }
+
+    return AppCard.white(
+      key: const Key('emotion-score-card'),
+      padding: const EdgeInsets.all(AppSpacing.space20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AnalysisHeader(
+            series: series,
+            selected: selected,
+            onPrevious: onPrevious,
+            onNext: onNext,
+          ),
+          if (series.entryCount > 0) ...[
+            const SizedBox(height: AppSpacing.space16),
+            ScoreBarChart(
+              key: const Key('emotion-score-chart'),
+              average: series.average,
+              selectedIndex: selected,
+              onSelect: onSelect,
+              bars: [
+                for (var i = 0; i < buckets.length; i++)
+                  ScoreBar(
+                    label: axis(i),
+                    value: buckets[i].average,
+                    tooltip: buckets[i].average == null
+                        ? null
+                        : ScoreBarTooltip(
+                            value: signedScore(buckets[i].average!),
+                            unit: '점',
+                            caption:
+                                '${bucketLabel(buckets[i], unit)} · '
+                                '일기 ${buckets[i].count}개',
+                          ),
+                    semanticLabel: buckets[i].average == null
+                        ? '${bucketLabel(buckets[i], unit)}, 기록 없음'
+                        : '${bucketLabel(buckets[i], unit)}, '
+                              '평균 ${signedScore(buckets[i].average!)}, '
+                              '일기 ${buckets[i].count}개',
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.space12),
+            AnalysisTrendRow(key: const Key('analysis-trend'), trend: trend),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _StatsBody extends StatelessWidget {
-  const _StatsBody({required this.stats, required this.factors});
+  const _StatsBody({
+    required this.stats,
+    required this.factors,
+    required this.highlights,
+    required this.weekdays,
+  });
 
   final EmotionStats stats;
   final FactorStats factors;
+  final List<String> highlights;
+
+  /// 1주이거나 기록 있는 요일이 적으면 null(카드 숨김).
+  final WeekdayPattern? weekdays;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final avg = stats.averageScore!;
-    final avgText = avg > 0
-        ? '+${avg.toStringAsFixed(1)}'
-        : avg.toStringAsFixed(1);
     TextStyle title() =>
         AppTextStyles.groupTitle.copyWith(color: colors.textBlack);
     TextStyle caption() =>
@@ -113,29 +250,60 @@ class _StatsBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppCard.white(
-          key: const Key('emotion-score-card'),
-          padding: const EdgeInsets.all(AppSpacing.space20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('감정 수치', style: title()),
-              const SizedBox(height: 4),
-              Text(
-                '일기 ${stats.entryCount}개 · 평균 $avgText (−5 ~ +5)',
-                key: const Key('emotion-score-summary'),
-                style: caption(),
-              ),
-              const SizedBox(height: AppSpacing.space12),
-              EmotionLineChart(
-                key: const Key('emotion-score-chart'),
-                points: [
-                  for (final d in stats.daily) ChartPoint(d.date, d.average),
+        if (highlights.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.space16),
+          AppCard.white(
+            key: const Key('analysis-highlights'),
+            padding: const EdgeInsets.all(AppSpacing.space20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('하이라이트', style: title()),
+                for (final h in highlights) ...[
+                  const SizedBox(height: AppSpacing.space8),
+                  Text(
+                    h,
+                    style: AppTextStyles.body.copyWith(
+                      color: colors.textStrong,
+                      height: 1.45,
+                    ),
+                  ),
                 ],
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
+        if (weekdays case final w?) ...[
+          const SizedBox(height: AppSpacing.space16),
+          AppCard.white(
+            key: const Key('weekday-pattern'),
+            padding: const EdgeInsets.all(AppSpacing.space20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('요일별 감정', style: title()),
+                const SizedBox(height: 4),
+                Text('요일마다 평균 감정 수치예요.', style: caption()),
+                const SizedBox(height: AppSpacing.space12),
+                ScoreBarChart(
+                  height: 120,
+                  bars: [
+                    for (var i = 0; i < 7; i++)
+                      ScoreBar(
+                        label: WeekdayPattern.labels[i],
+                        value: w.averages[i],
+                        semanticLabel: w.averages[i] == null
+                            ? '${WeekdayPattern.labels[i]}요일, 기록 없음'
+                            : '${WeekdayPattern.labels[i]}요일, '
+                                  '평균 ${signedScore(w.averages[i]!)}, '
+                                  '일기 ${w.counts[i]}개',
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.space16),
         AppCard.white(
           padding: const EdgeInsets.all(AppSpacing.space20),

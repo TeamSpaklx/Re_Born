@@ -85,6 +85,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.emotionAnxiety,
     required this.emotionAnger,
     required this.emotionSadness,
+    required this.chartNegative,
   });
 
   /// 브랜드 핑크: 그래프 막대, 활성 탭, 강조 숫자, 출석 알약.
@@ -261,6 +262,9 @@ class AppColors extends ThemeExtension<AppColors> {
   /// 슬픔
   final Color emotionSadness;
 
+  /// 분석 막대 그래프의 마이너스(힘든 날) 막대. 플러스는 [brand]. 추정 값.
+  final Color chartNegative;
+
   /// Figma 홈 화면에서 읽은 라이트 팔레트.
   static const light = AppColors(
     brand: Color(0xFFFF6090),
@@ -293,7 +297,9 @@ class AppColors extends ThemeExtension<AppColors> {
     recordCardSubtitle: Color(0xFF5F6672),
     ctaSoft: Color(0xFFFFAFC7),
     onCtaSoft: Color(0xFF000000),
-    ctaSecondary: Color(0x29767680), // rgba(118,118,128,0.16): 배경 위 #DFDFE2, 흰 카드 위 #ECECEE
+    ctaSecondary: Color(
+      0x29767680,
+    ), // rgba(118,118,128,0.16): 배경 위 #DFDFE2, 흰 카드 위 #ECECEE
     barStrong: Color(0xFFD94F79),
     barMid: Color(0xFF8C929E), // 주간 그래프 나머지 막대(흰 카드 위 3.1:1)
     barLight: Color(0xFF8C929E), // 예전 3단계 막대. 지금은 barMid와 같다
@@ -340,6 +346,7 @@ class AppColors extends ThemeExtension<AppColors> {
     emotionAnxiety: Color(0xFFB9E5C6),
     emotionAnger: Color(0xFFFDA4AC),
     emotionSadness: Color(0xFFBBD5ED),
+    chartNegative: Color(0xFF8FA3BF),
   );
 
   /// 다크 팔레트. 페이지 배경 #0F1013, 카드 #1C1D23, 테두리 #3B3D47, 칩 #2D2F39, 글자 #E4E4E4·#B7BAC6,
@@ -425,6 +432,7 @@ class AppColors extends ThemeExtension<AppColors> {
     emotionAnxiety: Color(0xFFB9E5C6),
     emotionAnger: Color(0xFFFDA4AC),
     emotionSadness: Color(0xFFBBD5ED),
+    chartNegative: Color(0xFF6F84A3),
   );
 
   @override
@@ -506,6 +514,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? emotionAnxiety,
     Color? emotionAnger,
     Color? emotionSadness,
+    Color? chartNegative,
   }) {
     return AppColors(
       brand: brand ?? this.brand,
@@ -585,6 +594,7 @@ class AppColors extends ThemeExtension<AppColors> {
       emotionAnxiety: emotionAnxiety ?? this.emotionAnxiety,
       emotionAnger: emotionAnger ?? this.emotionAnger,
       emotionSadness: emotionSadness ?? this.emotionSadness,
+      chartNegative: chartNegative ?? this.chartNegative,
     );
   }
 
@@ -670,6 +680,7 @@ class AppColors extends ThemeExtension<AppColors> {
       emotionAnxiety: mix(emotionAnxiety, other.emotionAnxiety),
       emotionAnger: mix(emotionAnger, other.emotionAnger),
       emotionSadness: mix(emotionSadness, other.emotionSadness),
+      chartNegative: mix(chartNegative, other.chartNegative),
     );
   }
 }

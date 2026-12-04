@@ -34,6 +34,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/list_section_header.dart';
 import '../widgets/page_scaffold.dart';
 import '../widgets/profile_row.dart';
+import '../widgets/score_bar_chart.dart';
 import '../widgets/segmented_control.dart';
 import '../widgets/settings_group.dart';
 
@@ -402,6 +403,26 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
             gap(AppSpacing.space16),
             const EmotionRatioBar(
               counts: {Emotion.joy: 4, Emotion.neutral: 3, Emotion.sadness: 2},
+            ),
+            gap(AppSpacing.space16),
+            ScoreBarChart(
+              average: -0.4,
+              bars: [
+                for (final (i, v) in const <double?>[
+                  -3,
+                  2,
+                  null,
+                  0,
+                  -4,
+                  1.5,
+                  3,
+                ].indexed)
+                  ScoreBar(
+                    label: '월화수목금토일'[i],
+                    value: v,
+                    semanticLabel: '예시 막대 $i',
+                  ),
+              ],
             ),
             gap(AppSpacing.space16),
             AppCard.white(

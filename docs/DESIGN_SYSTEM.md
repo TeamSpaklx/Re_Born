@@ -92,6 +92,8 @@
 | 무표정 | `emotionNeutral` | `#D1BDF3` | | 사랑 | `emotionLove` | `#FF9EC4` |
 | 신남 | `emotionExcited` | `#FAD599` | | | | |
 
+분석 막대 그래프의 마이너스(힘든 날) 막대는 `chartNegative`(라이트 `#8FA3BF`, 다크 `#6F84A3`, 추정), 플러스는 `brand`입니다.
+
 코드: `emotionColor(emotion, colors)`, `EmotionDot`, `EmotionChip`(`emotion_chip.dart`), `EmotionFace`(캐릭터 이미지, `emotion_face.dart`). 극성은 팀 확인 전 제안값입니다(SPEC 11장 4번). 시안 원본은 `docs/design/references/user/RebornMood_source.png`(git 제외, 번들 밖)이며 알파에 번짐 잡음이 있어 그대로 쓰지 않습니다.
 
 **임시 프로필 이미지:** 사용자 아바타는 캐릭터 7종을 `CharacterAvatar(seed)`로 고정 배정해 씁니다. 사용자 본인은 사진을 고르면 `UserAvatar`가 사진, 없으면 캐릭터를 보여 줍니다.
@@ -153,6 +155,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | 날짜 | `date` | 14 Regular | −0.35 | 기본 | 홈 날짜 |
 | 탭 라벨 | `navLabel` | 10 Bold | −0.1 | 12 | 하단 탭 |
 | 큰 숫자 | `attendanceNumber` / `attendanceUnit` | 40 Bold / 20 Bold | −0.45 | 24 | 출석 숫자 |
+| 통계 숫자 | `statNumber` / `statUnit` | 34 Bold / 16 SemiBold | −0.85 / −0.4 | 40 / 기본 | 분석 탭 평균 감정 수치와 "점" (추정) |
 
 그래프 전용 스타일(`graphTitle`, `weekday`, `seeAll`, `chipLabel`, `graphMonth`, `graphCaption`, `graphCaptionEmphasis`)과 값은 [DESIGN_HOME.md](./DESIGN_HOME.md)에 있습니다. 새 역할이 필요하면 `AppTextStyles`에 이름 있는 스타일을 추가하고 이 표에 적습니다(화면에서 크기를 직접 지정하지 않음).
 
@@ -298,7 +301,9 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `FactorPicker` / `FactorPills` | `record/presentation/factor_picker.dart`, `entries/presentation/widgets/factor_pills.dart` | 영향 요인: 이모지+글자 `ChoiceChipButton` 묶음(1~5개) + "＋ 직접 추가" 시트(아이콘 버튼 56(오른쪽 아래 작은 꺾쇠) + 이름 입력칸. 격자는 처음엔 접혀 있고 아이콘 버튼을 누르면 아래로 펼쳐지며(이름 키보드는 내려감), 격자에서 고르면 다시 접힘. 격자는 화면 폭에 맞춰 열 수를 정하고 남는 폭을 열 사이에 균등 배분(최소 간격 8, 마지막 행도 같은 열에 정렬). 44×44 칸 32개(`Factor.iconChoices`, 첫 칸 ✏️ 기본) + 마지막 "직접" 칸 → 이모지 한 개 입력칸(`Factor.validateEmoji`). 고른 칸은 `ctaSoft` 면 + `brand` 테두리 2). 직접 만든 칩을 길게 누르면 같은 시트가 "요인 수정"으로 열려 아이콘·이름을 바꾸고, 아래 `destructive` "요인 지우기" → 확인 창. 카드·상세·분석 통계도 직접 만든 요인은 고른 아이콘으로 보임(지운 요인은 ✏️). 카드·상세에는 작은 알약(`chipLabel`, 카드는 최대 3개 + "+n"). 이모지는 기기 글꼴이라 iOS·Android 모양이 다를 수 있음. 추정 디자인 |
 | 년·월 고르기 시트 | `showAppMonthPickerSheet` (`app_month_picker_sheet.dart`) | 시각 선택 시트와 같은 모양: 년 · 월 휠(행 40, 가운데 선택 줄 `chip`) + "이동" 버튼(52). 가장 이른 일기 달~이번 달만 고를 수 있음. 추정 디자인 |
 | `DonutChart` | `donut_chart.dart` | 감정 분포(지금은 갤러리에서만) |
-| `EmotionLineChart` | `shared/widgets/emotion_line_chart.dart` | 분석 탭 감정 수치 곡선(−5~+5, 0 기준선). 선·영역은 회색(`iconMuted`), 마지막 점과 값만 `brand` |
+| `ScoreBarChart` | `shared/widgets/score_bar_chart.dart` | 분석 탭 감정 수치 위아래 막대(−5~+5, 0 기준선). 플러스 `brand` 위로, 마이너스 `chartNegative` 아래로, 0은 높이 2 `iconMuted`. 막대 폭 칸의 56%(3~24), 끝 모서리 `graphBarTop`. 평균은 점선. 누르거나 가로로 끌면 손가락 아래 칸 선택(`AppHaptics.selection`), 다른 막대 불투명도 0.35, 다시 누르면 해제. 축 글자는 `AppTextStyles.caption`. 고른 막대에 `ScoreBarTooltip`이 있으면 그래프 위(머리글 자리)에 `chip` 회색 상자(모서리 `button`, 여백 12·8, 값 `statNumber`+단위 `statUnit`, 아래 날짜·일기 수 `caption`)가 뜨고 `gridLine` 세로줄이 막대 끝까지 이어짐. 상자 가로 위치는 막대 위치 비율이라 끝 막대여도 그래프 폭 안. 처음 350ms 동안 0에서 자람(움직임 줄이기면 바로). 요일별 감정 카드에도 높이 120으로 씀 (추정) |
+| `AnalysisHeader` | `features/analysis_tab/presentation/analysis_header.dart` | 분석 그래프 카드 머리글: "평균" + `statNumber` 기간 평균 + 기간·일기 수(막대를 고르면 기간 버튼까지 머리글 전체가 `fast`로 흐려지고 눌리지 않으며, 그 자리에 툴팁), 오른쪽 이전·다음 기간 버튼 44×44(다음은 지금 기간이면 흐림) (추정) |
+| `EmotionLineChart` | `shared/widgets/emotion_line_chart.dart` | 감정 수치 곡선(−5~+5). 분석 탭은 `ScoreBarChart`로 바뀌어 지금은 쓰는 화면 없음 |
 | `AiFeedbackCard` | `features/ai_comment/presentation/ai_feedback_card.dart` | AI 코멘트(받는 중·실패/다시 분석·코멘트+제안 담기). 결과 화면·기록 상세 |
 | `StepProgressBar` | `step_progress_bar.dart` | 가입 4단계 |
 | `BlurStepSwitcher` | `blur_step_switcher.dart` | 단계가 바뀔 때 블러로 녹아 나가고 맺히며 들어오는 전환(5장 `stepTransition`). 나가는 단계는 눌리지 않고 낭독되지 않음 |

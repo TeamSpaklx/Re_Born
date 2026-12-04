@@ -97,6 +97,10 @@ abstract final class AppTextStyles {
   static final badge = _style(11, _bold, -0.2);
 
   /// 감정 그래프 카드 제목.
+  /// 분석 탭 큰 숫자(평균 감정 수치)와 단위. 추정 값.
+  static final statNumber = _style(34, _bold, -0.85, lineHeight: 40);
+  static final statUnit = _style(16, _semiBold, -0.4);
+
   static final graphTitle = _style(14, _semiBold, -0.35);
 
   /// 그래프 요일 라벨.

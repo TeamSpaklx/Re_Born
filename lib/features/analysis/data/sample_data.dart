@@ -100,9 +100,32 @@ SampleData buildSampleData(DateTime now) {
     entry(1, Emotion.sadness, 3, '과제가 많아 지쳤다. 아무것도 하기 싫었다.', ['공부', '학교']),
   ];
 
+  // 32일~1년 전: 9일 간격으로(31일 전은 비워 최장 연속 20일을 지킨다) 한 번씩(분석 탭 6개월·1년 그래프용). 최근 일기 뒤에 만들어
+  // 기존 일기 id는 그대로다.
+  const distant = [
+    (Emotion.joy, 3, '오랜만에 좋아하는 노래를 들으며 걸었다.', ['휴식', '운동']),
+    (Emotion.sadness, 2, '친구와 다퉈서 마음이 무거웠다.', ['친구']),
+    (Emotion.neutral, 1, '별일 없이 지나간 하루였다.', ['학교']),
+    (Emotion.anger, 3, '약속이 갑자기 취소돼서 화가 났다.', ['친구', 'SNS']),
+    (Emotion.anxiety, 3, '성적이 나올 날이라 계속 긴장됐다.', ['공부', '학교']),
+    (Emotion.love, 2, '가족과 함께 저녁을 먹어서 따뜻했다.', ['가족', '음식']),
+    (Emotion.excited, 4, '새 취미를 시작해서 신났다.', ['취미']),
+  ];
+  final distantEntries = [
+    for (var k = 0; k <= 36; k++)
+      entry(
+        32 + 9 * k,
+        distant[k % distant.length].$1,
+        1 + k % 5,
+        distant[k % distant.length].$3,
+        distant[k % distant.length].$4,
+        20,
+      ),
+  ];
+
   return SampleData(
     settings: settings,
-    entries: entries,
+    entries: [...distantEntries, ...entries],
     todos: [
       // 이틀 전 일기의 AI 제안 하나를 담아 둔 상태.
       Todo(
