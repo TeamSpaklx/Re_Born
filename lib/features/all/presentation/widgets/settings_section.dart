@@ -121,7 +121,7 @@ class SettingsSection extends ConsumerWidget {
           children: [
             SettingsRow.link(
               key: const Key('open-notifications'),
-              iconAsset: AppAssets.ixNotification,
+              iconAsset: AppAssets.phBellBold,
               title: '알림',
               trailingText: unread > 0 ? '$unread개 안 읽음' : null,
               trailingEmphasis: true,
@@ -129,13 +129,13 @@ class SettingsSection extends ConsumerWidget {
             ),
             SettingsRow.link(
               key: const Key('open-notification-settings'),
-              iconAsset: AppAssets.ixSetting,
+              iconAsset: AppAssets.phGearSixBold,
               title: '알림 설정',
               onTap: () => context.push(AppRoutes.notificationSettings),
             ),
             SettingsRow.link(
               key: const Key('theme-mode'),
-              iconAsset: AppAssets.ixMoon,
+              iconAsset: AppAssets.phMoonBold,
               title: '화면 모드',
               trailingText: ref.watch(themeModeProvider).label,
               onTap: () => _pickThemeMode(context, ref),
@@ -149,7 +149,7 @@ class SettingsSection extends ConsumerWidget {
           children: [
             SettingsRow.link(
               key: const Key('comment-tone'),
-              iconAsset: AppAssets.ixMessageText,
+              iconAsset: AppAssets.phChatCenteredTextBold,
               title: '코멘트 말투',
               trailingText: tone.label,
               onTap: () => _pickTone(context, ref, tone),
@@ -162,19 +162,19 @@ class SettingsSection extends ConsumerWidget {
           children: [
             SettingsRow.link(
               key: const Key('logout'),
-              iconAsset: AppAssets.ixLogout,
+              iconAsset: AppAssets.phSignOutBold,
               title: '로그아웃',
               onTap: () => _logout(context, ref),
             ),
             SettingsRow.destructive(
               key: const Key('delete-records'),
-              iconAsset: AppAssets.trash,
+              iconAsset: AppAssets.phTrashBold,
               title: '기록 전체 삭제',
               onTap: () => _deleteRecords(context, ref),
             ),
             SettingsRow.destructive(
               key: const Key('delete-account'),
-              iconAsset: AppAssets.ixProfileDelete,
+              iconAsset: AppAssets.phUserMinusBold,
               title: '계정 삭제',
               onTap: () => context.push(AppRoutes.accountDelete),
             ),
@@ -232,7 +232,7 @@ class _AppLockRow extends ConsumerWidget {
     final label = ref.watch(deviceAuthKindProvider).value?.label ?? '';
     return SettingsRow.toggle(
       key: const Key('app-lock'),
-      iconAsset: AppAssets.ixLock,
+      iconAsset: AppAssets.phLockBold,
       title: label.isEmpty ? '앱 잠금' : '앱 잠금 ($label)',
       value: enabled,
       onChanged: (v) => _toggle(context, ref, v),

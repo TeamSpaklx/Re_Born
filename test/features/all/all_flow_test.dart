@@ -5,6 +5,7 @@ import 'package:reborn_app/features/auth/presentation/login_screen.dart';
 import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/main_shell.dart';
+import 'package:reborn_app/app/theme/app_assets.dart';
 import 'package:reborn_app/app/theme/app_spacing.dart';
 import 'package:reborn_app/core/platform/image_picker_service.dart';
 import 'package:reborn_app/core/providers/clock_provider.dart';
@@ -12,6 +13,7 @@ import 'package:reborn_app/features/auth/data/in_memory_auth_repository.dart';
 import 'package:reborn_app/features/ai_comment/models/ai_feedback.dart';
 import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:reborn_app/shared/widgets/tinted_svg.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
 
@@ -67,6 +69,45 @@ void main() {
     return ProviderScope.containerOf(tester.element(find.byType(MainShell)));
   }
 
+  testWidgets('마이 탭 설정 행 아이콘은 Phosphor Bold다', (tester) async {
+    await pumpAll(tester);
+    // 계정 섹션까지 그려지도록 아래로 내린다.
+    await tester.drag(find.text('AI 코멘트'), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    bool uses(String asset) => find
+        .byWidgetPredicate((w) => w is TintedSvg && w.asset == asset)
+        .evaluate()
+        .isNotEmpty;
+    for (final asset in [
+      AppAssets.phSignOutBold,
+      AppAssets.phTrashBold,
+      AppAssets.phUserMinusBold,
+      AppAssets.phChatCenteredTextBold,
+    ]) {
+      expect(uses(asset), isTrue, reason: asset);
+    }
+    await tester.drag(find.text('AI 코멘트'), const Offset(0, 800));
+    await tester.pumpAndSettle();
+    for (final asset in [
+      AppAssets.phBellBold,
+      AppAssets.phGearSixBold,
+      AppAssets.phMoonBold,
+      AppAssets.phLockBold,
+    ]) {
+      expect(uses(asset), isTrue, reason: asset);
+    }
+    for (final old in [
+      AppAssets.ixNotification,
+      AppAssets.ixMoon,
+      AppAssets.ixLock,
+      AppAssets.ixMessageText,
+      AppAssets.ixLogout,
+      AppAssets.ixProfileDelete,
+    ]) {
+      expect(uses(old), isFalse, reason: old);
+    }
+  });
+
   testWidgets('마이 탭: 설정이 보이고 체크리스트는 없다(기록 탭으로 옮김)', (tester) async {
     await pumpAll(tester);
 
@@ -113,10 +154,7 @@ void main() {
     await tester.tap(find.byKey(const Key('delete-records')));
     await tester.pumpAndSettle();
     expect(find.text('기록을 모두 삭제할까요?'), findsOneWidget);
-    expect(
-      find.text('일기, AI 코멘트, 체크리스트가 모두 지워지고, 되돌릴 수 없어요.'),
-      findsOneWidget,
-    );
+    expect(find.text('일기, AI 코멘트, 체크리스트가 모두 지워지고, 되돌릴 수 없어요.'), findsOneWidget);
     expect(
       await container.read(todosRepositoryProvider).list(),
       isNotEmpty,
