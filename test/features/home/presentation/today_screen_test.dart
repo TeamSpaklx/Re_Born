@@ -391,19 +391,22 @@ void main() {
     useDesignScreen(tester);
     await pumpHome(tester);
 
+    expect(latestSuggestions(), hasLength(5));
     final toggle = find.byKey(const Key('home-suggestions-toggle'));
     await tester.ensureVisible(toggle);
     await tester.pumpAndSettle();
     expect(find.text(latestSuggestions()[2]), findsNothing);
+    expect(find.text(latestSuggestions()[4]), findsNothing);
 
     await tester.tap(toggle);
     await tester.pump();
     expect(find.text('AI 코멘트 제안 접기'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text(latestSuggestions()[2]), findsOneWidget);
+    expect(find.text(latestSuggestions()[4]), findsOneWidget);
     // 펼친 제안은 버튼 위에 쌓이고, 버튼은 목록 맨 아래에 남는다.
     expect(
-      tester.getRect(find.text(latestSuggestions()[2])).bottom,
+      tester.getRect(find.text(latestSuggestions()[4])).bottom,
       lessThan(tester.getRect(toggle).top),
     );
 
@@ -412,6 +415,7 @@ void main() {
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(find.text(latestSuggestions()[2]), findsNothing);
+    expect(find.text(latestSuggestions()[4]), findsNothing);
     expect(find.text('AI 코멘트 제안 펼치기'), findsOneWidget);
   });
 

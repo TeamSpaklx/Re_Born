@@ -76,7 +76,7 @@ class HomeSummary {
   bool todayRecorded;           // true면 After(기록 완료 카드), false면 Before(기록 유도 카드)
   RecordStreak streak;          // After의 "N일 연속"
   WeeklyEmotionFlow weeklyEmotion;       // "이번 주 감정 흐름" 그래프
-  List<ActionSuggestion> suggestions;    // "오늘 해볼까요?" 카드들(최대 2장)
+  List<ActionSuggestion> suggestions;    // "오늘 해볼까요?" 카드들(기본 2장, 펼치면 최대 5장)
   bool suggestionsDone;         // 제안을 모두 담았으면 true
   String? todayEntryId;         // "오늘 기록 보기"
   String? todayComment;         // After 카드의 AI 코멘트(없으면 null)
@@ -126,7 +126,7 @@ class ActionSuggestion {
 }
 ```
 
-- AI 코멘트가 있는 가장 최근 일기의 제안(SPEC F-08) 중 아직 체크리스트에 없는 것(완료 포함)을 앞에서 두 장 보여 줍니다.
+- AI 코멘트가 있는 가장 최근 일기의 제안(SPEC F-08) 중 아직 체크리스트에 없는 것(완료 포함)을 앞에서 두 장 보여 주고, 나머지는 펼치기로 보여 줍니다.
 - 원을 누르면 F-04 체크리스트 항목이 `source = suggestion`, `entryId`로 생깁니다.
 
 ### AI 코멘트 (`AiCommentService`)
@@ -139,7 +139,7 @@ class AiFeedback { String comment; List<String> suggestions; DateTime createdAt;
 enum CommentTone { warm /* 다정하게 */, plain /* 담백하게 */ }
 ```
 
-- **교체 지점:** `lib/app/data_providers.dart`의 `aiCommentServiceProvider`. 지금은 `FakeAiCommentService`(감정 방향 × 강도 구간 × 말투로 앱 안 문장 풀에서 고름, 0.8초 지연, 제안 3개)입니다. 백엔드 API가 나오면 그 API를 부르는 구현으로 한 줄 바꿉니다. **외부 AI API 키는 앱에 넣지 않습니다.**
+- **교체 지점:** `lib/app/data_providers.dart`의 `aiCommentServiceProvider`. 지금은 `FakeAiCommentService`(감정 방향 × 강도 구간 × 말투로 앱 안 문장 풀에서 고름, 0.8초 지연, 제안 5개)입니다. 백엔드 API가 나오면 그 API를 부르는 구현으로 한 줄 바꿉니다. **외부 AI API 키는 앱에 넣지 않습니다.**
 - 흐름(`AnalysisService` + `RecordActions`): 저장 → 규칙 분석(점수·키워드, `pending`) → 결과 화면으로 이동 → 뒤에서 `requestFeedback` → 도착하면 `done` + 화면 갱신. 실패하면 `failed`와 "다시 분석"(`retryAnalysis`). 일기를 고치면 코멘트를 지우고 다시 받습니다.
 - 코멘트는 결과 화면·기록 상세(`AiFeedbackCard`)와 홈 기록 완료 카드에 보이고, 분석 탭 "최근 AI 코멘트"와 알림 목록에도 나옵니다.
 

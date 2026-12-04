@@ -43,9 +43,9 @@ class FakeAiCommentService implements AiCommentService {
     final pool = _comments[(mood, band, tone)]!;
     final comment = pool[seed % pool.length];
     final ideas = _suggestions[(mood, band)]!;
-    // 제안은 3개: 풀에서 seed 위치부터 이어서 고른다(풀이 3개라 순서만 달라진다).
+    // 제안은 5개: 풀에서 seed 위치부터 이어서 고른다.
     final picks = [
-      for (var i = 0; i < 3; i++) ideas[(seed + i) % ideas.length],
+      for (var i = 0; i < 5; i++) ideas[(seed + i) % ideas.length],
     ];
     return AiFeedback(comment: comment, suggestions: picks, createdAt: now);
   }
@@ -138,41 +138,63 @@ const _suggestions = <(_Mood, _Band), List<String>>{
     '오늘 좋았던 일 한 가지 더 적어 보기',
     '좋아하는 음악 한 곡 듣기',
     '고마운 사람에게 짧게 연락하기',
+    '잠깐 창밖을 보며 쉬기',
+    '오늘 웃었던 순간 떠올리기',
   ],
   (_Mood.positive, _Band.mid): [
     '좋았던 순간을 사진으로 남기기',
     '고마운 사람에게 고맙다고 말하기',
     '내일도 할 수 있는 작은 즐거움 정하기',
+    '기분 좋았던 이유 한 줄 적기',
+    '좋아하는 장소에서 잠시 쉬기',
   ],
   (_Mood.positive, _Band.high): [
     '기쁜 일을 가까운 사람과 나누기',
     '오늘의 기분을 한 문장으로 남기기',
     '나에게 작은 선물 하기',
+    '기분 좋은 순간을 사진으로 남기기',
+    '오늘 해낸 일 하나 적기',
   ],
   (_Mood.neutral, _Band.low): [
     '10분 산책하기',
     '물 한 잔 마시고 스트레칭하기',
     '내일 하고 싶은 일 하나 적기',
+    '잠시 창문을 열고 바람 쐬기',
+    '좋아하는 음악 한 곡 듣기',
   ],
   (_Mood.neutral, _Band.mid): [
     '오늘 있었던 일 세 가지 적어 보기',
     '좋아하는 차 한 잔 마시기',
     '잠들기 전 휴대폰 내려놓기',
+    '오늘 마음에 남은 장면 떠올리기',
+    '가볍게 몸 풀기',
   ],
   (_Mood.neutral, _Band.high): [
     '5분 동안 천천히 숨 고르기',
     '오늘은 일찍 잠자리에 들기',
     '머릿속 생각을 종이에 모두 적어 보기',
+    '해야 할 일 중 하나만 골라 보기',
+    '조용한 곳에서 잠시 쉬기',
   ],
-  (_Mood.negative, _Band.low): ['10분 산책하기', '좋아하는 간식 먹기', '신경 쓰인 일을 한 줄로 정리하기'],
+  (_Mood.negative, _Band.low): [
+    '10분 산책하기',
+    '좋아하는 간식 먹기',
+    '신경 쓰인 일을 한 줄로 정리하기',
+    '잠깐 자리에서 일어나 몸 풀기',
+    '편한 사람에게 안부 묻기',
+  ],
   (_Mood.negative, _Band.mid): [
     '내일 30분 휴식 시간 정해 두기',
     '좋아하는 일 하나 하기',
     '따뜻한 물로 샤워하기',
+    '잠깐 휴대폰을 내려놓고 쉬기',
+    '오늘 할 일 하나 줄이기',
   ],
   (_Mood.negative, _Band.high): [
     '믿을 수 있는 사람에게 연락하기',
     '오늘 할 일 하나만 남기고 미루기',
     '따뜻한 음료 마시며 쉬기',
+    '조용한 곳에서 천천히 숨 고르기',
+    '지금 필요한 도움을 한 가지 적기',
   ],
 };
