@@ -114,6 +114,9 @@ void main() {
     }
     expect(bars.any((b) => tester.getSize(b).width > 0), isTrue);
 
+    // 맨 위로 돌아가 기간을 바꾼다(고정 상단 바 아래에 가리지 않게).
+    await tester.dragFrom(const Offset(200, 600), const Offset(0, 3000));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('1달'));
     await tester.pumpAndSettle();
     final month = buildEmotionStats(
@@ -121,5 +124,112 @@ void main() {
       StatsWindow.of(StatsPeriod.month, fixedNow),
     );
     expect(find.textContaining('일기 ${month.entryCount}개'), findsOneWidget);
+  });
+
+  Future<void> openAnalysis(WidgetTester tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 2400);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [clockProvider.overrideWithValue(() => fixedNow)],
+        child: const RebornApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppBottomNavBar),
+        matching: find.text('분석'),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder inCard(Finder f) => find.descendant(
+    of: find.byKey(const Key('emotion-score-card')),
+    matching: f,
+  );
+
+  testWidgets('기간 4개가 보이고 6개월을 누르면 막대 26칸', (tester) async {
+    await openAnalysis(tester);
+    for (final p in StatsPeriod.values) {
+      expect(find.text(p.label), findsOneWidget);
+    }
+    await tester.tap(find.text('6개월'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('score-bar-25')), findsOneWidget);
+    expect(find.byKey(const Key('score-bar-26')), findsNothing);
+  });
+
+  testWidgets('막대를 누르면 머리글이 그날 값으로 바뀐다', (tester) async {
+    await openAnalysis(tester);
+    expect(inCard(find.text('평균')), findsOneWidget);
+    // 1주 창 10/16~10/22, 어제(10/21)는 5번 칸: 슬픔 강도 3 → −3.
+    await tester.tap(inCard(find.byKey(const Key('score-bar-5'))));
+    await tester.pumpAndSettle();
+    expect(inCard(find.text('-3')), findsOneWidget);
+    expect(inCard(find.text('일기 1개')), findsOneWidget);
+    expect(inCard(find.text('10월 21일 (수)')), findsOneWidget);
+    await tester.tap(inCard(find.byKey(const Key('score-bar-5'))));
+    await tester.pumpAndSettle();
+    expect(inCard(find.text('평균')), findsOneWidget);
+  });
+
+  testWidgets('이전 버튼으로 지난 주, 다음 버튼으로 돌아온다', (tester) async {
+    await openAnalysis(tester);
+    final now = StatsWindow.of(StatsPeriod.week, fixedNow);
+    expect(find.textContaining(now.rangeLabel), findsOneWidget);
+    await tester.tap(find.byKey(const Key('analysis-next')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(now.rangeLabel),
+      findsOneWidget,
+      reason: '지금 주에서 다음은 비활성',
+    );
+    await tester.tap(find.byKey(const Key('analysis-prev')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(now.previous().rangeLabel), findsOneWidget);
+    await tester.tap(find.byKey(const Key('analysis-next')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(now.rangeLabel), findsOneWidget);
+  });
+
+  testWidgets('빈 기간에서도 이전·다음으로 움직일 수 있다', (tester) async {
+    await openAnalysis(tester);
+    for (var i = 0; i < 10; i++) {
+      await tester.tap(find.byKey(const Key('analysis-prev')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('이 기간에 쓴 일기가 없어요'), findsOneWidget);
+    expect(find.byKey(const Key('analysis-next')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('analysis-next')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(
+        StatsWindow.of(StatsPeriod.week, fixedNow, offset: 9).rangeLabel,
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('하이라이트와 추세가 보인다', (tester) async {
+    await openAnalysis(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('analysis-highlights')),
+        matching: find.textContaining('가장 자주 느낀 감정은'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('analysis-trend')), findsOneWidget);
+  });
+
+  testWidgets('1주에서는 요일별 감정 카드가 없고 1달에서는 있다', (tester) async {
+    await openAnalysis(tester);
+    expect(find.byKey(const Key('weekday-pattern')), findsNothing);
+    await tester.tap(find.text('1달'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('weekday-pattern')), findsOneWidget);
   });
 }
