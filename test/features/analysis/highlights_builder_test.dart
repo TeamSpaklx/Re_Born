@@ -117,16 +117,8 @@ void main() {
       e(DateTime(2026, 11, 27, 10), Emotion.joy, 1),
       e(DateTime(2026, 11, 27, 11), Emotion.joy, 1),
       e(DateTime(2026, 11, 27, 12), Emotion.joy, 1),
-      e(DateTime(2026, 11, 27, 13), Emotion.joy, 1),
-      e(DateTime(2026, 11, 27, 14), Emotion.joy, 1),
-      e(DateTime(2026, 11, 27, 15), Emotion.joy, 1),
-      e(DateTime(2026, 11, 27, 16), Emotion.joy, 1),
-      e(DateTime(2026, 11, 27, 17), Emotion.joy, 1),
-      e(DateTime(2026, 11, 27, 18), Emotion.joy, 1),
-      e(DateTime(2026, 11, 27, 19), Emotion.joy, 1),
-      e(DateTime(2026, 11, 27, 20), Emotion.joy, 1),
-      e(DateTime(2026, 11, 27, 21), Emotion.neutral, 0),
-      // 지난 주 평균 14/15 ≈ 0.933, 이번 주 1 → 차이 약 +0.067
+      e(DateTime(2026, 11, 27, 13), Emotion.neutral, 0),
+      // 지난 주 막대 1, 1, 0.8 → 평균 ≈ 0.933, 이번 주 1 → 차이 약 +0.067
       e(DateTime(2026, 12, 3, 9), Emotion.joy, 1),
     ], week);
     expect(h.first, '지난 기간보다 평균 감정 수치가 0.1점 올랐어요.');

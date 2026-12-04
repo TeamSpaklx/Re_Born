@@ -83,6 +83,21 @@ void main() {
     expect(find.bySemanticsLabel('막대 1'), findsOneWidget);
   });
 
+  testWidgets('0점 막대는 기준선 위 둥근 알약으로 그려 기록 없는 칸과 구분된다', (tester) async {
+    await pump(tester, [0.0, null], reduceMotion: true);
+    expect(
+      find.byKey(const Key('score-bar-chart-paint')),
+      paints..something((name, args) {
+        if (name != #drawRRect) return false;
+        final r = args[0] as RRect;
+        final paint = args[1] as Paint;
+        return paint.color.toARGB32() == AppColors.light.iconMuted.toARGB32() &&
+            r.height >= 6 &&
+            r.tlRadiusY >= r.height / 2 - 0.01;
+      }),
+    );
+  });
+
   testWidgets('처음엔 0에서 자라고, 움직임 줄이기면 바로 다 그린다', (tester) async {
     ScoreBarChartPainter painter() =>
         tester

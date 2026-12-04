@@ -350,8 +350,16 @@ class ScoreBarChartPainter extends CustomPainter {
       final left = cx - barWidth / 2;
       final right = cx + barWidth / 2;
       if (v == 0) {
-        canvas.drawRect(
-          Rect.fromLTRB(left, zeroY - 1, right, zeroY + 1),
+        // 0점도 '기록한 날'이라 기준선 위 둥근 알약으로 그린다(기록 없는 칸은 빈칸).
+        const half = _zeroPillHeight / 2;
+        canvas.drawRRect(
+          RRect.fromLTRBR(
+            left,
+            zeroY - half,
+            right,
+            zeroY + half,
+            const Radius.circular(half),
+          ),
           paint,
         );
       } else if (v > 0) {
@@ -390,6 +398,9 @@ class ScoreBarChartPainter extends CustomPainter {
       }
     }
   }
+
+  /// 0점 막대(알약)의 높이(추정).
+  static const double _zeroPillHeight = 6;
 
   static String _format(double v) {
     final text = v.toStringAsFixed(0);

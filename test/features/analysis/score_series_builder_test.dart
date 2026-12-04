@@ -30,13 +30,14 @@ void main() {
     expect(s.entryCount, 2);
   });
 
-  test('기간 평균은 일기 단위', () {
+  test('기간 평균은 막대(일기 있는 칸) 평균의 평균 — 점선이 막대와 같은 기준', () {
     final s = buildScoreSeries([
       e(DateTime(2026, 12, 1, 9), 4),
       e(DateTime(2026, 12, 4, 9), -2),
       e(DateTime(2026, 12, 4, 20), -2),
     ], StatsWindow.of(StatsPeriod.week, now));
-    expect(s.average, closeTo(0.0, 1e-9));
+    // 일기 단위면 0.0이지만, 막대는 +4와 −2라 평균 +1.0이어야 한다.
+    expect(s.average, closeTo(1.0, 1e-9));
   });
 
   test('창 밖 일기는 세지 않고, 일기가 없으면 평균 null', () {
