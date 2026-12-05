@@ -149,3 +149,27 @@ class ActionSuggestionCard extends StatelessWidget {
     );
   }
 }
+
+/// "오늘 해볼까요?" 한 칸: 담은 카드가 다음 제안으로 바뀔 때 겹쳐 흐리게 바꾼다.
+///
+/// 빠르게 연달아 담으면 같은 제안이 사라지는 중에 이 칸으로 다시 올 수 있다(a → b → a).
+/// 기본 전환은 카드의 키를 그대로 전환 위젯의 키로 써서 겹쳐 그리는 Stack에 같은 키가 두 번
+/// 생기므로("Duplicate keys found"), 키 없는 전환을 써서 AnimatedSwitcher가 전환마다
+/// 새 번호 키를 붙이게 한다.
+class ActionSuggestionSlot extends StatelessWidget {
+  const ActionSuggestionSlot({super.key, required this.child});
+
+  /// 제안 id로 키를 단 카드.
+  final Widget child;
+
+  static Widget _fade(Widget child, Animation<double> animation) =>
+      FadeTransition(opacity: animation, child: child);
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: AppMotion.normal,
+    switchInCurve: AppMotion.enter,
+    transitionBuilder: _fade,
+    child: child,
+  );
+}
