@@ -7,11 +7,12 @@ import 'package:flutter/services.dart';
 abstract final class AndroidHaptics {
   static const _channel = MethodChannel('reborn/haptics');
 
-  /// [kind]: `selection`(틱), `tap`(클릭), `error`(더블 클릭).
+  /// [kind]: `selection`(틱), `tap`(클릭), `error`(더블 클릭),
+  /// `intensity`(감정 강도, [arguments]에 `{'level': 1~5}`).
   /// 네이티브가 없으면(테스트 등) false를 돌려주고, 호출한 쪽이 기본 햅틱으로 대신한다.
-  static Future<bool> play(String kind) async {
+  static Future<bool> play(String kind, [Object? arguments]) async {
     try {
-      await _channel.invokeMethod<void>(kind);
+      await _channel.invokeMethod<void>(kind, arguments);
       return true;
     } on MissingPluginException {
       return false;
