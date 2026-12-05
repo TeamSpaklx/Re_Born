@@ -27,12 +27,45 @@ abstract final class AppHaptics {
   static Future<void> error() =>
       _play('error', HapticFeedback.errorNotification);
 
+  /// 감정 강도(1~5단계)를 골랐을 때: 단계가 높을수록 묵직하게.
+  /// 1 가장 가벼운 틱 → 2 가벼움 → 3 중간 → 4 묵직함 → 5 묵직하게 두 번(압도됨).
+  /// Android는 네이티브가 기기 진동 세기를 단계에 맞춰 고른다.
+  static Future<void> intensity(int level) {
+    final clamped = level.clamp(1, 5);
+    return _play(
+      'intensity',
+      () => _intensityFallback(clamped),
+      {'level': clamped},
+    );
+  }
+
+  /// 5단계의 두 번째 진동까지의 간격(첫 진동과 하나로 뭉개지지 않을 만큼).
+  static const _secondHitGap = Duration(milliseconds: 90);
+
+  static Future<void> _intensityFallback(int level) async {
+    switch (level) {
+      case 1:
+        await HapticFeedback.selectionClick();
+      case 2:
+        await HapticFeedback.lightImpact();
+      case 3:
+        await HapticFeedback.mediumImpact();
+      case 4:
+        await HapticFeedback.heavyImpact();
+      default:
+        await HapticFeedback.heavyImpact();
+        await Future<void>.delayed(_secondHitGap);
+        await HapticFeedback.heavyImpact();
+    }
+  }
+
   static Future<void> _play(
     String kind,
-    Future<void> Function() fallback,
-  ) async {
+    Future<void> Function() fallback, [
+    Object? arguments,
+  ]) async {
     if (defaultTargetPlatform == TargetPlatform.android &&
-        await AndroidHaptics.play(kind)) {
+        await AndroidHaptics.play(kind, arguments)) {
       return;
     }
     await fallback();
