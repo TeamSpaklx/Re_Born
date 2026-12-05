@@ -241,9 +241,7 @@ class _HomeContentState extends ConsumerState<_HomeContent> {
                   for (final (i, s) in suggestions.take(4).indexed) ...[
                     if (i > 0) const SizedBox(height: AppSpacing.actionCardGap),
                     card(
-                      AnimatedSwitcher(
-                        duration: AppMotion.normal,
-                        switchInCurve: AppMotion.enter,
+                      ActionSuggestionSlot(
                         child: ActionSuggestionCard(
                           key: ValueKey(s.id),
                           suggestion: s,
