@@ -128,7 +128,7 @@ void main() {
             context,
             title: '프로필 사진',
             builder: (context) => SheetActionRow(
-              iconAsset: AppAssets.ixCamera,
+              iconAsset: AppAssets.phCameraBold,
               label: '사진 찍기',
               onTap: () {
                 taps++;
@@ -181,12 +181,12 @@ void main() {
                   Column(
                     children: [
                       SheetActionRow(
-                        iconAsset: AppAssets.ixCamera,
+                        iconAsset: AppAssets.phCameraBold,
                         label: '사진 찍기',
                         onTap: () => Navigator.of(context).pop('camera'),
                       ),
                       SheetActionRow(
-                        iconAsset: AppAssets.ixGallery,
+                        iconAsset: AppAssets.phImageBold,
                         label: '앨범에서 선택',
                         onTap: () => Navigator.of(context).pop('gallery'),
                       ),

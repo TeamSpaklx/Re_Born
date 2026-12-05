@@ -76,6 +76,9 @@ class PressableState extends State<Pressable>
   }
 
   void _animateTo(double target, SpringDescription spring) {
+    // 누르는 동안 이 위젯이 사라지면(예: 담은 제안 카드가 다음 제안으로 바뀜) 손을 뗄 때
+    // 이미 버린 컨트롤러를 건드리게 되므로 아무것도 하지 않는다.
+    if (!mounted) return;
     _press.animateWith(
       SpringSimulation(spring, _press.value, target, _press.velocity),
     );

@@ -116,14 +116,14 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
           SwipeAction(
             key: Key('todo-edit-${todo.id}'),
             label: '수정',
-            asset: AppAssets.ixEdit,
+            asset: AppAssets.phPencilSimpleBold,
             color: colors.swipeEdit,
             onTap: () => _edit(todo),
           ),
           SwipeAction(
             key: Key('todo-delete-${todo.id}'),
             label: '삭제',
-            asset: AppAssets.trash,
+            asset: AppAssets.phTrashBold,
             color: colors.swipeDelete,
             onTap: () => _delete(todo),
           ),

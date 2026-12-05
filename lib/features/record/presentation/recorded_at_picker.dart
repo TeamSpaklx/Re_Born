@@ -81,7 +81,7 @@ class RecordedAtPicker extends StatelessWidget {
                     ),
                   ),
                   SvgPicture.asset(
-                    AppAssets.ixEdit,
+                    AppAssets.phPencilSimpleBold,
                     width: 18,
                     height: 18,
                     colorFilter: ColorFilter.mode(

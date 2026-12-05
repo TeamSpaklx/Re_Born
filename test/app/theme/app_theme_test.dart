@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -455,6 +456,27 @@ void main() {
         final data = await rootBundle.load(path);
         expect(data.lengthInBytes, greaterThan(0), reason: path);
       }
+    });
+
+    test('Iconsax는 화살표(arrow-right)만 남고, 나머지 UI 아이콘은 Phosphor Bold다', () {
+      final iconsaxFiles = Directory('assets/icons/ui')
+          .listSync()
+          .map((f) => f.uri.pathSegments.last)
+          .where((name) => name.startsWith('ix_'))
+          .toList();
+      expect(iconsaxFiles, ['ix_arrow_right.svg']);
+      expect(AppAssets.all.where((p) => p.contains('/ix_')), [
+        AppAssets.ixArrowRight,
+      ]);
+    });
+
+    test('assets/icons/ui의 SVG는 모두 AppAssets에서 쓴다(안 쓰는 파일 없음)', () {
+      final unused = Directory('assets/icons/ui')
+          .listSync()
+          .map((f) => 'assets/icons/ui/${f.uri.pathSegments.last}')
+          .where((p) => p.endsWith('.svg') && !AppAssets.all.contains(p))
+          .toList();
+      expect(unused, isEmpty);
     });
 
     test('Pretendard 5개 굵기가 번들에 들어 있다', () async {

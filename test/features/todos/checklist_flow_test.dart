@@ -9,6 +9,7 @@ import 'package:reborn_app/core/providers/clock_provider.dart';
 import 'package:reborn_app/features/analysis/data/sample_data.dart';
 import 'package:reborn_app/features/todos/data/in_memory_todos_repository.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
+import '../../helpers/fakes.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
 
@@ -36,6 +37,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+
           clockProvider.overrideWithValue(() => fixedNow),
           if (emptyTodos)
             todosRepositoryProvider.overrideWithValue(

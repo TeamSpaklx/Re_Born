@@ -55,7 +55,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       actions: [
         PageIconAction(
           key: const Key('notification-settings'),
-          iconAsset: AppAssets.ixSetting,
+          iconAsset: AppAssets.phGearSixBold,
           label: '알림 설정',
           onTap: () => context.push(AppRoutes.notificationSettings),
         ),
