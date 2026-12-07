@@ -53,6 +53,17 @@ abstract final class AppMotion {
     damping: 34, // 감쇠 비율 ≈ 0.85 (2·√(1·400) = 40의 0.85배)
   );
 
+  /// 달력처럼 한 장씩 넘기는 화면: 손을 뗀 속도를 이어받아 튕김 없이(감쇠 비율 1.0) 약 0.35초에 자리 잡는다(추정).
+  /// stiffness = (2π / 0.35)² ≈ 322, damping = 2·√322 ≈ 36.
+  static const pageSpring = SpringDescription(
+    mass: 1,
+    stiffness: 322,
+    damping: 36,
+  );
+
+  /// 넘길 수 없는 쪽으로 끌 때의 고무줄 저항 계수(iOS 0.55).
+  static const rubberBand = 0.55;
+
   /// 화면을 오른쪽으로 밀어 뒤로 갈 때: 이 속도(화면 폭/초) 이상으로 튕기면 위치와 상관없이 뒤로 간다(iOS 기본값).
   static const swipeBackFlingVelocity = 1.0;
 

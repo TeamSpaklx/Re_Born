@@ -135,6 +135,84 @@ void main() {
       expect(changed, isEmpty, reason: '이번 달(10월)이라 다음 달로 못 간다');
     });
 
+    /// 바뀐 달을 실제로 반영하는 부모(기록 탭처럼).
+    Widget liveCalendar(DateTime start, List<DateTime> changed) {
+      var month = start;
+      return StatefulBuilder(
+        builder: (context, setState) => calendar(
+          month: month,
+          onMonthChanged: (m) {
+            changed.add(m);
+            setState(() => month = m);
+          },
+        ),
+      );
+    }
+
+    double dayX(WidgetTester tester, String key) =>
+        tester.getTopLeft(find.byKey(Key(key))).dx;
+
+    testWidgets('끄는 동안 격자가 손가락을 따라가고 옆 달이 딸려 들어온다', (tester) async {
+      await pump(tester, liveCalendar(DateTime(2026, 9), []));
+      final before = dayX(tester, 'day-2026-9-1');
+      expect(find.byKey(const Key('day-2026-10-1')), findsNothing);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('month-grid'))),
+      );
+      await gesture.moveBy(const Offset(-20, 0)); // 끌기 시작 판정
+      await gesture.moveBy(const Offset(-100, 0));
+      await tester.pump();
+      final moved = before - dayX(tester, 'day-2026-9-1');
+      expect(moved, greaterThan(90), reason: '손가락만큼 따라온다');
+      expect(find.byKey(const Key('day-2026-10-1')), findsOneWidget);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('천천히 절반 넘게 밀면 넘어가고, 조금만 밀면 제자리로 돌아온다', (tester) async {
+      final changed = <DateTime>[];
+      await pump(tester, liveCalendar(DateTime(2026, 9), changed));
+      final home = dayX(tester, 'day-2026-9-1');
+
+      await tester.timedDrag(
+        find.byKey(const Key('month-grid')),
+        const Offset(-60, 0),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(changed, isEmpty);
+      expect(dayX(tester, 'day-2026-9-1'), moreOrLessEquals(home));
+
+      await tester.timedDrag(
+        find.byKey(const Key('month-grid')),
+        const Offset(-230, 0),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(changed, [DateTime(2026, 10)]);
+      expect(find.byKey(const Key('day-2026-9-1')), findsNothing);
+      expect(find.text('2026년 10월'), findsOneWidget);
+    });
+
+    testWidgets('이번 달에서 미래로 밀면 저항만 있고 다음 달이 보이지 않는다', (tester) async {
+      await pump(tester, liveCalendar(DateTime(2026, 10), []));
+      final home = dayX(tester, 'day-2026-10-1');
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('month-grid'))),
+      );
+      await gesture.moveBy(const Offset(-20, 0));
+      await gesture.moveBy(const Offset(-200, 0));
+      await tester.pump();
+      final moved = home - dayX(tester, 'day-2026-10-1');
+      expect(moved, greaterThan(10));
+      expect(moved, lessThan(120), reason: '고무줄처럼 덜 따라온다');
+      expect(find.byKey(const Key('day-2026-11-1')), findsNothing);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(dayX(tester, 'day-2026-10-1'), moreOrLessEquals(home));
+    });
+
     testWidgets('제목을 누르면 년·월 시트가 열리고, 고른 달로 이동한다', (tester) async {
       final changed = <DateTime>[];
       await pump(
