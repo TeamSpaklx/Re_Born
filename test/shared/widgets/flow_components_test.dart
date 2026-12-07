@@ -214,6 +214,23 @@ void main() {
       expect(changed, [DateTime(2026, 8), DateTime(2026, 9)]);
     });
 
+    testWidgets('끄는 중에 터치가 취소되면 이번 달로 돌아온다', (tester) async {
+      final changed = <DateTime>[];
+      await pump(tester, liveCalendar(DateTime(2026, 9), changed));
+      final home = dayX(tester, 'day-2026-9-1');
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('month-grid'))),
+      );
+      await gesture.moveBy(const Offset(-20, 0));
+      await gesture.moveBy(const Offset(-100, 0));
+      await tester.pump();
+      await gesture.cancel();
+      await tester.pumpAndSettle();
+      expect(changed, isEmpty);
+      expect(dayX(tester, 'day-2026-9-1'), moreOrLessEquals(home));
+      expect(find.byKey(const Key('day-2026-10-1')), findsNothing);
+    });
+
     testWidgets('이번 달에서 미래로 밀면 저항만 있고 다음 달이 보이지 않는다', (tester) async {
       await pump(tester, liveCalendar(DateTime(2026, 10), []));
       final home = dayX(tester, 'day-2026-10-1');
