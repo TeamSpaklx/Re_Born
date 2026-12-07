@@ -195,6 +195,25 @@ void main() {
       expect(find.text('2026년 10월'), findsOneWidget);
     });
 
+    testWidgets('천천히 넘긴 다음 짧게 튕겨도 넘어간다', (tester) async {
+      final changed = <DateTime>[];
+      await pump(tester, liveCalendar(DateTime(2026, 9), changed));
+      await tester.timedDrag(
+        find.byKey(const Key('month-grid')),
+        const Offset(230, 0),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(changed, [DateTime(2026, 8)]);
+      await tester.fling(
+        find.byKey(const Key('month-grid')),
+        const Offset(-100, 0),
+        1200,
+      );
+      await tester.pumpAndSettle();
+      expect(changed, [DateTime(2026, 8), DateTime(2026, 9)]);
+    });
+
     testWidgets('이번 달에서 미래로 밀면 저항만 있고 다음 달이 보이지 않는다', (tester) async {
       await pump(tester, liveCalendar(DateTime(2026, 10), []));
       final home = dayX(tester, 'day-2026-10-1');
