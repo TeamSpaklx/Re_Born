@@ -160,6 +160,13 @@ class _MonthCalendarState extends State<MonthCalendar>
     _offset.value = raw.clamp(-_width, _width);
   }
 
+  /// 끌기가 끝나지 않고 취소됐을 때(시작 전 탭·플랫폼 취소 등): 밀려 있으면 이번 달로 돌려놓는다.
+  void _onDragCancel() {
+    if (_offset.value != 0 && !_offset.isAnimating && _committing == null) {
+      _settle();
+    }
+  }
+
   double _rubber(double x) {
     const c = AppMotion.rubberBand;
     return x * _width * c / (_width + c * x.abs());
@@ -257,6 +264,7 @@ class _MonthCalendarState extends State<MonthCalendar>
               onHorizontalDragStart: _onDragStart,
               onHorizontalDragUpdate: _onDragUpdate,
               onHorizontalDragEnd: _onDragEnd,
+              onHorizontalDragCancel: _onDragCancel,
               child: ClipRect(
                 child: SizedBox(
                   width: _width,
