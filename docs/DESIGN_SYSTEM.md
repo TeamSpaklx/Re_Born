@@ -289,7 +289,7 @@ Figma "Dark Mode"(`8877:1778`) 시안에서 읽은 값과, 시안에 없는 화�
 | `EmotionFace` | `features/entries/.../emotion_face.dart` | 감정 캐릭터 이미지 7종 |
 | `CharacterAvatar` · `UserAvatar` | `shared/widgets/` | 캐릭터 기반 임시 프로필 · 사용자 사진/기본 캐릭터 |
 | `EmotionPicker`, `EmotionRatioBar` | `emotion_picker.dart` | 기록 작성의 감정 선택(4열×2행), 감정 비율 막대 |
-| `MonthCalendar` | `shared/widgets/month_calendar.dart` | 기록 탭 달력(날짜 아래 마커 28, 미래 날짜 비활성). 격자를 좌우로 밀면(300px/s 이상) 이전·다음 달, 미래 달은 막음. 바뀔 때 민 방향에서 0.25만큼 밀려 들어오며 서서히 나타남(`AppMotion.normal`, 동작 줄이기면 즉시) |
+| `MonthCalendar` | `shared/widgets/month_calendar.dart` | 기록 탭 달력(날짜 아래 마커 28, 미래 날짜 비활성). **넘기기(사진 앱식, 추정 값):** 끄는 동안 격자가 손가락을 1:1로 따라가고 옆 달이 바로 옆에서 딸려 들어옴(페이드 없음). 놓았을 때 폭의 절반 넘게 밀었거나 초당 300px 넘게 튕기면 넘어가고, 아니면 제자리. 둘 다 놓은 속도를 이어 받는 튕김 없는 스프링(`AppMotion.pageSpring`, 감쇠 1.0·응답 0.35초). 넘어가는 순간 햅틱 한 번. 미래 달 쪽은 고무줄 저항(`AppMotion.rubberBand` 0.55). 5주↔6주 달은 미는 만큼 높이가 이어서 바뀜. 화살표·년월 시트로 바꿔도 같은 방향에서 미끄러져 들어옴. 움직이는 중에 다시 잡을 수 있음. 동작 줄이기면 즉시 바뀜 |
 | `TabPageScaffold.pinned` | `shared/widgets/tab_page_scaffold.dart` | 탭 화면에서 스크롤하다 제목 바 바로 아래에 붙는 줄(`pinned` + `pinnedHeight`, 그 아래는 `belowPinned`). 붙는 줄은 화면 배경색을 깔아 뒤로 지나가는 카드를 가림. 기록 탭 목록의 달 머리줄 + 감정 칩에 씀 |
 | `MonthHeader` | `shared/widgets/month_header.dart` | 달 머리줄: 왼쪽 "2026년 11월 ▾"(▾는 Iconsax arrow-right 18을 아래로 돌림), 오른쪽 `<` `>`(각 44). 제목을 누르면 년·월 시트, 다른 달을 볼 때만 화살표 왼쪽에 "오늘" 알약(높이 32, `chip` 배경, 터치 44). 달력과 기록 목록이 같이 씀(추정 디자인) |
 | 날짜·시각 고르기 시트 | `showAppDateTimePickerSheet` (`app_date_time_picker_sheet.dart`) | 시각 선택 시트와 같은 모양에 날짜 휠을 앞에 더함: 날짜(최근 30일, "오늘"·"어제"·"11월 27일 (금)") · 오전/오후 · 시 · 분 + "확인". 미래를 고르면 지금으로 맞춤. 추정 디자인 |
