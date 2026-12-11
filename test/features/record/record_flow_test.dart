@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reborn_app/shared/widgets/segmented_control.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
@@ -54,6 +55,35 @@ void main() {
     await tester.pumpAndSettle();
     return ProviderScope.containerOf(tester.element(find.byType(MainShell)));
   }
+
+  testWidgets('세그먼트를 달력→목록→체크리스트로 바꿔도 선택 알약이 끊기지 않고 미끄러진다', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    final segment = find.byType(SegmentedControl);
+    Rect pill() => tester.getRect(
+      find.descendant(of: segment, matching: find.byType(AnimatedPositioned)),
+    );
+    var from = pill();
+    for (final label in ['목록', '체크리스트', '달력']) {
+      await tester.tap(
+        find.descendant(of: segment, matching: find.text(label)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      final mid = pill();
+      await tester.pumpAndSettle();
+      final to = pill();
+      expect(
+        (mid.left - from.left).abs() > 1 && (mid.left - to.left).abs() > 1,
+        isTrue,
+        reason:
+            '$label: 중간 프레임에 알약이 시작·끝 사이에 있어야 한다 '
+            '(from ${from.left}, mid ${mid.left}, to ${to.left})',
+      );
+      from = to;
+    }
+  });
 
   Future<void> openRecordForm(WidgetTester tester) async {
     await tester.tap(find.text('기록'));
@@ -294,7 +324,7 @@ void main() {
     await tester.tap(find.byKey(const Key('day-2026-10-21')));
     await tester.pumpAndSettle();
     await tester.drag(
-      find.byType(SingleChildScrollView).first,
+      find.byType(CustomScrollView).first,
       const Offset(0, -500),
     );
     await tester.pumpAndSettle();

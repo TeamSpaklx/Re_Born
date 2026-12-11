@@ -6,11 +6,13 @@ import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/data_revision.dart';
 import 'package:reborn_app/app/main_shell.dart';
 import 'package:reborn_app/app/theme/app_colors.dart';
+import 'package:reborn_app/app/theme/app_radii.dart';
 import 'package:reborn_app/core/providers/clock_provider.dart';
 import 'package:reborn_app/features/analysis/data/sample_data.dart';
 import 'package:reborn_app/features/todos/data/in_memory_todos_repository.dart';
 import 'package:reborn_app/features/todos/presentation/todos_providers.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:reborn_app/shared/widgets/swipe_action_row.dart';
 import '../../helpers/fakes.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
@@ -70,6 +72,20 @@ void main() {
     return ProviderScope.containerOf(tester.element(find.byType(MainShell)));
   }
 
+  /// 하단 '추가하기' 버튼을 눌러 키보드 위 입력칸을 연다.
+  Future<void> openComposer(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('todo-add-fab')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('todo-title')), findsOneWidget);
+  }
+
+  /// 입력칸 바깥(어두운 바탕)을 눌러 닫는다.
+  Future<void> closeComposer(WidgetTester tester) async {
+    await tester.tapAt(const Offset(200, 120));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('todo-title')), findsNothing);
+  }
+
   testWidgets('기록 탭 체크리스트 칸: 항목과 완료율이 보이고 "기록하기" 버튼은 숨는다', (tester) async {
     await pumpChecklist(tester);
     final sample = buildSampleData(fixedNow).todos;
@@ -85,10 +101,20 @@ void main() {
   testWidgets('T-15: 항목을 추가하고 체크하면 상태가 저장되고 완료율이 바뀐다', (tester) async {
     final container = await pumpChecklist(tester);
 
+    await openComposer(tester);
     await tester.enterText(find.byKey(const Key('todo-title')), '하은에게 연락하기');
     await tester.tap(find.byKey(const Key('todo-add')));
     await tester.pumpAndSettle();
     expect(find.text('하은에게 연락하기'), findsOneWidget);
+    // 추가해도 입력칸은 비워진 채 남아 이어서 적을 수 있다.
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('todo-title')))
+          .controller!
+          .text,
+      isEmpty,
+    );
+    await closeComposer(tester);
     expect(find.text('1/3 완료'), findsOneWidget);
     expect(find.text('33%'), findsOneWidget);
 
@@ -109,6 +135,7 @@ void main() {
     final before =
         (await container.read(todosRepositoryProvider).list()).length;
 
+    await openComposer(tester);
     await tester.tap(find.byKey(const Key('todo-add')));
     await tester.pumpAndSettle();
 
@@ -119,19 +146,31 @@ void main() {
     );
   });
 
-  testWidgets('빈 칸에서 키보드 완료를 누르면 오류 없이 키보드만 닫힌다', (tester) async {
+  testWidgets('빈 칸에서 키보드 완료를 누르면 오류 없이 입력칸과 키보드가 닫힌다', (tester) async {
     await pumpChecklist(tester);
-    await tester.showKeyboard(find.byKey(const Key('todo-title')));
+    await openComposer(tester);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.text('제목을 입력해 주세요.'), findsNothing);
+    expect(find.byKey(const Key('todo-title')), findsNothing);
     expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('키보드를 내리면 입력칸도 함께 닫힌다', (tester) async {
+    await pumpChecklist(tester);
+    await openComposer(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('todo-title')), findsOneWidget);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('todo-title')), findsNothing);
   });
 
   testWidgets('입력칸을 눌러 키보드가 올라와도 하단 탭 바는 따라 올라오지 않는다', (tester) async {
     await pumpChecklist(tester);
     final before = tester.getRect(find.byType(AppBottomNavBar));
-    await tester.showKeyboard(find.byKey(const Key('todo-title')));
+    await openComposer(tester);
     tester.view.viewInsets = const FakeViewPadding(bottom: 336);
     await tester.pumpAndSettle();
     final navs = find.byType(AppBottomNavBar);
@@ -142,10 +181,27 @@ void main() {
         reason: '키보드 위로 떠오르지 않는다',
       );
     }
-    // 키보드 위 입력칸은 그대로 보인다.
+    // 입력칸은 키보드 바로 위에 붙어 뜬다.
+    final field = tester.getRect(find.byKey(const Key('todo-title')));
+    expect(field.bottom, lessThanOrEqualTo(1400 - 336));
+    expect(field.bottom, greaterThan(1400 - 336 - 40), reason: '키보드 바로 위');
+  });
+
+  testWidgets('체크리스트의 진행 카드와 할 일 행은 완전히 둥근 알약 모서리다', (tester) async {
+    final container = await pumpChecklist(tester);
+    final todo = (await container.read(todosRepositoryProvider).list()).first;
     expect(
-      tester.getRect(find.byKey(const Key('todo-title'))).bottom,
-      lessThanOrEqualTo(1400 - 336),
+      tester
+          .widget<SwipeActionRow>(find.byKey(Key('todo-${todo.id}')))
+          .borderRadius,
+      AppRadii.pillBorderRadius,
+    );
+    final progress = tester.widget<Container>(
+      find.byKey(const Key('checklist-progress')),
+    );
+    expect(
+      (progress.decoration! as BoxDecoration).borderRadius,
+      AppRadii.pillBorderRadius,
     );
   });
 
@@ -174,9 +230,23 @@ void main() {
     );
   });
 
-  testWidgets('입력칸 안의 + 버튼으로 추가하고, 따로 떨어진 "추가" 버튼은 없다', (tester) async {
+  testWidgets('체크리스트에는 입력칸 대신 하단 "추가하기" 버튼이 있고, 누르면 알약 입력칸이 열려 바로 적을 수 있다', (
+    tester,
+  ) async {
     await pumpChecklist(tester);
-    expect(find.text('추가'), findsNothing);
+    expect(find.byKey(const Key('todo-title')), findsNothing);
+    expect(find.text('추가하기'), findsOneWidget);
+    final fab = tester.getRect(find.byKey(const Key('todo-add-fab')));
+    final nav = tester.getRect(find.byType(AppBottomNavBar));
+    expect(fab.bottom, lessThan(nav.top), reason: '탭 바 위에 떠 있다');
+
+    await openComposer(tester);
+    expect(tester.testTextInput.isVisible, isTrue, reason: '열자마자 키보드가 올라온다');
+    final input = tester.widget<TextField>(find.byKey(const Key('todo-title')));
+    expect(
+      (input.decoration!.enabledBorder! as OutlineInputBorder).borderRadius,
+      AppRadii.pillBorderRadius,
+    );
     final field = find.byKey(const Key('todo-title'));
     final add = find.byKey(const Key('todo-add'));
     final fieldBox = tester.getRect(field);
@@ -191,6 +261,7 @@ void main() {
     final container = await pumpChecklist(tester);
 
     // 시각 없이 하나 먼저 추가.
+    await openComposer(tester);
     await tester.enterText(find.byKey(const Key('todo-title')), '물 마시기');
     await tester.tap(find.byKey(const Key('todo-add')));
     await tester.pumpAndSettle();
@@ -235,6 +306,7 @@ void main() {
     );
 
     // 체크하면 알림이 취소되고, 풀면 다시 예약된다.
+    await closeComposer(tester);
     await tester.tap(find.byKey(Key('todo-check-${walk.id}')));
     await tester.pumpAndSettle();
     expect(service.todoReminders.containsKey(walk.id), isFalse);
@@ -245,6 +317,7 @@ void main() {
 
   testWidgets('고른 시각은 칩의 ×로 지울 수 있다', (tester) async {
     await pumpChecklist(tester);
+    await openComposer(tester);
     await tester.tap(find.byKey(const Key('todo-time')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('time-picker-save')));
@@ -264,6 +337,7 @@ void main() {
             notifications: settings.notifications.copyWith(todoReminder: false),
           ),
         );
+    await openComposer(tester);
     await tester.enterText(find.byKey(const Key('todo-title')), '산책하기');
     await tester.tap(find.byKey(const Key('todo-time')));
     await tester.pumpAndSettle();
@@ -332,12 +406,12 @@ void main() {
     await container.read(entriesRepositoryProvider).deleteAll();
     container.read(dataRevisionProvider.notifier).bump();
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('todo-title')), findsOneWidget);
+    expect(find.byKey(const Key('todo-add-fab')), findsOneWidget);
     await tester.tap(find.text('달력'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('체크리스트'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('todo-title')), findsOneWidget);
+    expect(find.byKey(const Key('todo-add-fab')), findsOneWidget);
   });
 
   testWidgets('삭제: 저장이 늦어도 오류 없이 지워진다', (tester) async {
@@ -371,6 +445,7 @@ void main() {
     expect(find.text('완료 1'), findsOneWidget);
     expect(find.text('오늘'), findsNothing);
 
+    await openComposer(tester);
     await tester.enterText(find.byKey(const Key('todo-title')), '산책하기');
     await tester.tap(find.byKey(const Key('todo-add')));
     await tester.pumpAndSettle();
@@ -384,6 +459,7 @@ void main() {
 
   testWidgets('지난 시각을 고르면 내일로 잡혀 "내일" 묶음 맨 위에 온다', (tester) async {
     final container = await pumpChecklist(tester);
+    await openComposer(tester);
     await tester.enterText(find.byKey(const Key('todo-title')), '아침 스트레칭');
     await tester.tap(find.byKey(const Key('todo-time')));
     await tester.pumpAndSettle();
