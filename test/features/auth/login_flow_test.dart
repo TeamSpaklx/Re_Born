@@ -111,6 +111,19 @@ void main() {
       expect(find.textContaining('로그인은 '), findsNothing);
     });
 
+    testWidgets('"둘러보기" 글자는 아래 입력칸·라벨과 같은 왼쪽 44 선에 맞춘다', (tester) async {
+      await pumpLogin(tester);
+      final label = tester.getRect(find.text('둘러보기'));
+      final emailLabel = tester.getRect(find.text('이메일'));
+      expect(label.left, closeTo(44, 0.5));
+      expect(label.left, closeTo(emailLabel.left, 0.5));
+      // 눌리는 영역은 44 높이를 유지한다.
+      expect(
+        tester.getSize(find.byKey(const Key('login-browse'))).height,
+        greaterThanOrEqualTo(44),
+      );
+    });
+
     testWidgets('데모 계정으로 로그인하면 투데이로 가고, 로그인 상태가 기기에 남는다', (tester) async {
       final c = await pumpLogin(tester);
 

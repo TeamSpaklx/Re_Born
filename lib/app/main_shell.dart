@@ -12,7 +12,8 @@ import 'theme/bottom_nav_tokens.dart';
 
 /// 하단 탭 바가 화면 아래에 떠 있는 메인 틀.
 ///
-/// 탭 바는 화면 아래에서 34 위(홈 인디케이터 영역 위)에 고정된다. 각 탭 화면은 스크롤 맨 아래에
+/// 탭 바는 화면 아래에서 34 위(홈 인디케이터 영역 위)에 고정된다. 키보드가 올라와도 따라 올라가지 않고
+/// 키보드 뒤에 가려진다. 각 탭 화면은 스크롤 맨 아래에
 /// [BottomNavTokens.scrollBottomPadding]만큼 여백을 둬서 탭 바에 가려지지 않게 한다.
 class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.navigationShell});
@@ -23,6 +24,8 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
+    // 키보드가 올라오면 몸체가 그만큼 줄어든다. 탭 바는 따라 올라가지 않고 원래 자리(키보드 뒤)에 둔다.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final navBottom = math.max(safeBottom, BottomNavTokens.bottomOffset);
     final navWidth = math.max(
@@ -41,7 +44,7 @@ class MainShell extends StatelessWidget {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: navBottom,
+                bottom: navBottom - keyboard,
                 child: Center(
                   child: AppBottomNavBar(
                     width: navWidth,

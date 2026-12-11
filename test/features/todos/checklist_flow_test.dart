@@ -128,6 +128,27 @@ void main() {
     expect(tester.testTextInput.isVisible, isFalse);
   });
 
+  testWidgets('입력칸을 눌러 키보드가 올라와도 하단 탭 바는 따라 올라오지 않는다', (tester) async {
+    await pumpChecklist(tester);
+    final before = tester.getRect(find.byType(AppBottomNavBar));
+    await tester.showKeyboard(find.byKey(const Key('todo-title')));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pumpAndSettle();
+    final navs = find.byType(AppBottomNavBar);
+    if (navs.evaluate().isNotEmpty) {
+      expect(
+        tester.getRect(navs).top,
+        greaterThanOrEqualTo(before.top),
+        reason: '키보드 위로 떠오르지 않는다',
+      );
+    }
+    // 키보드 위 입력칸은 그대로 보인다.
+    expect(
+      tester.getRect(find.byKey(const Key('todo-title'))).bottom,
+      lessThanOrEqualTo(1400 - 336),
+    );
+  });
+
   testWidgets('T-17: 항목이 없으면 빈 상태 안내가 나온다', (tester) async {
     await pumpChecklist(tester, emptyTodos: true);
     expect(find.text('체크리스트가 비어 있어요'), findsOneWidget);
