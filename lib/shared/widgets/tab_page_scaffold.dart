@@ -79,6 +79,9 @@ class TabPageScaffold extends StatelessWidget {
     // [children]이 새로 만들어져 세그먼트 알약 같은 움직임이 끊기고 스크롤 위치도 처음으로 돌아간다.
     return Scaffold(
       backgroundColor: colors.background,
+      // 탭 화면에는 입력칸이 없다(체크리스트 입력은 키보드 위에 따로 뜬다). 키보드가 올라와도
+      // 탭 바처럼 떠 있는 버튼·내용이 따라 올라오지 않게 한다.
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           CustomScrollView(

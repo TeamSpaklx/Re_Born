@@ -24,8 +24,6 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    // 키보드가 올라오면 몸체가 그만큼 줄어든다. 탭 바는 따라 올라가지 않고 원래 자리(키보드 뒤)에 둔다.
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final navBottom = math.max(safeBottom, BottomNavTokens.bottomOffset);
     final navWidth = math.max(
@@ -36,6 +34,9 @@ class MainShell extends StatelessWidget {
     return FeedbackArrivalToaster(
       child: Scaffold(
         backgroundColor: colors.background,
+        // 바깥 틀은 키보드에 맞춰 줄이지 않는다. 탭 바는 원래 자리(키보드 뒤)에 남고, 입력칸이 있는 화면은
+        // 각자의 Scaffold가 키보드만큼 줄인다.
+        resizeToAvoidBottomInset: false,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -44,7 +45,7 @@ class MainShell extends StatelessWidget {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: navBottom - keyboard,
+                bottom: navBottom,
                 child: Center(
                   child: AppBottomNavBar(
                     width: navWidth,

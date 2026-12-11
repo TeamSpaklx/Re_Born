@@ -170,6 +170,7 @@ void main() {
   testWidgets('입력칸을 눌러 키보드가 올라와도 하단 탭 바는 따라 올라오지 않는다', (tester) async {
     await pumpChecklist(tester);
     final before = tester.getRect(find.byType(AppBottomNavBar));
+    final fabBefore = tester.getRect(find.byKey(const Key('todo-add-fab')));
     await openComposer(tester);
     tester.view.viewInsets = const FakeViewPadding(bottom: 336);
     await tester.pumpAndSettle();
@@ -181,13 +182,18 @@ void main() {
         reason: '키보드 위로 떠오르지 않는다',
       );
     }
+    expect(
+      tester.getRect(find.byKey(const Key('todo-add-fab'))).top,
+      fabBefore.top,
+      reason: '뒤의 추가하기 버튼도 키보드를 따라 올라오지 않는다',
+    );
     // 입력칸은 키보드 바로 위에 붙어 뜬다.
     final field = tester.getRect(find.byKey(const Key('todo-title')));
     expect(field.bottom, lessThanOrEqualTo(1400 - 336));
     expect(field.bottom, greaterThan(1400 - 336 - 40), reason: '키보드 바로 위');
   });
 
-  testWidgets('체크리스트의 진행 카드와 할 일 행은 완전히 둥근 알약 모서리다', (tester) async {
+  testWidgets('체크리스트 할 일 행은 완전히 둥근 알약, 진행 카드는 일반 카드 모서리다', (tester) async {
     final container = await pumpChecklist(tester);
     final todo = (await container.read(todosRepositoryProvider).list()).first;
     expect(
@@ -201,7 +207,8 @@ void main() {
     );
     expect(
       (progress.decoration! as BoxDecoration).borderRadius,
-      AppRadii.pillBorderRadius,
+      AppRadii.cardBorderRadius,
+      reason: '진행 카드는 일반 카드 모서리(완전 둥글게 하지 않음)',
     );
   });
 

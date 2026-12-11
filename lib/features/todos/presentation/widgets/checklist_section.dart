@@ -183,13 +183,10 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
         const SizedBox(height: AppSpacing.space12),
         Container(
           key: const Key('checklist-progress'),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.space24,
-            vertical: AppSpacing.space16,
-          ),
+          padding: const EdgeInsets.all(AppSpacing.space16),
           decoration: BoxDecoration(
             color: colors.cardWhite,
-            borderRadius: AppRadii.pillBorderRadius,
+            borderRadius: AppRadii.cardBorderRadius,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
