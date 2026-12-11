@@ -156,15 +156,21 @@ void main() {
     expect(tester.testTextInput.isVisible, isFalse);
   });
 
-  testWidgets('키보드를 내리면 입력칸도 함께 닫힌다', (tester) async {
-    await pumpChecklist(tester);
+  testWidgets('화면 키보드가 내려가도(하드웨어 키보드 등) 입력칸은 열려 있어 이어서 추가할 수 있다', (
+    tester,
+  ) async {
+    final container = await pumpChecklist(tester);
     await openComposer(tester);
     tester.view.viewInsets = const FakeViewPadding(bottom: 336);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('todo-title')), findsOneWidget);
     tester.view.viewInsets = FakeViewPadding.zero;
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('todo-title')), findsNothing);
+    expect(find.byKey(const Key('todo-title')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('todo-title')), '걷기');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    final todos = await container.read(todosRepositoryProvider).list();
+    expect(todos.any((t) => t.title == '걷기'), isTrue);
   });
 
   testWidgets('입력칸을 눌러 키보드가 올라와도 하단 탭 바는 따라 올라오지 않는다', (tester) async {

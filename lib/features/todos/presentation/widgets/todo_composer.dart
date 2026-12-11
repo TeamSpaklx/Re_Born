@@ -22,7 +22,8 @@ import '../todos_providers.dart';
 
 /// 체크리스트 하단 '추가하기'를 누르면 화면이 살짝 어두워지고 키보드 바로 위에 알약 입력칸이 뜬다
 /// (안에 시계·+ 버튼, 시각을 고르면 위에 칩). +나 키보드 완료로 추가하면 칸이 비워진 채 남아 이어서 적을 수 있고,
-/// 빈 칸에서 완료를 누르거나, 바깥을 누르거나, 키보드를 내리면 닫힌다.
+/// 빈 칸에서 완료를 누르거나 바깥을 누르면(안드로이드는 뒤로 가기도) 닫힌다. 하드웨어 키보드로 화면 키보드가
+/// 내려가도 열려 있다.
 Future<void> showTodoComposer(BuildContext context) {
   return showGeneralDialog<void>(
     context: context,
@@ -78,8 +79,6 @@ class _TodoComposerState extends ConsumerState<_TodoComposer> {
   /// 시계 버튼으로 고른 시각(선택). 추가하면 비운다.
   DateTime? _remindAt;
 
-  /// 키보드가 한 번 올라온 뒤 다시 내려가면 닫는다.
-  bool _keyboardShown = false;
   bool _closing = false;
 
   @override
@@ -118,13 +117,6 @@ class _TodoComposerState extends ConsumerState<_TodoComposer> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    if (keyboard > 0) {
-      _keyboardShown = true;
-    } else if (_keyboardShown && !_closing) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _close();
-      });
-    }
     final today = ref.watch(clockProvider)();
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     // 입력칸(TextField)은 Material 조상이 필요하다. 바탕은 투명이라 보이는 것은 없다(시트와 같은 방식).
