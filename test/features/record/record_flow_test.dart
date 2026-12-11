@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/main_shell.dart';
+import 'package:reborn_app/app/router.dart';
 import 'package:reborn_app/core/providers/clock_provider.dart';
 import 'package:reborn_app/features/ai_comment/data/fake_ai_comment_service.dart';
 import 'package:reborn_app/features/entries/models/emotion.dart';
@@ -12,6 +14,7 @@ import 'package:reborn_app/features/record/presentation/record_form_screen.dart'
 import 'package:reborn_app/features/record/presentation/record_result_screen.dart';
 import 'package:reborn_app/features/settings/presentation/settings_providers.dart';
 import 'package:reborn_app/features/todos/models/todo.dart';
+import 'package:reborn_app/shared/widgets/app_card.dart';
 import 'package:reborn_app/shared/widgets/choice_chip_button.dart';
 import 'package:reborn_app/shared/widgets/cta_button.dart';
 import 'package:reborn_app/shared/widgets/page_scaffold.dart';
@@ -372,6 +375,72 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RecordResultScreen), findsNothing);
     expect(find.textContaining('하은이가 노트를'), findsOneWidget);
+  });
+
+  testWidgets('결과 화면: 고른 영향 요인과 쓴 일기가 감정 카드 아래에 보인다', (tester) async {
+    await pumpApp(tester);
+    await openRecordForm(tester);
+    await fillNewRecord(tester, '과제가 많아 지쳤다', factors: const ['공부', '학교']);
+    await tapSave(tester);
+
+    final factors = find.byKey(const Key('result-factors'));
+    expect(factors, findsOneWidget);
+    expect(
+      find.descendant(of: factors, matching: find.textContaining('공부')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: factors, matching: find.textContaining('학교')),
+      findsOneWidget,
+    );
+    final diary = find.byKey(const Key('result-diary'));
+    expect(diary, findsOneWidget);
+    expect(
+      find.descendant(of: diary, matching: find.text('과제가 많아 지쳤다')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: diary, matching: find.text('일기')),
+      findsOneWidget,
+    );
+    // 감정 카드 → 요인 → 일기 → AI 코멘트 순서.
+    final emotionBottom = tester
+        .getBottomLeft(find.byKey(const Key('result-level')))
+        .dy;
+    expect(tester.getTopLeft(factors).dy, greaterThan(emotionBottom));
+    expect(
+      tester.getTopLeft(diary).dy,
+      greaterThan(tester.getBottomLeft(factors).dy),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('ai-comment'))).dy,
+      greaterThan(tester.getBottomLeft(diary).dy),
+    );
+  });
+
+  testWidgets('상세 화면: 일기는 제목이 붙은 카드 프레임 안에 보인다', (tester) async {
+    final container = await pumpApp(tester);
+    final entry =
+        (await container.read(entriesRepositoryProvider).list()).first;
+    GoRouter.of(
+      tester.element(find.byType(MainShell)),
+    ).push(AppRoutes.recordDetail(entry.id));
+    await tester.pumpAndSettle();
+
+    final diary = find.byKey(const Key('detail-diary'));
+    expect(diary, findsOneWidget);
+    expect(
+      find.descendant(of: diary, matching: find.text(entry.body)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: diary, matching: find.text('일기')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: diary, matching: find.byType(AppCard)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('결과 화면: AI 제안을 체크리스트에 담으면 "담았어요"로 바뀐다', (tester) async {

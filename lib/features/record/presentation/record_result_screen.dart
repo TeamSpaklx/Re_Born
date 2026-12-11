@@ -15,7 +15,9 @@ import '../../../shared/widgets/success_burst.dart';
 import '../../ai_comment/presentation/ai_feedback_card.dart';
 import '../../entries/models/intensity_level.dart';
 import '../../entries/presentation/entries_providers.dart';
+import '../../entries/presentation/widgets/diary_card.dart';
 import '../../entries/presentation/widgets/emotion_face.dart';
+import '../../entries/presentation/widgets/factor_pills.dart';
 
 /// 일기를 저장한 직후 화면: 고른 감정·강도 요약과 AI 코멘트(받는 중 → 도착), 행동 제안.
 /// 제안은 바로 체크리스트에 담을 수 있다. "확인"을 누르면 원래 탭으로 돌아간다.
@@ -147,6 +149,23 @@ class _RecordResultScreenState extends ConsumerState<RecordResultScreen>
                 ),
               ),
             ),
+            if (entry.factors.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.space12),
+              _rise(
+                0.35,
+                FactorPills(
+                  key: const Key('result-factors'),
+                  labels: entry.factors,
+                ),
+              ),
+            ],
+            if (entry.body.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.space16),
+              _rise(
+                0.4,
+                DiaryCard(key: const Key('result-diary'), body: entry.body),
+              ),
+            ],
             const SizedBox(height: AppSpacing.space16),
             _rise(0.5, AiFeedbackCard(entry: entry)),
           ],
