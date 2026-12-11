@@ -30,6 +30,19 @@ int todoNotificationId(String todoId) {
 /// [todoNotificationId] 범위(0x50000000~0x7FFFFFFF)의 알림 id인지. 남은 할 일 알림만 골라 지울 때 쓴다.
 bool isTodoNotificationId(int id) => id >= 0x50000000 && id <= 0x7fffffff;
 
+/// 할 일 알림 제목 후보. 본문에는 할 일 이름이 들어간다.
+const todoReminderTitles = [
+  '할 일 시간이에요',
+  '약속한 시간이 됐어요',
+  '지금 하기로 한 일이 있어요',
+  '이제 시작해 볼까요?',
+  '잊지 않으셨죠?',
+];
+
+/// 할 일 [todoId]의 알림 제목. id로 고르므로 같은 할 일은 다시 예약해도 같은 문구다.
+String todoReminderTitle(String todoId) =>
+    todoReminderTitles[todoNotificationId(todoId) % todoReminderTitles.length];
+
 /// 알림을 눌렀을 때 열 일기를 알려 주는 payload.
 String aiCommentPayload(String entryId) => 'entry:$entryId';
 
@@ -331,7 +344,7 @@ class LocalNotificationService implements NotificationService {
     if (!when.isAfter(tz.TZDateTime.now(tz.local))) return;
     await _plugin.zonedSchedule(
       id: todoNotificationId(todoId),
-      title: '할 일 시간이에요',
+      title: todoReminderTitle(todoId),
       body: title,
       scheduledDate: when,
       notificationDetails: _todoDetails,
