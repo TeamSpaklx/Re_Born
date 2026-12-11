@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reborn_app/app/theme/app_colors.dart';
 import 'package:reborn_app/shared/widgets/segmented_control.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reborn_app/app/app.dart';
@@ -315,6 +316,32 @@ void main() {
       find.byType(EntryCard, skipOffstage: false),
       findsNWidgets(october.length),
     );
+  });
+
+  testWidgets('목록: 고른 감정 칩은 핑크가 아니라 회색이다', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('목록'));
+    await tester.pumpAndSettle();
+
+    Color fillOf(String key) {
+      final box = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return (box.decoration! as BoxDecoration).color!;
+    }
+
+    expect(fillOf('emotion-filter-all'), AppColors.light.ctaSecondary);
+    await tester.tap(find.byKey(const Key('emotion-filter-sadness')));
+    await tester.pumpAndSettle();
+    expect(fillOf('emotion-filter-sadness'), AppColors.light.ctaSecondary);
+    expect(fillOf('emotion-filter-all'), AppColors.light.cardWhite);
   });
 
   /// 기록 탭 달력에서 10월 21일을 고르고 그날 카드까지 내려 첫 카드를 왼쪽으로 민다.
