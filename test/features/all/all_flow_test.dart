@@ -140,12 +140,15 @@ void main() {
 
     await tester.tap(find.byKey(const Key('comment-tone')));
     await tester.pumpAndSettle();
+    expect(find.text('차분하게'), findsOneWidget);
+    expect(find.text('짧고 담담한 말투'), findsOneWidget);
+    expect(find.text('담백하게'), findsNothing);
     await tester.tap(find.byKey(const Key('comment-tone-plain')));
     await tester.pumpAndSettle();
 
     final settings = await container.read(settingsRepositoryProvider).get();
     expect(settings.commentTone, CommentTone.plain);
-    expect(find.text('담백하게'), findsOneWidget);
+    expect(find.text('차분하게'), findsOneWidget);
   });
 
   testWidgets('F-11: 기록 전체 삭제는 확인 후 일기와 체크리스트를 모두 지운다', (tester) async {

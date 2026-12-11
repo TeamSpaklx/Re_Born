@@ -138,7 +138,7 @@ abstract interface class AiCommentService {
   Future<AiFeedback> analyze(Entry entry, {required CommentTone tone});
 }
 class AiFeedback { String comment; List<String> suggestions; DateTime createdAt; }
-enum CommentTone { warm /* 다정하게 */, plain /* 담백하게 */ }
+enum CommentTone { warm /* 다정하게 */, plain /* 차분하게 */ }
 ```
 
 - **교체 지점:** `lib/app/data_providers.dart`의 `aiCommentServiceProvider`. 지금은 `FakeAiCommentService`(감정 방향 × 강도 구간 × 말투로 앱 안 문장 풀에서 고름, 0.8초 지연, 제안 10개)입니다. 백엔드 API가 나오면 그 API를 부르는 구현으로 한 줄 바꿉니다. **외부 AI API 키는 앱에 넣지 않습니다.**

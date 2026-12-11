@@ -17,7 +17,7 @@ class AiFeedback {
 /// AI 코멘트 말투. 마이 탭에서 고르고, 백엔드 API에 그대로 넘긴다.
 enum CommentTone {
   warm('다정하게', '공감하고 다독이는 말투'),
-  plain('담백하게', '짧고 차분한 말투');
+  plain('차분하게', '짧고 담담한 말투');
 
   const CommentTone(this.label, this.description);
 
