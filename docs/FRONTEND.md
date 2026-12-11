@@ -37,7 +37,7 @@ test/features/<기능>/   lib과 같은 구조
 
 **프로필 사진:** 전체 탭 프로필 행 → 프로필 편집 시트(사진 + 닉네임). 사진(연필)을 누르면 사진 찍기·앨범에서 선택·기본 캐릭터로 되돌리기 시트. 사진 경로는 `AppSettings.profileImagePath`에 메모리로만 저장되어 앱을 다시 켜면 기본 캐릭터로 돌아갑니다(백엔드가 스토리지 연결 시 교체). 사진이 없으면 인물·사용자 모두 감정 캐릭터 7종 중 고정 배정된 하나가 임시 프로필입니다.
 
-**알림 권한·리마인드:** `NotificationService`(`core/platform/notification_service.dart`). 가입 마지막 "알림 켜기"와 알림 설정의 리마인드 토글이 OS 권한을 요청하고, 허용되면 매일 정해진 시각(기본 21:00)에 로컬 알림을 예약합니다. 시각은 알림 설정의 "알림 시간"에서 휠(`showAppTimePickerSheet`)로 시·분까지 자유롭게 고릅니다(`reminderTime` "HH:mm"). 거부되면 토글이 켜지지 않고 안내만 나옵니다. 설정이 메모리 저장이라 앱을 켤 때 `syncReminder()`가 저장된 설정대로 예약을 맞춥니다(켜져 있지 않으면 남은 예약 취소). 알림 문구에는 기록 내용이 들어가지 않습니다.
+**알림 권한·리마인드:** `NotificationService`(`core/platform/notification_service.dart`). 가입 마지막 "알림 켜기"와 알림 설정의 리마인드 토글이 OS 권한을 요청하고, 허용되면 매일 정해진 시각(기본 21:00)에 로컬 알림을 예약합니다. 시각은 알림 설정의 "알림 시간"에서 휠(`showAppTimePickerSheet`)로 시·분까지 자유롭게 고릅니다(`reminderTime` "HH:mm"). 거부되면 토글이 켜지지 않고 안내만 나옵니다. 체크리스트 할 일에 시각(`Todo.remindAt`)을 정하면 `scheduleTodoReminder`로 그 시각에 한 번 알리고(문구는 할 일 제목), 완료·삭제·시각 지우기·'체크리스트 시간 알림' 끄기 때 취소합니다(`TodoActions._syncReminder`). 설정이 메모리 저장이라 앱을 켤 때 `syncReminder()`가 저장된 설정대로 예약을 맞춥니다(켜져 있지 않으면 남은 예약 취소). 알림 문구에는 기록 내용이 들어가지 않습니다.
 
 **AI 코멘트 도착 기기 알림 (F-10, 로컬 알림):** 코멘트가 도착했을 때 앱이 앞에 있으면 지금처럼 토스트("AI 코멘트가 도착했어요 · 보기")만, 앱이 뒤에 있으면(`appInForegroundProvider`) `showAiCommentNotification`으로 기기 알림을 띄웁니다(`RecordActions._notifyDevice`). AI 코멘트 알림 설정이 꺼져 있거나 OS 권한이 없으면 보내지 않고 앱 안 목록으로만 봅니다. 문구는 일반 문구("AI 코멘트가 도착했어요" / "방금 남긴 기록에 코멘트를 달았어요. 눌러서 읽어 보세요.")이고, 같은 일기는 같은 알림 id라 다시 오면 바뀝니다. 알림을 누르면 `NotificationTapRouter`가 그 일기 상세(`/record/:id`)를 엽니다(앱이 꺼져 있다가 켜진 경우는 스플래시가 다음 화면으로 넘어간 뒤). AI 코멘트 알림을 켤 때 권한을 묻고, 거부되면 설정은 켜 둔 채 "앱 안에서만 알려 드려요"라고 안내합니다. 디버그 빌드의 알림 설정에 "10초 뒤 AI 코멘트 알림 (개발용)"이 있습니다. 앱이 완전히 꺼져 있을 때 오는 서버 푸시는 없습니다(서버 없음, Firebase 금지). **기록 완료 기기 알림은 두지 않습니다**(2026-12-05 결정: 사용자가 방금 앱 안에서 한 일이고 결과 화면이 이미 보여 주므로 알림 소음만 늘어남).
 
@@ -172,7 +172,7 @@ abstract interface class HomeRepository {
 | 인터페이스 (파일) | 테이블 | 하는 일 |
 |---|---|---|
 | `EntriesRepository` (`lib/features/entries/data/entries_repository.dart`) | `entries` (+ `ai_feedback`) | 일기 목록·조회·추가(pending, 고른 기록 시각·`factors`)·수정(분석 결과·AI 코멘트 포함)·삭제 |
-| `TodosRepository` (`lib/features/todos/data/todos_repository.dart`) | `todos` | 체크리스트 목록·추가(`entryId`)·수정(완료·제목)·삭제 |
+| `TodosRepository` (`lib/features/todos/data/todos_repository.dart`) | `todos` | 체크리스트 목록·추가(`entryId`, `remindAt`)·수정(완료·제목·시각)·삭제 |
 | `SettingsRepository` (`lib/features/settings/data/settings_repository.dart`) | `profiles` | 닉네임·사진·알림 설정·AI 코멘트 말투 |
 | `AiCommentService` (`lib/features/ai_comment/data/ai_comment_service.dart`) | (백엔드 API) | 일기 → 코멘트·행동 제안 |
 
