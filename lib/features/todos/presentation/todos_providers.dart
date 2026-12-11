@@ -92,6 +92,14 @@ class TodoActions {
     }
   }
 
+  /// 지금 저장소의 할 일 알림을 모두 취소한다. 둘러보기↔로그인으로 저장소가 바뀌기 전이나
+  /// 기록·계정을 지울 때 쓴다(바뀐 뒤에는 떠난 쪽 할 일을 찾을 수 없어 알림이 남는다).
+  Future<void> cancelAllReminders() async {
+    for (final todo in await _ref.read(todosRepositoryProvider).list()) {
+      await _cancel(todo.id);
+    }
+  }
+
   /// 시각이 있고, 아직 안 했고, 시각이 앞으로이고, 알림 설정이 켜져 있고, 권한이 있으면 예약. 아니면 취소.
   /// 알림은 덤이라 실패해도 저장 흐름은 그대로 둔다.
   Future<void> _syncReminder(Todo todo) async {

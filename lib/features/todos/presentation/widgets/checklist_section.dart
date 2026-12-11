@@ -108,8 +108,9 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
         current = current.copyWith(title: result.title.trim());
       }
       if (result.remindAt != todo.remindAt) {
-        await actions.setRemindAt(current, result.remindAt);
+        // 권한을 먼저 받아야 저장하면서 바로 예약된다(나중에 받으면 예약이 빠진다).
         if (result.remindAt != null) await _ensurePermission();
+        await actions.setRemindAt(current, result.remindAt);
       }
     } catch (error, stack) {
       ref.read(appErrorLogProvider).record(error, stack, where: 'rename-todo');

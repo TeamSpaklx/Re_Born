@@ -87,11 +87,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   /// 로그인 없이 빈 상태로 앱을 둘러본다.
-  void _browse() {
+  Future<void> _browse() async {
     if (_busy) return;
     FocusScope.of(context).unfocus();
-    ref.read(authActionsProvider).browseAsGuest();
-    goHomeAfterAuth(GoRouter.of(context), ref);
+    final router = GoRouter.of(context);
+    await ref.read(authActionsProvider).browseAsGuest();
+    if (!mounted) return;
+    goHomeAfterAuth(router, ref);
   }
 
   @override

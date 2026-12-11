@@ -249,10 +249,7 @@ class SettingsActions {
   /// 체크리스트도 기록 탭 안에 있고, AI 제안에서 담은 할 일은 일기 내용으로 만든 것이라 함께 지운다
   /// (계정 삭제와 같은 범위, 프로필·설정은 남는다).
   Future<void> deleteAllRecords() async {
-    final notifications = _ref.read(notificationServiceProvider);
-    for (final todo in await _ref.read(todosRepositoryProvider).list()) {
-      await notifications.cancelTodoReminder(todo.id);
-    }
+    await _ref.read(todoActionsProvider).cancelAllReminders();
     await _ref.read(entriesRepositoryProvider).deleteAll();
     await _ref.read(todosRepositoryProvider).deleteAll();
     _ref.read(dataRevisionProvider.notifier).bump();

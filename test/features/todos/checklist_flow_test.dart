@@ -409,6 +409,27 @@ void main() {
     expect(service.todoReminders[todo.id]?.at, DateTime(2026, 10, 22, 13));
   });
 
+  testWidgets('권한을 아직 안 받았어도 고치기 시트에서 시각을 정하면 권한을 받은 뒤 알림이 예약된다', (
+    tester,
+  ) async {
+    final container = await pumpChecklist(tester);
+    expect(service.permissionRequests, 0);
+    final todo = (await container.read(todosRepositoryProvider).list())
+        .firstWhere((t) => !t.done);
+    await swipeOpen(tester, todo.id);
+    await tester.tap(find.byKey(Key('todo-edit-${todo.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('todo-edit-time')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('time-picker-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('todo-edit-save')));
+    await tester.pumpAndSettle();
+
+    expect(service.permissionRequests, 1);
+    expect(service.todoReminders[todo.id]?.at, DateTime(2026, 10, 22, 13));
+  });
+
   testWidgets('밀어서 수정을 누르면 제목을 고칠 수 있고, 빈 제목은 저장되지 않는다', (tester) async {
     final container = await pumpChecklist(tester);
     final todo = (await container.read(todosRepositoryProvider).list())
