@@ -5,6 +5,7 @@ import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/router.dart';
 import 'package:reborn_app/core/providers/clock_provider.dart';
+import 'package:reborn_app/features/auth/data/in_memory_auth_repository.dart';
 import 'package:reborn_app/features/entries/data/in_memory_entries_repository.dart';
 import 'package:reborn_app/features/record/presentation/record_detail_screen.dart';
 import 'package:reborn_app/features/notifications/models/app_notification.dart';
@@ -29,6 +30,7 @@ void main() {
     WidgetTester tester,
     String location, {
     bool noEntries = false,
+    bool signedIn = true,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(402, 1000);
@@ -39,6 +41,11 @@ void main() {
           clockProvider.overrideWithValue(() => fixedNow),
           notificationServiceProvider.overrideWithValue(service),
           initialLocationProvider.overrideWithValue(location),
+          authRepositoryProvider.overrideWithValue(
+            InMemoryAuthRepository(
+              signedInEmail: signedIn ? InMemoryAuthRepository.demoEmail : null,
+            ),
+          ),
           if (noEntries)
             entriesRepositoryProvider.overrideWithValue(
               InMemoryEntriesRepository(),
@@ -112,6 +119,57 @@ void main() {
     await tester.tap(find.byKey(const Key('notification-settings')));
     await tester.pumpAndSettle();
     expect(find.byType(NotificationSettingsScreen), findsOneWidget);
+  });
+
+  Future<String> idWithFeedback(ProviderContainer c) async {
+    final entries = await c.read(entriesRepositoryProvider).list();
+    return entries.firstWhere((e) => e.feedback != null).id;
+  }
+
+  testWidgets('기기 알림을 누르면 그 일기 상세가 열린다', (tester) async {
+    final c = await pumpAt(tester, AppRoutes.today);
+    final id = await idWithFeedback(c);
+    service.openedController.add(id);
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordDetailScreen), findsOneWidget);
+    expect(find.byKey(const Key('entry-score')), findsOneWidget);
+  });
+
+  testWidgets('이미 열려 있는 일기의 알림을 누르면 상세를 하나 더 쌓지 않는다', (tester) async {
+    final c = await pumpAt(tester, AppRoutes.today);
+    final id = await idWithFeedback(c);
+    service.openedController.add(id);
+    await tester.pumpAndSettle();
+    service.openedController.add(id);
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(RecordDetailScreen, skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('알림으로 앱이 켜졌으면 첫 화면 뒤 그 일기 상세가 열린다', (tester) async {
+    final probe = ProviderContainer(
+      overrides: [clockProvider.overrideWithValue(() => fixedNow)],
+    );
+    addTearDown(probe.dispose);
+    service.launchId = await idWithFeedback(probe);
+    await pumpAt(tester, AppRoutes.today);
+    expect(find.byType(RecordDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('로그아웃 상태에서 기기 알림을 누르면 일기를 열지 않는다', (tester) async {
+    final c = await pumpAt(tester, AppRoutes.login, signedIn: false);
+    service.openedController.add(await idWithFeedback(c));
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordDetailScreen), findsNothing);
+  });
+
+  testWidgets('없는 일기 알림을 누르면 상세의 찾을 수 없음 상태가 나온다', (tester) async {
+    await pumpAt(tester, AppRoutes.today);
+    service.openedController.add('missing');
+    await tester.pumpAndSettle();
+    expect(find.text('기록을 찾을 수 없어요'), findsOneWidget);
   });
 
   testWidgets('알림을 누르면 그 일기 상세가 열리고 읽음 처리되어 점이 사라진다', (tester) async {
@@ -201,6 +259,66 @@ void main() {
           )).notifications.copyWith(aiComment: false),
         );
     expect(await c.read(notificationsProvider.future), isEmpty);
+  });
+
+  testWidgets('AI 코멘트 알림을 켜면 권한을 묻고, 거부되면 앱 안에서만 알린다고 안내한다', (tester) async {
+    service = FakeNotificationService(allowed: false);
+    final c = await pumpAt(tester, AppRoutes.notificationSettings);
+    final toggle = find
+        .descendant(
+          of: find.byKey(const Key('notify-ai-comment')),
+          matching: find.byType(GestureDetector),
+        )
+        .first;
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(service.permissionRequests, 0, reason: '끌 때는 묻지 않는다');
+    await tester.tap(toggle);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(service.permissionRequests, 1);
+    expect(find.text('기기 알림 권한이 꺼져 있어 앱 안에서만 알려 드려요.'), findsOneWidget);
+    final settings = await c.read(settingsRepositoryProvider).get();
+    expect(settings.notifications.aiComment, isTrue);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('개발용: 10초 뒤 AI 코멘트 알림은 코멘트가 달린 가장 최근 일기로 예약한다', (tester) async {
+    final c = await pumpAt(tester, AppRoutes.notificationSettings);
+    final entries = await c.read(entriesRepositoryProvider).list();
+    final latest =
+        (entries.where((e) => e.feedback != null).toList()..sort(
+              (a, b) => b.feedback!.createdAt.compareTo(a.feedback!.createdAt),
+            ))
+            .first;
+    await tester.tap(find.byKey(const Key('notify-test-ai-comment')));
+    await tester.pump();
+    await tester.pump();
+    expect(service.aiCommentNotifications, [
+      (entryId: latest.id, delay: const Duration(seconds: 10)),
+    ]);
+    expect(find.text('10초 안에 홈 화면으로 나가 보세요.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('개발용: 코멘트가 달린 기록이 없으면 보내지 않고 안내한다', (tester) async {
+    await pumpAt(tester, AppRoutes.notificationSettings, noEntries: true);
+    await tester.tap(find.byKey(const Key('notify-test-ai-comment')));
+    await tester.pump();
+    await tester.pump();
+    expect(service.aiCommentNotifications, isEmpty);
+    expect(find.text('코멘트가 달린 기록이 없어요.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('알림 설정 안내 문구가 기기 알림 동작을 설명한다', (tester) async {
+    await pumpAt(tester, AppRoutes.notificationSettings);
+    expect(
+      find.text(
+        'AI 코멘트는 앱을 보고 있지 않을 때 기기 알림으로도 알려 드려요. 앱이 꺼져 있을 때 오는 알림은 준비 중이에요.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('디버그 테스트 알림: 바로·10초 뒤 항목이 권한을 확인하고 알림을 요청한다', (tester) async {

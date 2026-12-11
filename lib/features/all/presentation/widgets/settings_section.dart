@@ -5,9 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
 import '../../../../app/theme/app_assets.dart';
-import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_dialogs.dart';
 import '../../../../shared/widgets/settings_group.dart';
@@ -21,7 +19,7 @@ import '../../../settings/presentation/settings_providers.dart';
 /// - 앱 사용: 알림, 알림 설정, 화면 모드(기기 설정 / 라이트 / 다크), 앱 잠금
 /// - AI 코멘트: 말투(다정하게 / 담백하게)
 /// - 계정: 로그아웃, 기록 전체 삭제(확인 팝업), 계정 삭제(재인증 화면)
-/// 맨 아래에 의료 서비스 아님 안내.
+/// 의료·상담 서비스 아님 안내는 기록 저장 때 위기 안내 시트에만 둔다(2026-12-05 사용자 요청으로 마이 탭에서 뺌).
 class SettingsSection extends ConsumerWidget {
   const SettingsSection({super.key});
 
@@ -108,7 +106,6 @@ class SettingsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
     final unread = ref.watch(unreadNotificationCountProvider);
     final tone =
         ref.watch(settingsProvider).value?.commentTone ?? CommentTone.warm;
@@ -121,7 +118,7 @@ class SettingsSection extends ConsumerWidget {
           children: [
             SettingsRow.link(
               key: const Key('open-notifications'),
-              iconAsset: AppAssets.ixNotification,
+              iconAsset: AppAssets.phBellBold,
               title: '알림',
               trailingText: unread > 0 ? '$unread개 안 읽음' : null,
               trailingEmphasis: true,
@@ -129,13 +126,13 @@ class SettingsSection extends ConsumerWidget {
             ),
             SettingsRow.link(
               key: const Key('open-notification-settings'),
-              iconAsset: AppAssets.ixSetting,
+              iconAsset: AppAssets.phGearSixBold,
               title: '알림 설정',
               onTap: () => context.push(AppRoutes.notificationSettings),
             ),
             SettingsRow.link(
               key: const Key('theme-mode'),
-              iconAsset: AppAssets.ixMoon,
+              iconAsset: AppAssets.phMoonBold,
               title: '화면 모드',
               trailingText: ref.watch(themeModeProvider).label,
               onTap: () => _pickThemeMode(context, ref),
@@ -149,7 +146,7 @@ class SettingsSection extends ConsumerWidget {
           children: [
             SettingsRow.link(
               key: const Key('comment-tone'),
-              iconAsset: AppAssets.ixMessageText,
+              iconAsset: AppAssets.phChatCenteredTextBold,
               title: '코멘트 말투',
               trailingText: tone.label,
               onTap: () => _pickTone(context, ref, tone),
@@ -162,19 +159,19 @@ class SettingsSection extends ConsumerWidget {
           children: [
             SettingsRow.link(
               key: const Key('logout'),
-              iconAsset: AppAssets.ixLogout,
+              iconAsset: AppAssets.phSignOutBold,
               title: '로그아웃',
               onTap: () => _logout(context, ref),
             ),
             SettingsRow.destructive(
               key: const Key('delete-records'),
-              iconAsset: AppAssets.trash,
+              iconAsset: AppAssets.phTrashBold,
               title: '기록 전체 삭제',
               onTap: () => _deleteRecords(context, ref),
             ),
             SettingsRow.destructive(
               key: const Key('delete-account'),
-              iconAsset: AppAssets.ixProfileDelete,
+              iconAsset: AppAssets.phUserMinusBold,
               title: '계정 삭제',
               onTap: () => context.push(AppRoutes.accountDelete),
             ),
@@ -193,11 +190,6 @@ class SettingsSection extends ConsumerWidget {
             ],
           ),
         ],
-        const SizedBox(height: AppSpacing.space16),
-        Text(
-          '리본은 의료·상담 서비스가 아니에요. 힘든 마음이 계속되면 가까운 사람이나 전문 기관의 도움을 받아 보세요.',
-          style: AppTextStyles.caption.copyWith(color: colors.textSecondary),
-        ),
       ],
     );
   }
@@ -232,7 +224,7 @@ class _AppLockRow extends ConsumerWidget {
     final label = ref.watch(deviceAuthKindProvider).value?.label ?? '';
     return SettingsRow.toggle(
       key: const Key('app-lock'),
-      iconAsset: AppAssets.ixLock,
+      iconAsset: AppAssets.phLockBold,
       title: label.isEmpty ? '앱 잠금' : '앱 잠금 ($label)',
       value: enabled,
       onChanged: (v) => _toggle(context, ref, v),

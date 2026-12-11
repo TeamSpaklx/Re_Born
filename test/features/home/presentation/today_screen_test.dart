@@ -40,6 +40,7 @@ import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:reborn_app/shared/widgets/centered_line.dart';
 
 import '../../../helpers/load_fonts.dart';
+import '../../../helpers/fakes.dart';
 
 /// 처음에는 실패하고 다시 부르면 성공하는 기록 저장소 (홈 오류·재시도 확인).
 class _FlakyEntries extends InMemoryEntriesRepository {
@@ -100,6 +101,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+
           clockProvider.overrideWithValue(() => now),
           greetingIndexProvider.overrideWithValue(0),
           ...overrides,
@@ -604,6 +609,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+
           clockProvider.overrideWithValue(() => now),
           entriesRepositoryProvider.overrideWith((ref) => _SlowEntries()),
         ],
@@ -625,6 +634,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+
           clockProvider.overrideWithValue(() => now),
           greetingIndexProvider.overrideWithValue(0),
           homeSummaryProvider.overrideWith((ref) => gate.future),
@@ -690,6 +703,10 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            notificationServiceProvider.overrideWithValue(
+              FakeNotificationService(),
+            ),
+
             clockProvider.overrideWithValue(() => now),
             greetingIndexProvider.overrideWithValue(0),
           ],

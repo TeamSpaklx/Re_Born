@@ -185,4 +185,19 @@ void main() {
     expect(scaleOf(tester), 1);
     await g.up();
   });
+
+  testWidgets('누른 채로 위젯이 사라진 뒤 손을 떼도 오류가 없다', (tester) async {
+    await pump(tester, box());
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('box'))),
+    );
+    await settleInto(tester, const Duration(milliseconds: 50)); // 눌림 스프링이 흐르는 중
+
+    // 누르는 동안 다른 위젯으로 바뀐다(예: 담은 제안 카드가 다음 제안으로 바뀜).
+    await pump(tester, const SizedBox(width: 300, height: 60));
+    await gesture.up();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
 }

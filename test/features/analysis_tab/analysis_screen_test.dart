@@ -7,6 +7,8 @@ import 'package:reborn_app/features/analysis/data/sample_data.dart';
 import 'package:reborn_app/features/analysis/emotion_stats_builder.dart';
 import 'package:reborn_app/features/entries/models/intensity_level.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:reborn_app/app/data_providers.dart';
+import '../../helpers/fakes.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
 
@@ -63,7 +65,12 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [clockProvider.overrideWithValue(() => fixedNow)],
+        overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+          clockProvider.overrideWithValue(() => fixedNow),
+        ],
         child: const RebornApp(),
       ),
     );

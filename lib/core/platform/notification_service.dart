@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
@@ -6,7 +7,30 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-/// OS 알림 권한과 기록 리마인드(매일 정해진 시각의 로컬 알림). 서버·FCM 푸시는 쓰지 않는다(F-10 확장 범위).
+/// AI 코멘트 기기 알림의 id. 같은 일기는 같은 id라 코멘트가 다시 오면 알림이 바뀐다.
+/// 리마인드(1)·테스트(99)와 겹치지 않게 1000부터 쓴다. 실행마다 값이 같도록 `String.hashCode` 대신
+/// FNV-1a(32비트)를 쓰고, 30비트까지 써서 일기끼리 id가 겹칠 일을 거의 없앤다(안드로이드 id는 32비트 int).
+int aiCommentNotificationId(String entryId) {
+  var hash = 0x811c9dc5;
+  for (final unit in entryId.codeUnits) {
+    hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
+  }
+  return 1000 + (hash & 0x3fffffff);
+}
+
+/// 알림을 눌렀을 때 열 일기를 알려 주는 payload.
+String aiCommentPayload(String entryId) => 'entry:$entryId';
+
+/// [aiCommentPayload]를 되돌린다. 일기 알림이 아니면 null.
+String? entryIdFromPayload(String? payload) {
+  const prefix = 'entry:';
+  if (payload == null || !payload.startsWith(prefix)) return null;
+  final id = payload.substring(prefix.length);
+  return id.isEmpty ? null : id;
+}
+
+/// OS 알림 권한, 기록 리마인드(매일 정해진 시각의 로컬 알림), AI 코멘트 도착 알림(로컬 알림).
+/// 서버·FCM 푸시는 쓰지 않는다(F-10 확장 범위, Firebase 금지).
 /// 테스트에서는 가짜로 바꿔 끼운다.
 abstract interface class NotificationService {
   /// 알림 권한을 OS에 요청한다(iOS 팝업, 안드로이드 13+ 팝업, 그 아래는 항상 허용). 허용되면 true.
@@ -23,6 +47,18 @@ abstract interface class NotificationService {
   /// 개발 확인용 테스트 알림. [delay]가 0이면 바로, 아니면 그만큼 뒤에 한 번만 울린다.
   /// 소리·배너를 직접 확인하는 용도라 알림 설정 화면의 디버그 항목에서만 부른다.
   Future<void> showTestNotification({Duration delay = Duration.zero});
+
+  /// AI 코멘트가 도착했다고 기기 알림을 띄운다([delay]가 0이면 바로). 문구에 일기·코멘트 내용은 넣지 않는다.
+  Future<void> showAiCommentNotification({
+    required String entryId,
+    Duration delay = Duration.zero,
+  });
+
+  /// 앱이 켜져 있을 때 알림을 누르면 그 일기 id가 흘러나온다.
+  Stream<String> get openedEntryIds;
+
+  /// 알림을 눌러 앱이 처음 켜졌으면 그 일기 id, 아니면 null.
+  Future<String?> launchEntryId();
 }
 
 /// `flutter_local_notifications` 구현. 알림 문구에는 기록 내용이 들어가지 않는다.
@@ -31,6 +67,7 @@ class LocalNotificationService implements NotificationService {
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final _opened = StreamController<String>.broadcast();
   bool _ready = false;
 
   static const _reminderId = 1;
@@ -65,6 +102,10 @@ class LocalNotificationService implements NotificationService {
           requestSoundPermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: (response) {
+        final id = entryIdFromPayload(response.payload);
+        if (id != null) _opened.add(id);
+      },
     );
     await _removeLegacyChannel();
     _ready = true;
@@ -193,6 +234,65 @@ class LocalNotificationService implements NotificationService {
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }, null);
+
+  static const _aiCommentDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'ai_comment_v1',
+      'AI 코멘트',
+      channelDescription: 'AI 코멘트가 도착하면 알려 줘요.',
+      playSound: true,
+      sound: RawResourceAndroidNotificationSound(_soundName),
+    ),
+    iOS: DarwinNotificationDetails(
+      presentSound: true,
+      sound: '$_soundName.wav',
+    ),
+  );
+
+  @override
+  Future<void> showAiCommentNotification({
+    required String entryId,
+    Duration delay = Duration.zero,
+  }) => _safe(() async {
+    await _init();
+    final id = aiCommentNotificationId(entryId);
+    const title = 'AI 코멘트가 도착했어요';
+    const body = '방금 남긴 기록에 코멘트를 달았어요. 눌러서 읽어 보세요.';
+    final payload = aiCommentPayload(entryId);
+    if (delay <= Duration.zero) {
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: _aiCommentDetails,
+        payload: payload,
+      );
+      return;
+    }
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: tz.TZDateTime.now(tz.local).add(delay),
+      notificationDetails: _aiCommentDetails,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: payload,
+    );
+  }, null);
+
+  @override
+  Stream<String> get openedEntryIds => _opened.stream;
+
+  /// 알림 탭 스트림을 닫는다(provider가 사라질 때 부른다).
+  void dispose() => _opened.close();
+
+  @override
+  Future<String?> launchEntryId() => _safe(() async {
+    await _init();
+    final details = await _plugin.getNotificationAppLaunchDetails();
+    if (details == null || !details.didNotificationLaunchApp) return null;
+    return entryIdFromPayload(details.notificationResponse?.payload);
+  }, null);
 
   Future<void> _schedule(int hour, int minute) async {
     await _init();

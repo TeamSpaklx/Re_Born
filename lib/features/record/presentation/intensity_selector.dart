@@ -41,7 +41,8 @@ class IntensitySelector extends StatelessWidget {
                   level: level,
                   selected: value == level.value,
                   onTap: () {
-                    AppHaptics.selection();
+                    // 단계가 높을수록 묵직한 진동(1 가벼운 틱 → 5 묵직하게 두 번).
+                    AppHaptics.intensity(level.value);
                     onChanged(level.value);
                   },
                 ),
