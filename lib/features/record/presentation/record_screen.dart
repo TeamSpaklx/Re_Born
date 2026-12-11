@@ -29,6 +29,7 @@ import '../../entries/presentation/widgets/emotion_face.dart';
 import '../../entries/presentation/widgets/emotion_picker.dart';
 import '../../entries/presentation/widgets/entry_card.dart';
 import '../../todos/presentation/widgets/checklist_section.dart';
+import '../../todos/presentation/widgets/day_checklist_card.dart';
 
 /// 기록 탭의 보기: 달력 / 목록 / 체크리스트.
 enum RecordView {
@@ -421,6 +422,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                           )
                         else
                           for (final entry in dayEntries) cardFor(entry),
+                        // 그날의 체크리스트(할 일이 없으면 칸도 없다).
+                        DayChecklistCard(day: selected),
                       ],
                     );
                   },

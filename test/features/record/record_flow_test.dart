@@ -125,6 +125,73 @@ void main() {
     expect(find.text('과제가 많아 지쳤다. 아무것도 하기 싫었다.'), findsWidgets);
   });
 
+  testWidgets('기록 탭 달력: 고른 날의 기록 카드 아래에 그날 체크리스트가 보이고 체크할 수 있다', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester);
+    final todos = await container.read(todosRepositoryProvider).list();
+    final open = todos.firstWhere((t) => !t.done); // 10월 20일에 담음
+    final done = todos.firstWhere((t) => t.done); // 10월 19일에 담음
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+
+    // 그날 할 일이 없으면 칸도 없다.
+    await tester.tap(find.byKey(const Key('day-2026-10-21')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('day-todos')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('day-2026-10-20')));
+    await tester.pumpAndSettle();
+    final card = find.byKey(const Key('day-todos'));
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: card, matching: find.text(open.title)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text(done.title)),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('0/1 완료')),
+      findsOneWidget,
+    );
+    final entryCard = find.byType(EntryCard).last;
+    expect(
+      tester.getTopLeft(card).dy,
+      greaterThan(tester.getBottomLeft(entryCard).dy),
+    );
+
+    await tester.tap(
+      find.descendant(of: card, matching: find.text(open.title)),
+    );
+    await tester.pumpAndSettle();
+    final after = (await container.read(todosRepositoryProvider).list())
+        .firstWhere((t) => t.id == open.id);
+    expect(after.done, isTrue);
+    expect(
+      find.descendant(of: card, matching: find.text('1/1 완료')),
+      findsOneWidget,
+    );
+
+    // 고정된 제목 아래로 가려지지 않게 화면 가운데로 올린다.
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('day-2026-10-19'))),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('day-2026-10-19')));
+    await tester.pumpAndSettle();
+    expect(find.text('10월 19일 월요일'), findsOneWidget);
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: card, matching: find.text(done.title)),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('기록 탭: 목록으로 바꾸면 날짜별로 묶여 보인다', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('기록'));
