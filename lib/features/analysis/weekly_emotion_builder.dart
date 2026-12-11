@@ -66,7 +66,8 @@ WeeklyEmotionFlow buildWeeklyEmotion(List<Entry> entries, DateTime today) {
 /// 이번 주 설명 두 줄(순수 함수). [days]는 월~일 막대 값 `(평균 점수 + 5) / 10`, 기록 없는 날은 null.
 /// - 첫 줄 [summary]: 주 초(기록한 날의 앞 절반)와 주 후반(뒤 절반)의 평균 점수 차이. 0.5점 미만이면 "비슷한 마음".
 ///   [emphasis]는 그 안에서 굵게·밑줄로 강조할 부분.
-/// - 둘째 줄 [detail]: 가장 좋았던 날과 가장 힘들었던 날(같은 값이면 앞 요일).
+/// - 둘째 줄 [detail]: 가장 좋았던 날과 가장 힘들었던 날(같은 값이면 앞 요일). 가장 높은 날도
+///   0 이하면 "가장 좋았고" 대신 "그나마 덜 힘들었고".
 /// 기록이 하루뿐이면 그날과 "하루 더 쓰면 흐름을 보여 드려요", 없으면 안내 한 줄.
 ({String summary, String? emphasis, String? detail}) weeklyCaption(
   List<double?> days,
@@ -115,6 +116,9 @@ WeeklyEmotionFlow buildWeeklyEmotion(List<Entry> entries, DateTime today) {
   }
   final detail = score(best) == score(worst)
       ? '기록한 날 모두 비슷한 마음이었어요.'
-      : '${names[best]}이 가장 좋았고, ${names[worst]}이 가장 힘들었어요.';
+      // 가장 높은 날도 0 이하면 "좋았다"가 아니라 "덜 힘들었다".
+      : score(best) > 0.05
+      ? '${names[best]}이 가장 좋았고, ${names[worst]}이 가장 힘들었어요.'
+      : '${names[best]}이 그나마 덜 힘들었고, ${names[worst]}이 가장 힘들었어요.';
   return (summary: summary, emphasis: emphasis, detail: detail);
 }

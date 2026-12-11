@@ -229,13 +229,14 @@ void main() {
         reason: 'bar $i',
       );
     }
-    // 월 0점 → 수 −3점: 주 초보다 3점 낮아짐, 월이 가장 좋고 화(−4)가 가장 힘듦.
+    // 월 0점 → 수 −3점: 주 초보다 3점 낮아짐. 가장 높은 월도 0점이라 "가장 좋았고"
+    // 대신 "그나마 덜 힘들었고", 화(−4)가 가장 힘듦.
     expect(
       find.text('주 초보다 평균 3.0점 낮아졌어요.', findRichText: true),
       findsOneWidget,
       reason: '첫 3일은 평균이 내려가는 흐름',
     );
-    expect(find.text('월요일이 가장 좋았고, 화요일이 가장 힘들었어요.'), findsOneWidget);
+    expect(find.text('월요일이 그나마 덜 힘들었고, 화요일이 가장 힘들었어요.'), findsOneWidget);
     // 최신 안에는 그래프 위 이모지가 없다(데이터의 peakEmoji는 있지만 화면에 그리지 않는다).
     expect(find.text('🙂'), findsNothing);
     expect(find.text('😁'), findsNothing);

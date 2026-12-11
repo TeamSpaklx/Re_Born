@@ -1,4 +1,3 @@
-import '../../core/utils/dates.dart';
 import '../entries/models/entry.dart';
 import 'emotion_stats_builder.dart';
 
@@ -28,17 +27,12 @@ class FactorStats {
   static const top = 3;
 }
 
-/// [entries]에서 [now]까지 [period] 안의 일기로 요인별 평균 점수를 낸다.
+/// [entries] 중 [window] 안의 일기로 요인별 평균 점수를 낸다.
 /// 같은 평균이면 많이 고른 요인, 그다음 이름 순.
-FactorStats buildFactorStats(
-  List<Entry> entries,
-  DateTime now,
-  StatsPeriod period,
-) {
+FactorStats buildFactorStats(List<Entry> entries, StatsWindow window) {
   final scores = <String, List<int>>{};
   for (final e in entries) {
-    final diff = daysBetween(e.createdAt, now);
-    if (diff < 0 || diff >= period.days) continue;
+    if (!window.contains(e.createdAt)) continue;
     for (final f in e.factors.toSet()) {
       scores.putIfAbsent(f, () => []).add(e.score);
     }

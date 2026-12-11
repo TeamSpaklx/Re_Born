@@ -396,4 +396,9 @@ abstract final class ComponentLayout {
   /// 안내 카드 안쪽 여백과 제목·설명 사이.
   static const settingsInfoPadding = 20.0;
   static const settingsInfoTextGap = 4.0;
+
+  // 분석 그래프 카드 머리글(`AnalysisHeader`): "평균"·숫자·기간 줄 사이와 숫자·"점" 사이.
+  // 큰 숫자와 작은 글자를 한 덩어리로 읽히게 4보다 좁게 붙인다 (추정).
+  static const analysisHeaderLineGap = 2.0;
+  static const analysisHeaderUnitGap = 2.0;
 }
