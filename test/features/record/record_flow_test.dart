@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reborn_app/shared/widgets/segmented_control.dart';
+import 'package:go_router/go_router.dart';
 import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/main_shell.dart';
+import 'package:reborn_app/app/router.dart';
 import 'package:reborn_app/core/providers/clock_provider.dart';
 import 'package:reborn_app/features/ai_comment/data/fake_ai_comment_service.dart';
 import 'package:reborn_app/features/entries/models/emotion.dart';
@@ -12,6 +15,7 @@ import 'package:reborn_app/features/record/presentation/record_form_screen.dart'
 import 'package:reborn_app/features/record/presentation/record_result_screen.dart';
 import 'package:reborn_app/features/settings/presentation/settings_providers.dart';
 import 'package:reborn_app/features/todos/models/todo.dart';
+import 'package:reborn_app/shared/widgets/app_card.dart';
 import 'package:reborn_app/shared/widgets/choice_chip_button.dart';
 import 'package:reborn_app/shared/widgets/cta_button.dart';
 import 'package:reborn_app/shared/widgets/page_scaffold.dart';
@@ -51,6 +55,35 @@ void main() {
     await tester.pumpAndSettle();
     return ProviderScope.containerOf(tester.element(find.byType(MainShell)));
   }
+
+  testWidgets('세그먼트를 달력→목록→체크리스트로 바꿔도 선택 알약이 끊기지 않고 미끄러진다', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    final segment = find.byType(SegmentedControl);
+    Rect pill() => tester.getRect(
+      find.descendant(of: segment, matching: find.byType(AnimatedPositioned)),
+    );
+    var from = pill();
+    for (final label in ['목록', '체크리스트', '달력']) {
+      await tester.tap(
+        find.descendant(of: segment, matching: find.text(label)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      final mid = pill();
+      await tester.pumpAndSettle();
+      final to = pill();
+      expect(
+        (mid.left - from.left).abs() > 1 && (mid.left - to.left).abs() > 1,
+        isTrue,
+        reason:
+            '$label: 중간 프레임에 알약이 시작·끝 사이에 있어야 한다 '
+            '(from ${from.left}, mid ${mid.left}, to ${to.left})',
+      );
+      from = to;
+    }
+  });
 
   Future<void> openRecordForm(WidgetTester tester) async {
     await tester.tap(find.text('기록'));
@@ -120,6 +153,73 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('10월 21일 수요일'), findsOneWidget);
     expect(find.text('과제가 많아 지쳤다. 아무것도 하기 싫었다.'), findsWidgets);
+  });
+
+  testWidgets('기록 탭 달력: 고른 날의 기록 카드 아래에 그날 체크리스트가 보이고 체크할 수 있다', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester);
+    final todos = await container.read(todosRepositoryProvider).list();
+    final open = todos.firstWhere((t) => !t.done); // 10월 20일에 담음
+    final done = todos.firstWhere((t) => t.done); // 10월 19일에 담음
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+
+    // 그날 할 일이 없으면 칸도 없다.
+    await tester.tap(find.byKey(const Key('day-2026-10-21')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('day-todos')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('day-2026-10-20')));
+    await tester.pumpAndSettle();
+    final card = find.byKey(const Key('day-todos'));
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: card, matching: find.text(open.title)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text(done.title)),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('0/1 완료')),
+      findsOneWidget,
+    );
+    final entryCard = find.byType(EntryCard).last;
+    expect(
+      tester.getTopLeft(card).dy,
+      greaterThan(tester.getBottomLeft(entryCard).dy),
+    );
+
+    await tester.tap(
+      find.descendant(of: card, matching: find.text(open.title)),
+    );
+    await tester.pumpAndSettle();
+    final after = (await container.read(todosRepositoryProvider).list())
+        .firstWhere((t) => t.id == open.id);
+    expect(after.done, isTrue);
+    expect(
+      find.descendant(of: card, matching: find.text('1/1 완료')),
+      findsOneWidget,
+    );
+
+    // 고정된 제목 아래로 가려지지 않게 화면 가운데로 올린다.
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('day-2026-10-19'))),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('day-2026-10-19')));
+    await tester.pumpAndSettle();
+    expect(find.text('10월 19일 월요일'), findsOneWidget);
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: card, matching: find.text(done.title)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('기록 탭: 목록으로 바꾸면 날짜별로 묶여 보인다', (tester) async {
@@ -224,7 +324,7 @@ void main() {
     await tester.tap(find.byKey(const Key('day-2026-10-21')));
     await tester.pumpAndSettle();
     await tester.drag(
-      find.byType(SingleChildScrollView).first,
+      find.byType(CustomScrollView).first,
       const Offset(0, -500),
     );
     await tester.pumpAndSettle();
@@ -372,6 +472,72 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RecordResultScreen), findsNothing);
     expect(find.textContaining('하은이가 노트를'), findsOneWidget);
+  });
+
+  testWidgets('결과 화면: 고른 영향 요인과 쓴 일기가 감정 카드 아래에 보인다', (tester) async {
+    await pumpApp(tester);
+    await openRecordForm(tester);
+    await fillNewRecord(tester, '과제가 많아 지쳤다', factors: const ['공부', '학교']);
+    await tapSave(tester);
+
+    final factors = find.byKey(const Key('result-factors'));
+    expect(factors, findsOneWidget);
+    expect(
+      find.descendant(of: factors, matching: find.textContaining('공부')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: factors, matching: find.textContaining('학교')),
+      findsOneWidget,
+    );
+    final diary = find.byKey(const Key('result-diary'));
+    expect(diary, findsOneWidget);
+    expect(
+      find.descendant(of: diary, matching: find.text('과제가 많아 지쳤다')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: diary, matching: find.text('일기')),
+      findsOneWidget,
+    );
+    // 감정 카드 → 요인 → 일기 → AI 코멘트 순서.
+    final emotionBottom = tester
+        .getBottomLeft(find.byKey(const Key('result-level')))
+        .dy;
+    expect(tester.getTopLeft(factors).dy, greaterThan(emotionBottom));
+    expect(
+      tester.getTopLeft(diary).dy,
+      greaterThan(tester.getBottomLeft(factors).dy),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('ai-comment'))).dy,
+      greaterThan(tester.getBottomLeft(diary).dy),
+    );
+  });
+
+  testWidgets('상세 화면: 일기는 제목이 붙은 카드 프레임 안에 보인다', (tester) async {
+    final container = await pumpApp(tester);
+    final entry =
+        (await container.read(entriesRepositoryProvider).list()).first;
+    GoRouter.of(
+      tester.element(find.byType(MainShell)),
+    ).push(AppRoutes.recordDetail(entry.id));
+    await tester.pumpAndSettle();
+
+    final diary = find.byKey(const Key('detail-diary'));
+    expect(diary, findsOneWidget);
+    expect(
+      find.descendant(of: diary, matching: find.text(entry.body)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: diary, matching: find.text('일기')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: diary, matching: find.byType(AppCard)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('결과 화면: AI 제안을 체크리스트에 담으면 "담았어요"로 바뀐다', (tester) async {

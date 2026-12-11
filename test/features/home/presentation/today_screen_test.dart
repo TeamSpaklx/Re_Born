@@ -877,7 +877,7 @@ void main() {
 
       await tester.tap(find.text('체크리스트 보기'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('todo-title')), findsOneWidget);
+      expect(find.byKey(const Key('todo-add-fab')), findsOneWidget);
     });
 
     testWidgets('"오늘 해볼까요? >"는 기록 탭 체크리스트로, "이번 주 감정 흐름 >"는 기록 탭 달력으로 간다', (
@@ -886,7 +886,7 @@ void main() {
       await pumpApp(tester);
       await tester.tap(find.bySemanticsLabel('오늘 해볼까요?'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('todo-title')), findsOneWidget);
+      expect(find.byKey(const Key('todo-add-fab')), findsOneWidget);
       expect(find.text('2026년 10월'), findsNothing);
     });
 

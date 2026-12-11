@@ -86,6 +86,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  /// 로그인 없이 빈 상태로 앱을 둘러본다.
+  Future<void> _browse() async {
+    if (_busy) return;
+    FocusScope.of(context).unfocus();
+    final router = GoRouter.of(context);
+    await ref.read(authActionsProvider).browseAsGuest();
+    if (!mounted) return;
+    goHomeAfterAuth(router, ref);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -108,6 +118,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // 버튼 안쪽 여백만큼 왼쪽으로 당겨 글자가 아래 라벨·입력칸과 같은 44 선에 오게 한다
+                    // (눌리는 영역 44는 그대로).
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Transform.translate(
+                        offset: const Offset(
+                          -AppTextButton.horizontalPadding,
+                          0,
+                        ),
+                        child: AppTextButton(
+                          key: const Key('login-browse'),
+                          label: '둘러보기',
+                          color: colors.textSecondary,
+                          onTap: _browse,
+                        ),
+                      ),
+                    ),
                     const Spacer(),
                     Center(
                       child: Image.asset(

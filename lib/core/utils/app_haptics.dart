@@ -32,11 +32,9 @@ abstract final class AppHaptics {
   /// Android는 네이티브가 기기 진동 세기를 단계에 맞춰 고른다.
   static Future<void> intensity(int level) {
     final clamped = level.clamp(1, 5);
-    return _play(
-      'intensity',
-      () => _intensityFallback(clamped),
-      {'level': clamped},
-    );
+    return _play('intensity', () => _intensityFallback(clamped), {
+      'level': clamped,
+    });
   }
 
   /// 5단계의 두 번째 진동까지의 간격(첫 진동과 하나로 뭉개지지 않을 만큼).

@@ -324,6 +324,85 @@ void main() {
       await tester.pump(ComponentLayout.toastTotal);
     });
 
+    testWidgets('토스트를 아래로 끌면 손가락을 따라 내려가다 놓으면 사라진다', (tester) async {
+      late BuildContext ctx;
+      await pump(
+        tester,
+        Builder(
+          builder: (context) {
+            ctx = context;
+            return const SizedBox();
+          },
+        ),
+      );
+      showAppToast(ctx, 'AI 코멘트가 도착했어요', success: true);
+      await tester.pump();
+      await tester.pump(ComponentLayout.toastFade);
+      final start = tester.getRect(find.text('AI 코멘트가 도착했어요'));
+
+      final gesture = await tester.startGesture(start.center);
+      await gesture.moveBy(const Offset(0, 10));
+      await gesture.moveBy(const Offset(0, 30));
+      await tester.pump();
+      final dragged = tester.getRect(find.text('AI 코멘트가 도착했어요'));
+      expect(dragged.top, greaterThan(start.top + 20), reason: '손가락을 따라 내려간다');
+      await gesture.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+
+      expect(
+        find.text('AI 코멘트가 도착했어요'),
+        findsNothing,
+        reason: '머무는 3초를 기다리지 않고 사라진다',
+      );
+    });
+
+    testWidgets('조금만 끌다 놓으면 제자리로 돌아오고, 위로는 거의 안 끌린다', (tester) async {
+      late BuildContext ctx;
+      await pump(
+        tester,
+        Builder(
+          builder: (context) {
+            ctx = context;
+            return const SizedBox();
+          },
+        ),
+      );
+      showAppToast(ctx, '잠깐만');
+      await tester.pump();
+      await tester.pump(ComponentLayout.toastFade);
+      final start = tester.getRect(find.text('잠깐만'));
+
+      final up = await tester.startGesture(start.center);
+      await up.moveBy(const Offset(0, -10));
+      await up.moveBy(const Offset(0, -40));
+      await tester.pump();
+      expect(
+        tester.getRect(find.text('잠깐만')).top,
+        greaterThan(start.top - 20),
+        reason: '위로는 저항',
+      );
+      await up.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.getRect(find.text('잠깐만')).top, closeTo(start.top, 0.5));
+
+      // 천천히 조금(닫히는 거리보다 덜) 내렸다 놓으면 제자리로 돌아온다.
+      final small = await tester.startGesture(start.center);
+      for (var i = 0; i < 4; i++) {
+        await small.moveBy(const Offset(0, 5));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.getRect(find.text('잠깐만')).top, greaterThan(start.top));
+      await small.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('잠깐만'), findsOneWidget);
+      expect(tester.getRect(find.text('잠깐만')).top, closeTo(start.top, 0.5));
+      await tester.pump(ComponentLayout.toastTotal);
+    });
+
     testWidgets('화면이 먼저 사라져도 오류가 없다', (tester) async {
       late BuildContext ctx;
       await pump(

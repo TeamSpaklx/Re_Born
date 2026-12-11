@@ -22,6 +22,7 @@ class InMemoryTodosRepository implements TodosRepository {
     required DateTime createdAt,
     TodoSource source = TodoSource.manual,
     String? entryId,
+    DateTime? remindAt,
   }) async {
     final todo = Todo(
       id: 't${_nextId++}',
@@ -29,6 +30,7 @@ class InMemoryTodosRepository implements TodosRepository {
       createdAt: createdAt,
       source: source,
       entryId: entryId,
+      remindAt: remindAt,
     );
     _items.add(todo);
     return todo;

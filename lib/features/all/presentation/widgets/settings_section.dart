@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/guest_mode.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
@@ -17,7 +19,7 @@ import '../../../settings/presentation/settings_providers.dart';
 
 /// 마이 탭의 설정 (F-10·F-11). 레퍼런스 설정 화면처럼 카드 밖 소제목 + 아이콘 목록 카드로 묶는다.
 /// - 앱 사용: 알림, 알림 설정, 화면 모드(기기 설정 / 라이트 / 다크), 앱 잠금
-/// - AI 코멘트: 말투(다정하게 / 담백하게)
+/// - AI 코멘트: 말투(다정하게 / 차분하게)
 /// - 계정: 로그아웃, 기록 전체 삭제(확인 팝업), 계정 삭제(재인증 화면)
 /// 의료·상담 서비스 아님 안내는 기록 저장 때 위기 안내 시트에만 둔다(2026-12-05 사용자 요청으로 마이 탭에서 뺌).
 class SettingsSection extends ConsumerWidget {
@@ -107,6 +109,7 @@ class SettingsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(unreadNotificationCountProvider);
+    final guest = ref.watch(guestModeProvider);
     final tone =
         ref.watch(settingsProvider).value?.commentTone ?? CommentTone.warm;
 
@@ -157,24 +160,33 @@ class SettingsSection extends ConsumerWidget {
         SettingsGroup(
           title: '계정',
           children: [
-            SettingsRow.link(
-              key: const Key('logout'),
-              iconAsset: AppAssets.phSignOutBold,
-              title: '로그아웃',
-              onTap: () => _logout(context, ref),
-            ),
+            if (guest)
+              SettingsRow.link(
+                key: const Key('guest-login'),
+                iconAsset: AppAssets.phSignInBold,
+                title: '로그인하기',
+                onTap: () => context.go(AppRoutes.login),
+              ),
+            if (!guest)
+              SettingsRow.link(
+                key: const Key('logout'),
+                iconAsset: AppAssets.phSignOutBold,
+                title: '로그아웃',
+                onTap: () => _logout(context, ref),
+              ),
             SettingsRow.destructive(
               key: const Key('delete-records'),
               iconAsset: AppAssets.phTrashBold,
               title: '기록 전체 삭제',
               onTap: () => _deleteRecords(context, ref),
             ),
-            SettingsRow.destructive(
-              key: const Key('delete-account'),
-              iconAsset: AppAssets.phUserMinusBold,
-              title: '계정 삭제',
-              onTap: () => context.push(AppRoutes.accountDelete),
-            ),
+            if (!guest)
+              SettingsRow.destructive(
+                key: const Key('delete-account'),
+                iconAsset: AppAssets.phUserMinusBold,
+                title: '계정 삭제',
+                onTap: () => context.push(AppRoutes.accountDelete),
+              ),
           ],
         ),
         if (kDebugMode) ...[

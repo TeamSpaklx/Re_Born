@@ -29,6 +29,8 @@ import '../../entries/presentation/widgets/emotion_face.dart';
 import '../../entries/presentation/widgets/emotion_picker.dart';
 import '../../entries/presentation/widgets/entry_card.dart';
 import '../../todos/presentation/widgets/checklist_section.dart';
+import '../../todos/presentation/widgets/todo_composer.dart';
+import '../../todos/presentation/widgets/day_checklist_card.dart';
 
 /// 기록 탭의 보기: 달력 / 목록 / 체크리스트.
 enum RecordView {
@@ -277,10 +279,14 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       pinned: listParts?.header,
       pinnedHeight: listParts?.headerHeight ?? 0,
       belowPinned: [?listParts?.body],
-      floating:
-          entries.value?.isEmpty == true ||
-              _view == RecordView.checklist ||
-              listMonthEmpty
+      // 체크리스트 칸에서는 같은 자리에 '추가하기'가 와서 키보드 위 입력칸을 연다.
+      floating: _view == RecordView.checklist
+          ? AppFab(
+              key: const Key('todo-add-fab'),
+              label: '추가하기',
+              onTap: () => showTodoComposer(context),
+            )
+          : entries.value?.isEmpty == true || listMonthEmpty
           ? null
           : AppFab(
               label: '기록하기',
@@ -421,6 +427,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                           )
                         else
                           for (final entry in dayEntries) cardFor(entry),
+                        // 그날의 체크리스트(할 일이 없으면 칸도 없다).
+                        DayChecklistCard(day: selected),
                       ],
                     );
                   },

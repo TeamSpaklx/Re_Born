@@ -19,6 +19,7 @@ import '../../entries/presentation/entries_providers.dart';
 import '../../entries/presentation/widgets/emotion_chip.dart';
 import '../../entries/presentation/widgets/emotion_face.dart';
 import '../../entries/presentation/widgets/entry_card.dart';
+import '../../entries/presentation/widgets/diary_card.dart';
 import '../../entries/presentation/widgets/factor_pills.dart';
 import '../../ai_comment/presentation/ai_feedback_card.dart';
 
@@ -125,14 +126,8 @@ class RecordDetailScreen extends ConsumerWidget {
                 labels: entry.factors,
               ),
             ],
-            const SizedBox(height: AppSpacing.space24),
-            Text(
-              entry.body,
-              style: AppTextStyles.recordCardSubtitle.copyWith(
-                color: colors.textBlack,
-                height: 1.7,
-              ),
-            ),
+            const SizedBox(height: AppSpacing.space16),
+            DiaryCard(key: const Key('detail-diary'), body: entry.body),
             const SizedBox(height: AppSpacing.space32),
             AiFeedbackCard(entry: entry),
             const SizedBox(height: AppSpacing.space16),

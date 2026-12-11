@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_motion.dart';
 import '../../app/theme/app_radii.dart';
 import '../../app/theme/app_shadows.dart';
 import '../../app/theme/app_spacing.dart';
@@ -281,9 +282,59 @@ class _AppToast extends StatefulWidget {
   State<_AppToast> createState() => _AppToastState();
 }
 
-class _AppToastState extends State<_AppToast>
-    with SingleTickerProviderStateMixin {
+class _AppToastState extends State<_AppToast> with TickerProviderStateMixin {
   late final AnimationController _controller;
+
+  /// 아래로 끌어 닫기. 값은 토스트가 내려간 거리(px). 손을 떼면 이 컨트롤러로 제자리·화면 밖까지 움직인다.
+  late final AnimationController _drag = AnimationController.unbounded(
+    vsync: this,
+  );
+  double _rawDrag = 0;
+  bool _dismissing = false;
+
+  /// 이만큼 내리거나 아래로 빠르게 튕기면 닫는다.
+  static const _dismissDistance = 24.0;
+  static const _dismissVelocity = 300.0;
+
+  /// 닫힐 때 내려가는 거리(이 거리에서 다 투명해진다).
+  static const _offscreen = ComponentLayout.toastHeight + 40;
+
+  /// 위로는 따라가지 않고 살짝만 밀린다(고무줄).
+  static double _resist(double raw) => raw >= 0 ? raw : raw / (1 + -raw / 8);
+
+  void _onDragStart(DragStartDetails _) {
+    if (_dismissing) return;
+    _drag.stop();
+    _rawDrag = _drag.value;
+    // 끄는 동안에는 저절로 사라지지 않게 멈춘다.
+    _controller.stop();
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    if (_dismissing) return;
+    _rawDrag += details.delta.dy;
+    _drag.value = _resist(_rawDrag);
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    if (_dismissing) return;
+    final velocity = details.primaryVelocity ?? 0;
+    if (_drag.value > _dismissDistance || velocity > _dismissVelocity) {
+      _dismissing = true;
+      _drag
+          .animateTo(
+            _offscreen,
+            duration: AppMotion.fast,
+            curve: AppMotion.exit,
+          )
+          .whenComplete(() {
+            if (mounted) widget.onDone();
+          });
+      return;
+    }
+    _drag.animateTo(0, duration: AppMotion.fast, curve: AppMotion.enter);
+    if (_controller.status != AnimationStatus.completed) _controller.forward();
+  }
 
   late final _total = widget.onAction == null
       ? ComponentLayout.toastTotal
@@ -325,6 +376,7 @@ class _AppToastState extends State<_AppToast>
   @override
   void dispose() {
     _controller.dispose();
+    _drag.dispose();
     super.dispose();
   }
 
@@ -343,16 +395,28 @@ class _AppToastState extends State<_AppToast>
       right: AppSpacing.pageMargin,
       bottom: bottom,
       child: AnimatedBuilder(
-        animation: _controller,
+        animation: Listenable.merge([_controller, _drag]),
         builder: (context, child) {
           final ms = _controller.value * _totalMs;
           final enter = (ms / _fadeMs).clamp(0.0, 1.0);
           final exit = ((_totalMs - ms) / _fadeMs).clamp(0.0, 1.0);
+          final dragged = _drag.value;
+          // 아래로 끄는 만큼 옅어져 화면 밖에 닿을 때 다 사라진다.
+          final dragFade = (1 - dragged.clamp(0.0, _offscreen) / _offscreen);
           return Opacity(
-            opacity: enter < exit ? enter : exit,
+            opacity: (enter < exit ? enter : exit) * dragFade,
             child: Transform.translate(
-              offset: Offset(0, (1 - enter) * ComponentLayout.toastRiseOffset),
-              child: child,
+              offset: Offset(
+                0,
+                (1 - enter) * ComponentLayout.toastRiseOffset + dragged,
+              ),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragStart: _onDragStart,
+                onVerticalDragUpdate: _onDragUpdate,
+                onVerticalDragEnd: _onDragEnd,
+                child: child,
+              ),
             ),
           );
         },

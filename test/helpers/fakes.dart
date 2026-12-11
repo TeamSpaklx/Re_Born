@@ -13,6 +13,9 @@ class FakeNotificationService implements NotificationService {
   final testNotifications = <Duration>[];
   final aiCommentNotifications = <({String entryId, Duration delay})>[];
   final openedController = StreamController<String>.broadcast();
+
+  /// 예약된 체크리스트 알림: 할 일 id → (제목, 시각).
+  final todoReminders = <String, ({String title, DateTime at})>{};
   String? launchId;
 
   @override
@@ -42,6 +45,17 @@ class FakeNotificationService implements NotificationService {
     required String entryId,
     Duration delay = Duration.zero,
   }) async => aiCommentNotifications.add((entryId: entryId, delay: delay));
+
+  @override
+  Future<void> scheduleTodoReminder({
+    required String todoId,
+    required String title,
+    required DateTime at,
+  }) async => todoReminders[todoId] = (title: title, at: at);
+
+  @override
+  Future<void> cancelTodoReminder(String todoId) async =>
+      todoReminders.remove(todoId);
 
   @override
   Stream<String> get openedEntryIds => openedController.stream;

@@ -7,6 +7,7 @@ class NotificationPrefs {
     this.aiComment = true,
     this.reminder = false,
     this.reminderTime = '21:00',
+    this.todoReminder = true,
   });
 
   /// 일기의 AI 코멘트가 도착하면 알린다.
@@ -18,15 +19,20 @@ class NotificationPrefs {
   /// "HH:mm".
   final String reminderTime;
 
+  /// 체크리스트 할 일에 정해 둔 시각이 되면 알린다.
+  final bool todoReminder;
+
   NotificationPrefs copyWith({
     bool? aiComment,
     bool? reminder,
     String? reminderTime,
+    bool? todoReminder,
   }) {
     return NotificationPrefs(
       aiComment: aiComment ?? this.aiComment,
       reminder: reminder ?? this.reminder,
       reminderTime: reminderTime ?? this.reminderTime,
+      todoReminder: todoReminder ?? this.todoReminder,
     );
   }
 }

@@ -8,6 +8,7 @@ import '../../security/presentation/app_lock_controller.dart';
 import '../data/theme_mode_store.dart';
 import '../../ai_comment/models/ai_feedback.dart';
 import '../../entries/models/factor.dart';
+import '../../todos/presentation/todos_providers.dart';
 import '../models/app_settings.dart';
 
 /// 화면 모드: 기기 설정 따르기([ThemeMode.system]) / 라이트 / 다크.
@@ -184,6 +185,19 @@ class SettingsActions {
             .suspendWhile(service.requestPermission);
   }
 
+  /// 체크리스트 시간 알림을 켜거나 끈다. 켤 때 OS 권한이 없으면 묻고, 남은 할 일의 예약을 다시 맞춘다.
+  /// 권한이 거부돼도 설정은 켜 둔다(시각은 목록에 계속 보인다). 권한이 있으면 true.
+  Future<bool> setTodoReminder(bool on) async {
+    final prefs =
+        (await _ref.read(settingsRepositoryProvider).get()).notifications;
+    await saveNotifications(prefs.copyWith(todoReminder: on));
+    final allowed = on
+        ? await _ref.read(todoActionsProvider).ensureReminderPermission()
+        : true;
+    await _ref.read(todoActionsProvider).syncAllReminders();
+    return allowed;
+  }
+
   /// 기록 리마인드를 켜거나 끈다. 켤 때 OS 알림 권한이 없으면 요청하고, 거부되면 켜지 않고 false를 돌려준다.
   Future<bool> setReminder(bool on) async {
     final service = _ref.read(notificationServiceProvider);
@@ -235,6 +249,7 @@ class SettingsActions {
   /// 체크리스트도 기록 탭 안에 있고, AI 제안에서 담은 할 일은 일기 내용으로 만든 것이라 함께 지운다
   /// (계정 삭제와 같은 범위, 프로필·설정은 남는다).
   Future<void> deleteAllRecords() async {
+    await _ref.read(todoActionsProvider).cancelAllReminders();
     await _ref.read(entriesRepositoryProvider).deleteAll();
     await _ref.read(todosRepositoryProvider).deleteAll();
     _ref.read(dataRevisionProvider.notifier).bump();

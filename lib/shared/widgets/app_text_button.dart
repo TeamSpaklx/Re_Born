@@ -16,6 +16,9 @@ class AppTextButton extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
+  /// 글자 좌우 안쪽 여백. 글자를 다른 요소의 가장자리 선에 맞추려면 이만큼 바깥으로 민다.
+  static const horizontalPadding = 12.0;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -29,7 +32,7 @@ class AppTextButton extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
             child: Center(
               widthFactor: 1,
               child: Text(

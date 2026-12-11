@@ -29,6 +29,7 @@ class AppTextField extends StatelessWidget {
     this.autofocus = false,
     this.suffix,
     this.inputFormatters,
+    this.pill = false,
   });
 
   final TextEditingController controller;
@@ -54,11 +55,16 @@ class AppTextField extends StatelessWidget {
   final Widget? suffix;
   final List<TextInputFormatter>? inputFormatters;
 
+  /// true면 모서리를 완전히 둥근 알약으로 그린다(예: 키보드 위에 뜨는 한 줄 입력칸).
+  final bool pill;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadii.button),
+      borderRadius: pill
+          ? AppRadii.pillBorderRadius
+          : BorderRadius.circular(AppRadii.button),
       borderSide: BorderSide(
         color: color,
         width: ComponentLayout.inputBorderWidth,

@@ -212,6 +212,32 @@ void main() {
     expect(find.textContaining(now.rangeLabel), findsOneWidget);
   });
 
+  testWidgets('달력 버튼을 누르면 바텀시트 달력이 열리고, 고른 날짜가 든 기간으로 간다', (tester) async {
+    await openAnalysis(tester);
+    await tester.tap(find.byKey(const Key('analysis-calendar')));
+    await tester.pumpAndSettle();
+    expect(find.text('날짜로 이동'), findsOneWidget);
+    expect(find.text('2026년 10월'), findsOneWidget);
+
+    // 달력을 밀어 9월로 가서 10일을 고른다.
+    await tester.fling(
+      find.byKey(const Key('month-grid')),
+      const Offset(300, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('day-2026-9-10')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('날짜로 이동'), findsNothing, reason: '고르면 시트가 닫힌다');
+    final picked = StatsWindow.containing(
+      StatsPeriod.week,
+      fixedNow,
+      DateTime(2026, 9, 10),
+    );
+    expect(find.textContaining(picked.rangeLabel), findsOneWidget);
+  });
+
   testWidgets('빈 기간에서도 이전·다음으로 움직일 수 있다', (tester) async {
     await openAnalysis(tester);
     for (var i = 0; i < 10; i++) {

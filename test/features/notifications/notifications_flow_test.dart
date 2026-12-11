@@ -11,6 +11,7 @@ import 'package:reborn_app/features/record/presentation/record_detail_screen.dar
 import 'package:reborn_app/features/notifications/models/app_notification.dart';
 import 'package:reborn_app/features/notifications/presentation/notifications_providers.dart';
 import 'package:reborn_app/features/settings/presentation/settings_providers.dart';
+import 'package:reborn_app/features/todos/presentation/todos_providers.dart';
 import 'package:reborn_app/shared/widgets/empty_state.dart';
 import 'package:reborn_app/shared/widgets/notification_bell_button.dart';
 import 'package:reborn_app/app/theme/app_assets.dart';
@@ -311,14 +312,40 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 
-  testWidgets('알림 설정 안내 문구가 기기 알림 동작을 설명한다', (tester) async {
-    await pumpAt(tester, AppRoutes.notificationSettings);
-    expect(
-      find.text(
-        'AI 코멘트는 앱을 보고 있지 않을 때 기기 알림으로도 알려 드려요. 앱이 꺼져 있을 때 오는 알림은 준비 중이에요.',
-      ),
-      findsOneWidget,
+  testWidgets('체크리스트 알림을 끄면 할 일 시각 알림이 모두 취소되고, 켜면 다시 예약된다', (tester) async {
+    final c = await pumpAt(tester, AppRoutes.notificationSettings);
+    await service.requestPermission();
+    final todo = await c
+        .read(todoActionsProvider)
+        .add(
+          title: '산책하기',
+          now: fixedNow,
+          remindAt: fixedNow.add(const Duration(hours: 2)),
+        );
+    expect(service.todoReminders.containsKey(todo.id), isTrue);
+
+    final toggle = find.descendant(
+      of: find.byKey(const Key('notify-todo')),
+      matching: find.byType(GestureDetector),
     );
+    expect(find.text('체크리스트 시간 알림'), findsOneWidget);
+    await tester.tap(toggle.first);
+    await tester.pumpAndSettle();
+    expect(
+      (await c.read(settingsProvider.future)).notifications.todoReminder,
+      isFalse,
+    );
+    expect(service.todoReminders, isEmpty);
+
+    await tester.tap(toggle.first);
+    await tester.pumpAndSettle();
+    expect(service.todoReminders.containsKey(todo.id), isTrue);
+  });
+
+  testWidgets('알림 설정 아래에 기기 알림 안내 문구를 두지 않는다', (tester) async {
+    await pumpAt(tester, AppRoutes.notificationSettings);
+    expect(find.textContaining('준비 중이에요'), findsNothing);
+    expect(find.textContaining('기기 알림으로도'), findsNothing);
   });
 
   testWidgets('디버그 테스트 알림: 바로·10초 뒤 항목이 권한을 확인하고 알림을 요청한다', (tester) async {

@@ -75,28 +75,35 @@ class TabPageScaffold extends StatelessWidget {
       ),
     );
 
+    // 붙는 줄이 있든 없든 같은 CustomScrollView 구조를 쓴다. 구조가 바뀌면(예: 기록 달력↔목록) 위쪽
+    // [children]이 새로 만들어져 세그먼트 알약 같은 움직임이 끊기고 스크롤 위치도 처음으로 돌아간다.
     return Scaffold(
       backgroundColor: colors.background,
+      // 탭 화면에는 입력칸이 없다(체크리스트 입력은 키보드 위에 따로 뜬다). 키보드가 올라와도
+      // 탭 바처럼 떠 있는 버튼·내용이 따라 올라오지 않게 한다.
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
-          if (pinnedChild != null)
-            CustomScrollView(
-              slivers: [
-                // 제목 바와 붙는 줄 둘 다 위에 고정한다(붙는 줄은 제목 바 바로 아래에 쌓인다).
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _PinnedRowDelegate(
-                    height: barHeight,
-                    child: titleBar,
-                  ),
+          CustomScrollView(
+            slivers: [
+              SliverPersistentHeader(
+                key: const ValueKey('tab-title'),
+                pinned: true,
+                delegate: _PinnedRowDelegate(
+                  height: barHeight,
+                  child: titleBar,
                 ),
-                SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
-                  ),
+              ),
+              SliverToBoxAdapter(
+                key: const ValueKey('tab-children'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
                 ),
+              ),
+              if (pinnedChild != null)
                 SliverPersistentHeader(
+                  key: const ValueKey('tab-pinned'),
                   pinned: true,
                   delegate: _PinnedRowDelegate(
                     height: pinnedHeight,
@@ -104,34 +111,16 @@ class TabPageScaffold extends StatelessWidget {
                     child: pinnedChild,
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [...belowPinned, bottomSpace],
-                  ),
-                ),
-              ],
-            )
-          else
-            SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(height: barHeight),
-                  ...children,
+              SliverToBoxAdapter(
+                key: const ValueKey('tab-below'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   // 떠 있는 버튼이 있으면 그 높이만큼 더 내려야 마지막 내용이 버튼에 가리지 않는다.
-                  bottomSpace,
-                ],
+                  children: [...belowPinned, bottomSpace],
+                ),
               ),
-            ),
-          if (pinnedChild == null)
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              height: barHeight,
-              child: titleBar,
-            ),
+            ],
+          ),
           if (floating != null)
             Positioned(
               right: AppSpacing.pageMargin,

@@ -57,9 +57,13 @@ class AnalysisHeader extends StatelessWidget {
     required this.selected,
     required this.onPrevious,
     required this.onNext,
+    this.onCalendar,
   });
 
   final ScoreSeries series;
+
+  /// 달력 버튼(날짜로 이동 바텀시트). null이면 버튼 없음.
+  final VoidCallback? onCalendar;
 
   /// 선택된 막대 번호(없으면 null). 고르면 왼쪽 글자가 흐려진다(툴팁 자리).
   final int? selected;
@@ -132,6 +136,14 @@ class AnalysisHeader extends StatelessWidget {
                 ],
               ),
             ),
+            if (onCalendar != null)
+              _NavButton(
+                key: const Key('analysis-calendar'),
+                flip: false,
+                label: '날짜로 이동',
+                icon: AppAssets.phCalendarBlankBold,
+                onTap: onCalendar,
+              ),
             _NavButton(
               key: const Key('analysis-prev'),
               flip: true,
@@ -157,8 +169,10 @@ class _NavButton extends StatelessWidget {
     required this.flip,
     required this.label,
     required this.onTap,
+    this.icon = AppAssets.ixArrowRight,
   });
 
+  final String icon;
   final bool flip;
   final String label;
   final VoidCallback? onTap;
@@ -183,7 +197,7 @@ class _NavButton extends StatelessWidget {
               child: Transform.flip(
                 flipX: flip,
                 child: TintedSvg(
-                  AppAssets.ixArrowRight,
+                  icon,
                   color: context.colors.iconStrong,
                   width: 20,
                   height: 20,

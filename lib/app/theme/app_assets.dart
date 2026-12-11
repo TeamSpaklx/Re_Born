@@ -44,10 +44,14 @@ abstract final class AppAssets {
   static const phChatCenteredTextBold =
       '$_icons/ph_chat_centered_text_bold.svg';
   static const phSignOutBold = '$_icons/ph_sign_out_bold.svg';
+  static const phSignInBold = '$_icons/ph_sign_in_bold.svg';
+  static const phCalendarBlankBold = '$_icons/ph_calendar_blank_bold.svg';
   static const phTrashBold = '$_icons/ph_trash_bold.svg';
   static const phUserMinusBold = '$_icons/ph_user_minus_bold.svg';
   static const phPencilSimpleBold = '$_icons/ph_pencil_simple_bold.svg';
   static const phPlusBold = '$_icons/ph_plus_bold.svg';
+  static const phClockBold = '$_icons/ph_clock_bold.svg';
+  static const phXBold = '$_icons/ph_x_bold.svg';
   static const phCameraBold = '$_icons/ph_camera_bold.svg';
   static const phImageBold = '$_icons/ph_image_bold.svg';
   static const phEyeBold = '$_icons/ph_eye_bold.svg';
@@ -133,10 +137,14 @@ abstract final class AppAssets {
     phLockBold,
     phChatCenteredTextBold,
     phSignOutBold,
+    phSignInBold,
+    phCalendarBlankBold,
     phTrashBold,
     phUserMinusBold,
     phPencilSimpleBold,
     phPlusBold,
+    phClockBold,
+    phXBold,
     phCameraBold,
     phImageBold,
     phEyeBold,

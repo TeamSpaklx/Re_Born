@@ -57,6 +57,23 @@ class StatsWindow {
     }
   }
 
+  /// [date]가 들어 있는 [period] 창(분석 탭 달력에서 날짜를 고를 때). 오늘 이후면 지금 창.
+  factory StatsWindow.containing(
+    StatsPeriod period,
+    DateTime now,
+    DateTime date,
+  ) {
+    final today = dateOnly(now);
+    final day = dateOnly(date);
+    if (!day.isBefore(today)) return StatsWindow.of(period, now);
+    final offset = switch (period) {
+      StatsPeriod.year =>
+        ((today.year * 12 + today.month) - (day.year * 12 + day.month)) ~/ 12,
+      _ => daysBetween(day, today) ~/ _lengthDays[period]!,
+    };
+    return StatsWindow.of(period, now, offset: offset);
+  }
+
   static const _lengthDays = {
     StatsPeriod.week: 7,
     StatsPeriod.month: 30,
