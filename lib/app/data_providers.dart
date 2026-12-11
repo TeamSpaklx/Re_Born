@@ -15,8 +15,10 @@ import '../features/entries/data/entries_repository.dart';
 import '../features/entries/data/in_memory_entries_repository.dart';
 import '../features/settings/data/in_memory_settings_repository.dart';
 import '../features/settings/data/settings_repository.dart';
+import '../features/settings/models/app_settings.dart';
 import '../features/todos/data/in_memory_todos_repository.dart';
 import '../features/todos/data/todos_repository.dart';
+import 'guest_mode.dart';
 
 /// **저장소 교체 지점.** 백엔드가 Supabase 구현을 만들면 아래 저장소 provider와 [aiCommentServiceProvider]의
 /// 한 줄씩만 바꾼다(예: `InMemoryEntriesRepository(...)` → `SupabaseEntriesRepository(...)`). 화면과 분석 코드는 그대로다.
@@ -29,18 +31,29 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => InMemoryAuthRepository(),
 );
 
+/// "둘러보기"([guestModeProvider])면 기록·체크리스트가 빈 저장소로, 설정은 기본값으로 바뀐다.
 final entriesRepositoryProvider = Provider<EntriesRepository>(
-  (ref) =>
-      InMemoryEntriesRepository(initial: ref.watch(sampleDataProvider).entries),
+  (ref) => InMemoryEntriesRepository(
+    initial: ref.watch(guestModeProvider)
+        ? const []
+        : ref.watch(sampleDataProvider).entries,
+  ),
 );
 
 final todosRepositoryProvider = Provider<TodosRepository>(
-  (ref) =>
-      InMemoryTodosRepository(initial: ref.watch(sampleDataProvider).todos),
+  (ref) => InMemoryTodosRepository(
+    initial: ref.watch(guestModeProvider)
+        ? const []
+        : ref.watch(sampleDataProvider).todos,
+  ),
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
-  (ref) => InMemorySettingsRepository(ref.watch(sampleDataProvider).settings),
+  (ref) => InMemorySettingsRepository(
+    ref.watch(guestModeProvider)
+        ? const AppSettings(nickname: '')
+        : ref.watch(sampleDataProvider).settings,
+  ),
 );
 
 /// 일기 AI 코멘트. 지금은 앱 안 가짜 구현이고, 백엔드 API가 나오면 그 구현으로 바꾼다.

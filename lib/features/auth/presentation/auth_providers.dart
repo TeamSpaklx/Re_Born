@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/data_providers.dart';
 import '../../../app/data_revision.dart';
+import '../../../app/guest_mode.dart';
 import '../models/auth_user.dart';
 
 /// 지금 로그인한 사용자. null이면 로그인 화면으로 보낸다.
@@ -26,6 +27,7 @@ class AuthActions {
     final user = await _ref
         .read(authRepositoryProvider)
         .signIn(email: email, password: password);
+    _ref.read(guestModeProvider.notifier).set(false);
     _ref.read(sessionProvider.notifier).set(user);
   }
 
@@ -40,6 +42,7 @@ class AuthActions {
     final user = await _ref
         .read(authRepositoryProvider)
         .signUp(email: email, password: password);
+    _ref.read(guestModeProvider.notifier).set(false);
     final settings = _ref.read(settingsRepositoryProvider);
     final current = await settings.get();
     await settings.save(current.copyWith(nickname: nickname.trim()));
@@ -47,7 +50,14 @@ class AuthActions {
     _ref.read(sessionProvider.notifier).set(user);
   }
 
+  /// 로그인 없이 둘러보기: 빈 기록으로 앱에 들어간다. 로그인 상태는 남기지 않는다.
+  void browseAsGuest() {
+    _ref.read(guestModeProvider.notifier).set(true);
+    _ref.read(dataRevisionProvider.notifier).bump();
+  }
+
   Future<void> signOut() async {
+    _ref.read(guestModeProvider.notifier).set(false);
     await _ref.read(authRepositoryProvider).signOut();
     _ref.read(sessionProvider.notifier).set(null);
   }

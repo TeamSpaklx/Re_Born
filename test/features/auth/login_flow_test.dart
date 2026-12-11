@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
+import 'package:reborn_app/app/guest_mode.dart';
 import 'package:reborn_app/app/router.dart';
 import 'package:reborn_app/app/theme/app_assets.dart';
 import 'package:reborn_app/core/errors/app_error_log.dart';
@@ -128,6 +129,24 @@ void main() {
         InMemoryAuthRepository(store: store).currentUser?.email,
         InMemoryAuthRepository.demoEmail,
       );
+    });
+
+    testWidgets('왼쪽 위 "둘러보기"를 누르면 로그인 없이 빈 상태로 투데이에 들어간다', (tester) async {
+      final c = await pumpLogin(tester);
+      final browse = tester.getRect(find.byKey(const Key('login-browse')));
+      expect(browse.left, lessThan(80), reason: '왼쪽 위');
+      expect(browse.top, lessThan(140));
+      expect(find.text('둘러보기'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('login-browse')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TodayScreen), findsOneWidget);
+      expect(c.read(sessionProvider), isNull, reason: '로그인하지 않았다');
+      expect(c.read(guestModeProvider), isTrue);
+      expect(await c.read(entriesRepositoryProvider).list(), isEmpty);
+      expect(await c.read(todosRepositoryProvider).list(), isEmpty);
+      expect(store.sessionEmail, isNull);
     });
 
     testWidgets('형식이 틀리면 서버에 보내지 않고 입력창 아래에 안내한다', (tester) async {

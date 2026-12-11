@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/guest_mode.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router.dart';
@@ -107,6 +109,7 @@ class SettingsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(unreadNotificationCountProvider);
+    final guest = ref.watch(guestModeProvider);
     final tone =
         ref.watch(settingsProvider).value?.commentTone ?? CommentTone.warm;
 
@@ -157,24 +160,33 @@ class SettingsSection extends ConsumerWidget {
         SettingsGroup(
           title: '계정',
           children: [
-            SettingsRow.link(
-              key: const Key('logout'),
-              iconAsset: AppAssets.phSignOutBold,
-              title: '로그아웃',
-              onTap: () => _logout(context, ref),
-            ),
+            if (guest)
+              SettingsRow.link(
+                key: const Key('guest-login'),
+                iconAsset: AppAssets.phSignInBold,
+                title: '로그인하기',
+                onTap: () => context.go(AppRoutes.login),
+              ),
+            if (!guest)
+              SettingsRow.link(
+                key: const Key('logout'),
+                iconAsset: AppAssets.phSignOutBold,
+                title: '로그아웃',
+                onTap: () => _logout(context, ref),
+              ),
             SettingsRow.destructive(
               key: const Key('delete-records'),
               iconAsset: AppAssets.phTrashBold,
               title: '기록 전체 삭제',
               onTap: () => _deleteRecords(context, ref),
             ),
-            SettingsRow.destructive(
-              key: const Key('delete-account'),
-              iconAsset: AppAssets.phUserMinusBold,
-              title: '계정 삭제',
-              onTap: () => context.push(AppRoutes.accountDelete),
-            ),
+            if (!guest)
+              SettingsRow.destructive(
+                key: const Key('delete-account'),
+                iconAsset: AppAssets.phUserMinusBold,
+                title: '계정 삭제',
+                onTap: () => context.push(AppRoutes.accountDelete),
+              ),
           ],
         ),
         if (kDebugMode) ...[

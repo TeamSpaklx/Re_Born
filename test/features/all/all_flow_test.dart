@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reborn_app/features/auth/presentation/login_screen.dart';
 import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
+import 'package:reborn_app/app/guest_mode.dart';
 import 'package:reborn_app/app/main_shell.dart';
 import 'package:reborn_app/app/theme/app_assets.dart';
 import 'package:reborn_app/app/theme/app_spacing.dart';
@@ -198,6 +199,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(sessionProvider), isNull);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('둘러보기 중이면 계정 칸에 "로그인하기"만 있고 누르면 로그인 화면으로 간다', (tester) async {
+    final container = await pumpAll(tester);
+    container.read(guestModeProvider.notifier).set(true);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('guest-login')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('logout')), findsNothing);
+    expect(find.byKey(const Key('delete-account')), findsNothing);
+    await tester.tap(find.byKey(const Key('guest-login')));
+    await tester.pumpAndSettle();
     expect(find.byType(LoginScreen), findsOneWidget);
   });
 
