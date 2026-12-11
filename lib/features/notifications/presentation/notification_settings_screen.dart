@@ -14,7 +14,7 @@ import '../../security/presentation/app_lock_controller.dart';
 import '../../settings/models/app_settings.dart';
 import '../../settings/presentation/settings_providers.dart';
 
-/// 알림 설정: AI 코멘트 알림, 기록 리마인드와 시각. AI 코멘트는 앱 안 목록·토스트에 더해,
+/// 알림 설정: AI 코멘트 알림, 기록 리마인드와 시각, 체크리스트 시간 알림. AI 코멘트는 앱 안 목록·토스트에 더해,
 /// 앱을 보고 있지 않을 때 기기 알림으로도 알린다. 앱이 꺼져 있을 때 오는 서버 푸시는 준비 중이다.
 class NotificationSettingsScreen extends ConsumerWidget {
   const NotificationSettingsScreen({super.key});
@@ -157,6 +157,17 @@ class NotificationSettingsScreen extends ConsumerWidget {
                     trailingText: labelOf(prefs.reminderTime),
                     onTap: () => _pickTime(context, ref, prefs),
                   ),
+                SettingsRow.toggle(
+                  key: const Key('notify-todo'),
+                  title: '체크리스트 시간 알림',
+                  value: prefs.todoReminder,
+                  onChanged: (v) async {
+                    final ok = await actions.setTodoReminder(v);
+                    if (!ok && context.mounted) {
+                      showAppToast(context, '알림 권한이 꺼져 있어 시간만 표시돼요.');
+                    }
+                  },
+                ),
               ],
             ),
             if (kDebugMode) ...[

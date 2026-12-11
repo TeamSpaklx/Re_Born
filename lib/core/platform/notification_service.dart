@@ -18,6 +18,15 @@ int aiCommentNotificationId(String entryId) {
   return 1000 + (hash & 0x3fffffff);
 }
 
+/// 체크리스트 시각 알림의 id. AI 코멘트 id(1000~0x400003E7)와 겹치지 않게 0x50000000부터 쓴다.
+int todoNotificationId(String todoId) {
+  var hash = 0x811c9dc5;
+  for (final unit in todoId.codeUnits) {
+    hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
+  }
+  return 0x50000000 + (hash & 0x2fffffff);
+}
+
 /// 알림을 눌렀을 때 열 일기를 알려 주는 payload.
 String aiCommentPayload(String entryId) => 'entry:$entryId';
 
@@ -53,6 +62,16 @@ abstract interface class NotificationService {
     required String entryId,
     Duration delay = Duration.zero,
   });
+
+  /// 체크리스트 할 일 [todoId]를 [at]에 한 번 알린다(이미 있으면 바꾼다). 문구에는 할 일 제목만 넣는다.
+  Future<void> scheduleTodoReminder({
+    required String todoId,
+    required String title,
+    required DateTime at,
+  });
+
+  /// 할 일 [todoId]의 예약 알림을 취소한다(없으면 아무 일도 없다).
+  Future<void> cancelTodoReminder(String todoId);
 
   /// 앱이 켜져 있을 때 알림을 누르면 그 일기 id가 흘러나온다.
   Stream<String> get openedEntryIds;
@@ -278,6 +297,45 @@ class LocalNotificationService implements NotificationService {
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       payload: payload,
     );
+  }, null);
+
+  static const _todoDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'todo_reminder_v1',
+      '체크리스트 시간',
+      channelDescription: '할 일에 정해 둔 시간이 되면 알려 줘요.',
+      playSound: true,
+      sound: RawResourceAndroidNotificationSound(_soundName),
+    ),
+    iOS: DarwinNotificationDetails(
+      presentSound: true,
+      sound: '$_soundName.wav',
+    ),
+  );
+
+  @override
+  Future<void> scheduleTodoReminder({
+    required String todoId,
+    required String title,
+    required DateTime at,
+  }) => _safe(() async {
+    await _init();
+    final when = tz.TZDateTime.from(at, tz.local);
+    if (!when.isAfter(tz.TZDateTime.now(tz.local))) return;
+    await _plugin.zonedSchedule(
+      id: todoNotificationId(todoId),
+      title: '할 일 시간이에요',
+      body: title,
+      scheduledDate: when,
+      notificationDetails: _todoDetails,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+  }, null);
+
+  @override
+  Future<void> cancelTodoReminder(String todoId) => _safe(() async {
+    await _init();
+    await _plugin.cancel(id: todoNotificationId(todoId));
   }, null);
 
   @override

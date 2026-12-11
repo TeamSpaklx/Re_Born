@@ -9,9 +9,10 @@ abstract interface class TodosRepository {
     required DateTime createdAt,
     TodoSource source = TodoSource.manual,
     String? entryId,
+    DateTime? remindAt,
   });
 
-  /// 제목·완료 여부·완료 시각을 갱신한다.
+  /// 제목·완료 여부·완료 시각·할 일 시각을 갱신한다.
   Future<void> update(Todo todo);
 
   Future<void> delete(String id);

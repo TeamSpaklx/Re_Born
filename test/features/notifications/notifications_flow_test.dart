@@ -11,6 +11,7 @@ import 'package:reborn_app/features/record/presentation/record_detail_screen.dar
 import 'package:reborn_app/features/notifications/models/app_notification.dart';
 import 'package:reborn_app/features/notifications/presentation/notifications_providers.dart';
 import 'package:reborn_app/features/settings/presentation/settings_providers.dart';
+import 'package:reborn_app/features/todos/presentation/todos_providers.dart';
 import 'package:reborn_app/shared/widgets/empty_state.dart';
 import 'package:reborn_app/shared/widgets/notification_bell_button.dart';
 import 'package:reborn_app/app/theme/app_assets.dart';
@@ -309,6 +310,36 @@ void main() {
     expect(service.aiCommentNotifications, isEmpty);
     expect(find.text('코멘트가 달린 기록이 없어요.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('체크리스트 알림을 끄면 할 일 시각 알림이 모두 취소되고, 켜면 다시 예약된다', (tester) async {
+    final c = await pumpAt(tester, AppRoutes.notificationSettings);
+    await service.requestPermission();
+    final todo = await c
+        .read(todoActionsProvider)
+        .add(
+          title: '산책하기',
+          now: fixedNow,
+          remindAt: fixedNow.add(const Duration(hours: 2)),
+        );
+    expect(service.todoReminders.containsKey(todo.id), isTrue);
+
+    final toggle = find.descendant(
+      of: find.byKey(const Key('notify-todo')),
+      matching: find.byType(GestureDetector),
+    );
+    expect(find.text('체크리스트 시간 알림'), findsOneWidget);
+    await tester.tap(toggle.first);
+    await tester.pumpAndSettle();
+    expect(
+      (await c.read(settingsProvider.future)).notifications.todoReminder,
+      isFalse,
+    );
+    expect(service.todoReminders, isEmpty);
+
+    await tester.tap(toggle.first);
+    await tester.pumpAndSettle();
+    expect(service.todoReminders.containsKey(todo.id), isTrue);
   });
 
   testWidgets('알림 설정 안내 문구가 기기 알림 동작을 설명한다', (tester) async {

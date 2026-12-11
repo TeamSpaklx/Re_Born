@@ -50,6 +50,8 @@ abstract final class AppAssets {
   static const phUserMinusBold = '$_icons/ph_user_minus_bold.svg';
   static const phPencilSimpleBold = '$_icons/ph_pencil_simple_bold.svg';
   static const phPlusBold = '$_icons/ph_plus_bold.svg';
+  static const phClockBold = '$_icons/ph_clock_bold.svg';
+  static const phXBold = '$_icons/ph_x_bold.svg';
   static const phCameraBold = '$_icons/ph_camera_bold.svg';
   static const phImageBold = '$_icons/ph_image_bold.svg';
   static const phEyeBold = '$_icons/ph_eye_bold.svg';
@@ -141,6 +143,8 @@ abstract final class AppAssets {
     phUserMinusBold,
     phPencilSimpleBold,
     phPlusBold,
+    phClockBold,
+    phXBold,
     phCameraBold,
     phImageBold,
     phEyeBold,
