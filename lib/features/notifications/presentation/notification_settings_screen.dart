@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/data_providers.dart';
-import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_time_picker_sheet.dart';
 import '../../../shared/widgets/app_dialogs.dart';
 import '../../../shared/widgets/page_scaffold.dart';
@@ -15,7 +13,7 @@ import '../../settings/models/app_settings.dart';
 import '../../settings/presentation/settings_providers.dart';
 
 /// 알림 설정: AI 코멘트 알림, 기록 리마인드와 시각, 체크리스트 시간 알림. AI 코멘트는 앱 안 목록·토스트에 더해,
-/// 앱을 보고 있지 않을 때 기기 알림으로도 알린다. 앱이 꺼져 있을 때 오는 서버 푸시는 준비 중이다.
+/// 앱을 보고 있지 않을 때 기기 알림으로도 알린다.
 class NotificationSettingsScreen extends ConsumerWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -106,7 +104,6 @@ class NotificationSettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
     final settings =
         ref.watch(settingsProvider).value ?? const AppSettings(nickname: '');
     final prefs = settings.notifications;
@@ -196,13 +193,6 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 ],
               ),
             ],
-            const SizedBox(height: AppSpacing.space16),
-            Text(
-              'AI 코멘트는 앱을 보고 있지 않을 때 기기 알림으로도 알려 드려요. 앱이 꺼져 있을 때 오는 알림은 준비 중이에요.',
-              style: AppTextStyles.caption.copyWith(
-                color: colors.textSecondary,
-              ),
-            ),
           ],
         ),
       ),
