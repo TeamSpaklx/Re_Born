@@ -57,6 +57,15 @@ class FakeNotificationService implements NotificationService {
   Future<void> cancelTodoReminder(String todoId) async =>
       todoReminders.remove(todoId);
 
+  /// 할 일 알림을 모두 지운 횟수.
+  int cancelAllTodoCalls = 0;
+
+  @override
+  Future<void> cancelAllTodoReminders() async {
+    cancelAllTodoCalls++;
+    todoReminders.clear();
+  }
+
   @override
   Stream<String> get openedEntryIds => openedController.stream;
 

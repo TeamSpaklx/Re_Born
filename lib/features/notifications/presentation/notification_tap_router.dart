@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/data_providers.dart';
 import '../../../app/router.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../todos/presentation/todos_providers.dart';
 
 /// 기기 알림(AI 코멘트 도착)을 누르면 그 일기 상세를 연다(SPEC F-10 "탭 → 화면 이동").
 /// 앱이 켜져 있을 때 누른 것과, 알림을 눌러 앱이 처음 켜진 것을 모두 받는다.
@@ -32,6 +33,8 @@ class _NotificationTapRouterState extends ConsumerState<NotificationTapRouter> {
     super.initState();
     final service = ref.read(notificationServiceProvider);
     _sub = service.openedEntryIds.listen(_open);
+    // 지난 실행에서 예약됐지만 지금 저장소에 없는 할 일의 알림을 정리한다.
+    unawaited(ref.read(todoActionsProvider).restoreReminders());
     service.launchEntryId().then((id) {
       if (id == null || !mounted) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
