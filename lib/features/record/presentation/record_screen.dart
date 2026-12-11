@@ -476,6 +476,7 @@ class _EmotionFilterBar extends StatelessWidget {
               key: const Key('emotion-filter-all'),
               label: '전체 $total',
               selected: selected == null,
+              neutral: true,
               onTap: () => onChanged(null),
             ),
             for (final e in emotions) ...[
@@ -484,6 +485,7 @@ class _EmotionFilterBar extends StatelessWidget {
                 key: Key('emotion-filter-${e.name}'),
                 label: '${e.label} ${counts[e]}',
                 selected: selected == e,
+                neutral: true,
                 onTap: () => onChanged(e),
               ),
             ],

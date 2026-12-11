@@ -92,6 +92,17 @@ class TodoActions {
     }
   }
 
+  /// 앱이 켜질 때: OS에 남은 할 일 알림을 모두 지우고, 지금 저장소에 있는 할 일만 다시 예약한다.
+  /// 저장소가 메모리라 껐다 켜면 할 일은 사라지는데 지난 실행의 알림은 OS에 남기 때문이다.
+  Future<void> restoreReminders() async {
+    try {
+      await _ref.read(notificationServiceProvider).cancelAllTodoReminders();
+      await syncAllReminders();
+    } catch (_) {
+      // 알림은 덤이라 실패해도 앱 시작은 그대로 둔다.
+    }
+  }
+
   /// 지금 저장소의 할 일 알림을 모두 취소한다. 둘러보기↔로그인으로 저장소가 바뀌기 전이나
   /// 기록·계정을 지울 때 쓴다(바뀐 뒤에는 떠난 쪽 할 일을 찾을 수 없어 알림이 남는다).
   Future<void> cancelAllReminders() async {
