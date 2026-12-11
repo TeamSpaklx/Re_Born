@@ -45,6 +45,7 @@ abstract final class AppAssets {
       '$_icons/ph_chat_centered_text_bold.svg';
   static const phSignOutBold = '$_icons/ph_sign_out_bold.svg';
   static const phSignInBold = '$_icons/ph_sign_in_bold.svg';
+  static const phCalendarBlankBold = '$_icons/ph_calendar_blank_bold.svg';
   static const phTrashBold = '$_icons/ph_trash_bold.svg';
   static const phUserMinusBold = '$_icons/ph_user_minus_bold.svg';
   static const phPencilSimpleBold = '$_icons/ph_pencil_simple_bold.svg';
@@ -135,6 +136,7 @@ abstract final class AppAssets {
     phChatCenteredTextBold,
     phSignOutBold,
     phSignInBold,
+    phCalendarBlankBold,
     phTrashBold,
     phUserMinusBold,
     phPencilSimpleBold,

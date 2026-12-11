@@ -66,4 +66,78 @@ void main() {
     expect(w.contains(DateTime(2026, 1, 1)), isTrue);
     expect(w.contains(DateTime(2025, 12, 31, 23)), isFalse);
   });
+
+  group('containing: 고른 날짜가 들어 있는 창', () {
+    test('1주·1달·6개월은 그 날짜를 포함하는 창으로 간다', () {
+      for (final period in [
+        StatsPeriod.week,
+        StatsPeriod.month,
+        StatsPeriod.halfYear,
+      ]) {
+        for (final date in [
+          DateTime(2026, 12, 4),
+          DateTime(2026, 11, 28),
+          DateTime(2026, 11, 27),
+          DateTime(2026, 6, 3),
+          DateTime(2025, 1, 15),
+        ]) {
+          final w = StatsWindow.containing(period, now, date);
+          expect(w.contains(date), isTrue, reason: '$period $date');
+          expect(w, isA<StatsWindow>());
+          expect(w.period, period);
+        }
+      }
+      expect(
+        StatsWindow.containing(
+          StatsPeriod.week,
+          now,
+          DateTime(2026, 11, 28),
+        ).offset,
+        0,
+      );
+      expect(
+        StatsWindow.containing(
+          StatsPeriod.week,
+          now,
+          DateTime(2026, 11, 27),
+        ).offset,
+        1,
+      );
+    });
+
+    test('1년은 그 달이 들어 있는 12개월 창', () {
+      // 지금 창은 2026년 1월~12월.
+      final first = StatsWindow.containing(
+        StatsPeriod.year,
+        now,
+        DateTime(2026, 1, 1),
+      );
+      expect(first.offset, 0);
+      final last = StatsWindow.containing(
+        StatsPeriod.year,
+        now,
+        DateTime(2025, 12, 31),
+      );
+      expect(last.offset, 1);
+      expect(last.contains(DateTime(2025, 12, 31)), isTrue);
+      final older = StatsWindow.containing(
+        StatsPeriod.year,
+        now,
+        DateTime(2024, 12, 31),
+      );
+      expect(older.offset, 2);
+      expect(older.contains(DateTime(2024, 12, 31)), isTrue);
+    });
+
+    test('오늘 이후 날짜는 지금 창', () {
+      expect(
+        StatsWindow.containing(
+          StatsPeriod.week,
+          now,
+          DateTime(2027, 1, 1),
+        ).offset,
+        0,
+      );
+    });
+  });
 }

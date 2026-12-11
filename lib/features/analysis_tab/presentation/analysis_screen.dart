@@ -30,6 +30,7 @@ import '../../entries/presentation/entries_providers.dart';
 import '../../entries/presentation/widgets/emotion_face.dart';
 import '../../entries/presentation/widgets/emotion_picker.dart';
 import '../../entries/presentation/widgets/intensity_level_guide.dart';
+import 'analysis_date_sheet.dart';
 import 'analysis_header.dart';
 
 /// 분석 탭: 기간(1주·1달·6개월·1년)과 이전·다음 이동, 감정 수치 위아래 막대(누르면 그 막대 값),
@@ -52,6 +53,22 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
     _offset = offset;
     _selected = null;
   });
+
+  /// 달력 바텀시트에서 날짜를 고르면 그 날짜가 든 기간(지금 고른 1주·1달·6개월·1년)으로 간다.
+  Future<void> _pickDate(
+    StatsWindow window,
+    DateTime now,
+    List<Entry> entries,
+  ) async {
+    final picked = await showAnalysisDatePicker(
+      context,
+      initial: window.end,
+      today: now,
+      entries: entries,
+    );
+    if (picked == null || !mounted) return;
+    _move(_period, StatsWindow.containing(_period, now, picked).offset);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +108,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                     onNext: window.next() == null
                         ? null
                         : () => _move(_period, _offset - 1),
+                    onCalendar: () => _pickDate(window, now, all),
                   );
                   if (stats.entryCount == 0) {
                     return Column(
@@ -149,10 +167,12 @@ class _ScoreCard extends StatelessWidget {
     required this.onSelect,
     required this.onPrevious,
     required this.onNext,
+    required this.onCalendar,
   });
 
   final ScoreSeries series;
   final double? trend;
+  final VoidCallback onCalendar;
   final int? selected;
   final ValueChanged<int?> onSelect;
   final VoidCallback onPrevious;
@@ -185,6 +205,7 @@ class _ScoreCard extends StatelessWidget {
             selected: selected,
             onPrevious: onPrevious,
             onNext: onNext,
+            onCalendar: onCalendar,
           ),
           if (series.entryCount > 0) ...[
             const SizedBox(height: AppSpacing.space16),
