@@ -279,7 +279,14 @@ class _ChecklistSectionState extends ConsumerState<ChecklistSection> {
           hint: '할 일을 적어 보세요.',
           errorText: _error,
           textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _add(),
+          // 빈 칸에서 키보드 완료는 키보드만 닫는다(+ 버튼은 빈 제목이면 안내).
+          onSubmitted: (text) {
+            if (text.trim().isEmpty) {
+              FocusScope.of(context).unfocus();
+              return;
+            }
+            _add();
+          },
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);
           },

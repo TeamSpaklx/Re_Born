@@ -119,6 +119,15 @@ void main() {
     );
   });
 
+  testWidgets('빈 칸에서 키보드 완료를 누르면 오류 없이 키보드만 닫힌다', (tester) async {
+    await pumpChecklist(tester);
+    await tester.showKeyboard(find.byKey(const Key('todo-title')));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('제목을 입력해 주세요.'), findsNothing);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   testWidgets('T-17: 항목이 없으면 빈 상태 안내가 나온다', (tester) async {
     await pumpChecklist(tester, emptyTodos: true);
     expect(find.text('체크리스트가 비어 있어요'), findsOneWidget);
