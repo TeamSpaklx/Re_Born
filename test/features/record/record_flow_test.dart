@@ -567,7 +567,7 @@ void main() {
     );
   });
 
-  testWidgets('결과 화면: AI 제안을 체크리스트에 담으면 "담았어요"로 바뀐다', (tester) async {
+  testWidgets('결과 화면: AI 제안을 담으면 행에는 되돌리기 버튼만 보인다', (tester) async {
     final container = await pumpApp(tester);
     await openRecordForm(tester);
     await fillNewRecord(tester, '과제가 많아 지쳤다');
@@ -581,8 +581,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.descendant(of: firstSuggestion, matching: find.text('담았어요')),
+      find.descendant(of: firstSuggestion, matching: find.text('되돌리기')),
       findsOneWidget,
+    );
+    expect(
+      find.descendant(of: firstSuggestion, matching: find.text('담았어요')),
+      findsNothing,
     );
     final todos = await container.read(todosRepositoryProvider).list();
     final saved =
@@ -609,7 +613,11 @@ void main() {
       (await container.read(todosRepositoryProvider).list()).length,
       before + 1,
     );
-    expect(find.text('되돌리기'), findsOneWidget);
+    expect(
+      find.descendant(of: firstSuggestion, matching: find.text('되돌리기')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('toast-action')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('toast-action')));
     await tester.pumpAndSettle();
@@ -621,6 +629,39 @@ void main() {
     expect(
       find.descendant(of: firstSuggestion, matching: find.text('체크리스트에 담기')),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('AI 제안: 토스트가 사라져도 행에서 되돌리고 다시 담을 수 있다', (tester) async {
+    final container = await pumpApp(tester);
+    await openRecordForm(tester);
+    await fillNewRecord(tester, '과제가 많아 지쳤다');
+    await tapSave(tester);
+    final before = await container.read(todosRepositoryProvider).list();
+    final row = find.byKey(const Key('ai-suggestion-0'));
+    Finder action(String label) =>
+        find.descendant(of: row, matching: find.text(label));
+    await tester.tap(action('체크리스트에 담기'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('toast-action')), findsNothing);
+    expect(action('되돌리기'), findsOneWidget);
+    expect(action('담았어요'), findsNothing);
+    await tester.tap(action('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(action('체크리스트에 담기'), findsOneWidget);
+    expect(
+      (await container.read(todosRepositoryProvider).list()).map((t) => t.id),
+      before.map((t) => t.id),
+      reason: '기존 체크리스트 항목은 그대로 유지한다',
+    );
+    await tester.tap(action('체크리스트에 담기'));
+    await tester.pumpAndSettle();
+    expect(action('되돌리기'), findsOneWidget);
+    expect(
+      (await container.read(todosRepositoryProvider).list()).length,
+      before.length + 1,
     );
   });
 

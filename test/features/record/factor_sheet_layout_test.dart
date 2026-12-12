@@ -5,10 +5,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reborn_app/app/theme/app_theme.dart';
+import 'package:reborn_app/app/theme/app_assets.dart';
 import 'package:reborn_app/features/entries/models/factor.dart';
 import 'package:reborn_app/features/record/presentation/factor_picker.dart';
 import 'package:reborn_app/shared/widgets/bottom_cta_bar.dart';
 import 'package:reborn_app/shared/widgets/page_scaffold.dart';
+import 'package:reborn_app/shared/widgets/tinted_svg.dart';
 
 void main() {
   const captureKey = Key('capture');
@@ -69,6 +71,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('+ 아이콘으로 직접 이모지를 입력하고 요인을 추가할 수 있다', (tester) async {
+    await openSheet(tester, 360);
+    final custom = find.byKey(const Key('factor-icon-custom'));
+    expect(
+      find.descendant(
+        of: custom,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is TintedSvg && widget.asset == AppAssets.phPlusBold,
+        ),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(custom);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('factor-icon-field')), '🦋');
+    await tester.enterText(find.byKey(const Key('factor-add-field')), '산책');
+    await tester.ensureVisible(find.byKey(const Key('factor-add-save')));
+    await tester.tap(find.byKey(const Key('factor-add-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('요인 직접 추가'), findsNothing);
+    expect(find.textContaining('산책'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('시트 아래 여백에는 뒤쪽 저장 버튼의 분홍색이 노출되지 않고 닫으면 복원된다', (tester) async {
     await openSheet(tester, 384);
