@@ -112,13 +112,26 @@ class _AiFeedbackCardState extends ConsumerState<AiFeedbackCard>
     }
   }
 
+  Future<void> _undoTodo(Todo todo) async {
+    final actions = ref.read(todoActionsProvider);
+    final errorLog = ref.read(appErrorLogProvider);
+    try {
+      await actions.delete(todo.id);
+      if (mounted) showAppToast(context, '체크리스트에서 뺐어요');
+    } catch (error, stack) {
+      errorLog.record(error, stack, where: 'undo-suggestion-todo');
+      if (mounted) showAppToast(context, '되돌리지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final feedback = entry.feedback;
     final todos = ref.watch(todosProvider).value ?? const <Todo>[];
-    bool added(String title) =>
-        todos.any((t) => t.entryId == entry.id && t.title == title);
+    Todo? addedTodo(String title) => todos
+        .where((t) => t.entryId == entry.id && t.title == title)
+        .firstOrNull;
 
     final Widget body;
     if (feedback != null) {
@@ -154,8 +167,12 @@ class _AiFeedbackCardState extends ConsumerState<AiFeedbackCard>
                 _SuggestionRow(
                   key: Key('ai-suggestion-$i'),
                   title: s,
-                  added: added(s),
+                  added: addedTodo(s) != null,
                   onAdd: () => _addTodo(s),
+                  onUndo: () {
+                    final todo = addedTodo(s);
+                    if (todo != null) _undoTodo(todo);
+                  },
                 ),
               ),
           ],
@@ -212,11 +229,13 @@ class _SuggestionRow extends StatelessWidget {
     required this.title,
     required this.added,
     required this.onAdd,
+    required this.onUndo,
   });
 
   final String title;
   final bool added;
   final VoidCallback onAdd;
+  final VoidCallback onUndo;
 
   @override
   Widget build(BuildContext context) {
@@ -243,11 +262,10 @@ class _SuggestionRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.space8),
           added
-              ? Text(
-                  '담았어요',
-                  style: AppTextStyles.caption.copyWith(
-                    color: colors.textSecondary,
-                  ),
+              ? AppTextButton(
+                  label: '되돌리기',
+                  color: colors.brand,
+                  onTap: onUndo,
                 )
               : AppTextButton(
                   label: '체크리스트에 담기',

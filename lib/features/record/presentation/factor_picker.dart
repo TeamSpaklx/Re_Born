@@ -404,11 +404,11 @@ class _FactorEditBodyState extends State<_FactorEditBody> {
                                   AppHaptics.selection();
                                   setState(() => _typing = true);
                                 },
-                                child: Text(
-                                  '직접',
-                                  style: AppTextStyles.chipLabel.copyWith(
-                                    color: colors.textStrong,
-                                  ),
+                                child: TintedSvg(
+                                  AppAssets.phPlusBold,
+                                  color: colors.textStrong,
+                                  width: AppSpacing.space20,
+                                  height: AppSpacing.space20,
                                 ),
                               ),
                             ],
