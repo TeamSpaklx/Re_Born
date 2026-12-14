@@ -13,16 +13,26 @@ class _FakeGateway implements SupabaseSettingsGateway {
   final avatars = <String, List<int>>{};
   final removed = <String>[];
   Object? downloadError;
+  Object? fetchError;
+  Object? upsertError;
+  var fetchCalls = 0;
+  var downloadCalls = 0;
 
   @override
   String? get userId => uid;
 
   @override
-  Future<Map<String, dynamic>?> fetchProfile(String userId) async => row;
+  Future<Map<String, dynamic>?> fetchProfile(String userId) async {
+    fetchCalls++;
+    if (fetchError case final e?) throw e;
+    return row;
+  }
 
   @override
-  Future<void> upsertProfile(Map<String, dynamic> values) async =>
-      row = {...?row, ...values};
+  Future<void> upsertProfile(Map<String, dynamic> values) async {
+    if (upsertError case final e?) throw e;
+    row = {...?row, ...values};
+  }
 
   @override
   Future<void> uploadAvatar(String key, File file) async =>
@@ -30,6 +40,7 @@ class _FakeGateway implements SupabaseSettingsGateway {
 
   @override
   Future<Uint8List> downloadAvatar(String key) async {
+    downloadCalls++;
     if (downloadError case final e?) throw e;
     return Uint8List.fromList(avatars[key]!);
   }
@@ -179,5 +190,74 @@ void main() {
 
     expect(gateway.row!['profile_image'], 'user-1/1.jpg');
     expect(gateway.removed, isEmpty);
+  });
+
+  test('여러 번 읽어도, 동시에 읽어도 프로필은 한 번만 가져온다', () async {
+    gateway.row = _row();
+
+    await Future.wait([repository.get(), repository.get()]);
+    await repository.get();
+
+    expect(gateway.fetchCalls, 1);
+  });
+
+  test('저장한 값은 다시 가져오지 않고 바로 읽힌다', () async {
+    gateway.row = _row();
+    final s = await repository.get();
+
+    await repository.save(s.copyWith(nickname: '희경'));
+    await repository.save(
+      (await repository.get()).copyWith(commentTone: CommentTone.warm),
+    );
+    final after = await repository.get();
+
+    expect(after.nickname, '희경');
+    expect(after.commentTone, CommentTone.warm);
+    expect(gateway.fetchCalls, 1);
+  });
+
+  test('읽기에 실패하면 기억하지 않고 다시 가져온다', () async {
+    gateway.row = _row();
+    gateway.fetchError = const SocketException('offline');
+    await expectLater(repository.get(), throwsA(isA<SocketException>()));
+
+    gateway.fetchError = null;
+
+    expect((await repository.get()).nickname, '윤재');
+  });
+
+  test('저장에 실패하면 서버 값을 다시 가져온다', () async {
+    gateway.row = _row();
+    final s = await repository.get();
+    gateway.upsertError = const SocketException('offline');
+    await expectLater(
+      repository.save(s.copyWith(nickname: '실패')),
+      throwsA(isA<SocketException>()),
+    );
+
+    expect((await repository.get()).nickname, '윤재');
+    expect(gateway.fetchCalls, 2);
+  });
+
+  test('계정이 바뀌면 기억한 값을 쓰지 않는다', () async {
+    gateway.row = _row();
+    await repository.get();
+
+    gateway.uid = 'user-2';
+    gateway.row = _row()..['nickname'] = '하은';
+
+    expect((await repository.get()).nickname, '하은');
+  });
+
+  test('동시에 읽어도 사진은 한 번만 내려받는다', () async {
+    gateway.avatars['user-1/1.jpg'] = [9];
+    gateway.row = _row(image: 'user-1/1.jpg');
+
+    final results = await Future.wait([repository.get(), repository.get()]);
+
+    expect(gateway.downloadCalls, 1);
+    for (final s in results) {
+      expect(File(s.profileImagePath!).readAsBytesSync(), [9]);
+    }
   });
 }

@@ -63,6 +63,9 @@ class SupabaseSettingsClientGateway implements SupabaseSettingsGateway {
 ///
 /// 앱 화면은 사진을 기기 파일 경로로만 다루므로, 읽을 때는 내려받아 [cacheDirectory]에 두고
 /// 저장할 때는 새 경로가 오면 올린다. 파일 이름이 올릴 때마다 달라 캐시는 낡지 않는다.
+///
+/// 화면·알림 코드가 설정을 자주 읽으므로 프로필 행은 처음 한 번만 가져오고 저장할 때 갱신한다.
+/// 그래서 다른 기기에서 바꾼 값은 앱을 다시 켜거나 다시 로그인해야 보인다.
 class SupabaseSettingsRepository implements SettingsRepository {
   SupabaseSettingsRepository(this._gateway, {Directory? cacheDirectory})
     : _cache = cacheDirectory ?? Directory.systemTemp;
@@ -72,14 +75,32 @@ class SupabaseSettingsRepository implements SettingsRepository {
   final SupabaseSettingsGateway _gateway;
   final Directory _cache;
 
+  /// 기억해 둔 프로필 행과 그 주인. 가져오는 중이면 같은 요청을 함께 기다린다.
+  String? _rowOwner;
+  Future<Map<String, dynamic>?>? _row;
+
+  /// 내려받는 중인 사진(버킷 안 경로별).
+  final _downloads = <String, Future<String?>>{};
+
   File _cachedPhoto(String key) =>
       File('${_cache.path}/avatar_${key.replaceAll('/', '_')}');
+
+  Future<Map<String, dynamic>?> _profile(String uid) {
+    final cached = _row;
+    if (cached != null && _rowOwner == uid) return cached;
+    _rowOwner = uid;
+    // 실패한 요청은 기억하지 않는다.
+    return _row = _gateway.fetchProfile(uid).onError((Object error, stack) {
+      _row = null;
+      Error.throwWithStackTrace(error, stack);
+    });
+  }
 
   @override
   Future<AppSettings> get() async {
     final uid = _gateway.userId;
     if (uid == null) return _defaults;
-    final row = await _gateway.fetchProfile(uid);
+    final row = await _profile(uid);
     if (row == null) return _defaults;
     const prefs = NotificationPrefs();
     final key = row['profile_image'] as String?;
@@ -111,10 +132,10 @@ class SupabaseSettingsRepository implements SettingsRepository {
   Future<void> save(AppSettings settings) async {
     final uid = _gateway.userId;
     if (uid == null) return;
-    final oldKey =
-        (await _gateway.fetchProfile(uid))?['profile_image'] as String?;
+    final row = await _profile(uid);
+    final oldKey = row?['profile_image'] as String?;
     final key = await _syncPhoto(uid, oldKey, settings.profileImagePath);
-    await _gateway.upsertProfile({
+    final values = <String, dynamic>{
       'user_id': uid,
       'nickname': settings.nickname,
       'profile_image': key,
@@ -127,7 +148,16 @@ class SupabaseSettingsRepository implements SettingsRepository {
         for (final f in settings.customFactors)
           {'label': f.label, 'emoji': f.emoji},
       ],
-    });
+    };
+    try {
+      await _gateway.upsertProfile(values);
+    } catch (_) {
+      // 서버에 반영됐는지 알 수 없으므로 다음에 다시 가져온다.
+      _row = null;
+      rethrow;
+    }
+    _rowOwner = uid;
+    _row = Future.value({...?row, ...values});
     // 프로필이 새 경로를 가리킨 뒤에 이전 파일을 지운다. 지우기에 실패해도 저장은 끝난 것이다.
     if (oldKey != null && oldKey != key) {
       try {
@@ -152,7 +182,13 @@ class SupabaseSettingsRepository implements SettingsRepository {
   }
 
   /// 내려받지 못하면 null(기본 캐릭터). 사진 때문에 설정 전체를 못 읽지는 않게 한다.
-  Future<String?> _download(String key) async {
+  Future<String?> _download(String key) =>
+      _downloads[key] ??= _fetchPhoto(key).whenComplete(() {
+        // 블록으로 쓴다: remove가 돌려주는 Future(자기 자신)를 기다리면 끝나지 않는다.
+        _downloads.remove(key);
+      });
+
+  Future<String?> _fetchPhoto(String key) async {
     final file = _cachedPhoto(key);
     try {
       if (!await file.exists()) {
