@@ -52,6 +52,7 @@ class InMemoryAuthRepository implements AuthRepository {
   Future<AuthUser> signUp({
     required String email,
     required String password,
+    String? nickname,
   }) async {
     final key = _key(email);
     if (_accounts.containsKey(key)) {
