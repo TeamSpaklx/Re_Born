@@ -14,7 +14,7 @@ void main() {
   late List<MethodCall> tabBarCalls;
 
   /// 가짜 아이콘: 실제 렌더링 없이 바이트만 넘긴다.
-  Future<NativeTabIcons> fakeIcons(double pixelRatio) async {
+  Future<NativeTabIcons> fakeIcons(double pixelRatio, Color tint) async {
     final bytes = Uint8List.fromList([1, 2, 3]);
     return NativeTabIcons(
       icons: List.filled(4, bytes),
@@ -97,7 +97,7 @@ void main() {
     expect((params['icons'] as List).length, 4);
     expect((params['selectedIcons'] as List).length, 4);
     expect(params['normalColor'], AppColors.light.textStrong.toARGB32());
-    expect(params['selectedColor'], AppColors.light.brand.toARGB32());
+    expect(params['selectedColor'], AppColors.light.navActive.toARGB32());
     expect(params['fontName'], BottomNavTokens.nativeLabelFontName);
     expect(params['fontSize'], 10);
     expect(params['letterSpacing'], -0.1);

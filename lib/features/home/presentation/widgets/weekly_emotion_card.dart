@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../app/theme/app_assets.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -8,20 +7,28 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/centered_line.dart';
+import '../../../../shared/widgets/pressable.dart';
+import '../../../../core/utils/dates.dart';
 import '../../models/weekly_emotion_flow.dart';
+import '../../../../shared/widgets/tinted_svg.dart';
 
-/// "이번 주 감정 흐름" 그래프 카드 (높이 180). 좌표는 테두리 안쪽 기준(docs/DESIGN_SYSTEM.md 5.5).
+/// "이번 주 감정 흐름" 그래프 카드 (높이 180). 좌표는 테두리 안쪽 기준(docs/DESIGN_HOME.md 5.5).
 /// 폭이 디자인(안쪽 350)과 다르면 가로 좌표만 같은 비율로 늘리고 줄인다.
 class WeeklyEmotionCard extends StatelessWidget {
-  const WeeklyEmotionCard({super.key, required this.flow});
+  const WeeklyEmotionCard({super.key, required this.flow, this.onTitleTap});
 
   final WeeklyEmotionFlow flow;
 
+  /// 제목("이번 주 감정 흐름 >")을 눌렀을 때. 터치 영역은 높이 44.
+  final VoidCallback? onTitleTap;
+
   static const _weekdays = ['월', '화', '수', '목', '금', '토', '일'];
-  static const _emojiLeft = 212.0;
-  static const _emojiTop = 26.0;
-  static const _emojiHeight = 22.0;
-  static const _barCount = 6;
+  static const _barCount = 7;
+
+  /// 막대 색: 오늘만 강조색, 나머지는 회색 한 가지(값은 막대 높이로만 읽는다).
+  /// 예전에는 값에 따라 핑크 3단계였는데 뜻이 없는 색 차이라 2026-11-29 디자인 리뷰에서 바꿨다.
+  static Color barColor({required bool isToday, required AppColors colors}) =>
+      isToday ? colors.barStrong : colors.barMid;
 
   // Figma에서 막대·요일 라벨 좌표는 테두리(2px) 바깥 기준이고, 제목·격자·설명은 안쪽 기준이다.
   static const _borderInset = AppSpacing.cardBorderWidth;
@@ -30,26 +37,46 @@ class WeeklyEmotionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return AppCard.white(
-      height: HomeLayout.graphCardHeight,
+      height:
+          HomeLayout.graphCardHeight +
+          (flow.detail == null ? 0 : HomeLayout.graphDetailLineHeight),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final s = constraints.maxWidth / GraphLayout.designInnerWidth;
           return Stack(
             children: [
               Positioned(
-                left: 18 * s,
-                top: 12,
-                child: Row(
-                  children: [
-                    Text(
-                      '이번 주 감정 흐름',
-                      style: AppTextStyles.graphTitle.copyWith(
-                        color: colors.textBlack,
+                left: 18 * s - 8,
+                top: -2,
+                child: Semantics(
+                  button: onTitleTap != null,
+                  label: '이번 주 감정 흐름, 분석 보기',
+                  excludeSemantics: true,
+                  onTap: onTitleTap,
+                  child: Pressable(
+                    onTap: onTitleTap,
+                    child: SizedBox(
+                      height: 44,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          children: [
+                            Text(
+                              '이번 주 감정 흐름',
+                              style: AppTextStyles.graphTitle.copyWith(
+                                color: colors.textBlack,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            TintedSvg(
+                              AppAssets.chevronGraph,
+                              color: context.colors.iconStrong,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 2),
-                    SvgPicture.asset(AppAssets.chevronGraph),
-                  ],
+                  ),
                 ),
               ),
               Positioned(
@@ -58,21 +85,23 @@ class WeeklyEmotionCard extends StatelessWidget {
                 child: CenteredLine(
                   height: 16,
                   child: Text(
-                    '✦ ${flow.month}월',
+                    flow.weekOfMonth == null
+                        ? '✦ ${flow.month}월'
+                        : '✦ ${flow.month}월 ${koreanOrdinal(flow.weekOfMonth!)} 주',
                     style: AppTextStyles.graphMonth.copyWith(
                       color: colors.textStrong,
                     ),
                   ),
                 ),
               ),
-              for (final y in GraphLayout.gridLineYs)
-                Positioned(
-                  left: GraphLayout.gridLeft * s,
-                  top: y,
-                  width: GraphLayout.gridWidth * s,
-                  height: 1,
-                  child: ColoredBox(color: colors.gridLine),
-                ),
+              // 수정안은 막대가 서는 바닥선 하나만 보인다(위쪽 격자선 3개는 Figma에서 숨김).
+              Positioned(
+                left: GraphLayout.gridLeft * s,
+                top: GraphLayout.baselineY,
+                width: GraphLayout.gridWidth * s,
+                height: 1,
+                child: ColoredBox(color: colors.gridLine),
+              ),
               for (var i = 0; i < _barCount; i++)
                 if (flow.days[i] != null)
                   Positioned(
@@ -85,7 +114,10 @@ class WeeklyEmotionCard extends StatelessWidget {
                     height: flow.days[i]! * GraphLayout.maxBarHeight,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: colors.brand,
+                        color: barColor(
+                          isToday: i == flow.todayIndex,
+                          colors: colors,
+                        ),
                         borderRadius: AppRadii.graphBarBorderRadius,
                       ),
                     ),
@@ -104,25 +136,29 @@ class WeeklyEmotionCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (flow.peakEmoji != null)
-                Positioned(
-                  left: _emojiLeft * s,
-                  top: _emojiTop,
-                  child: CenteredLine(
-                    height: _emojiHeight,
-                    child: Text(
-                      flow.peakEmoji!,
-                      style: AppTextStyles.graphEmoji.copyWith(
-                        color: colors.emoji,
-                      ),
-                    ),
-                  ),
-                ),
               Positioned(
                 left: 18 * s,
                 top: GraphLayout.captionY - 12,
                 child: CenteredLine(height: 24, child: _caption(colors)),
               ),
+              if (flow.detail != null)
+                Positioned(
+                  left: 18 * s,
+                  right: 18 * s,
+                  top: GraphLayout.captionY + 10,
+                  child: CenteredLine(
+                    height: HomeLayout.graphDetailLineHeight,
+                    child: Text(
+                      flow.detail!,
+                      key: const Key('weekly-detail'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.graphCaption.copyWith(
+                        color: colors.textGraphCaption,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           );
         },

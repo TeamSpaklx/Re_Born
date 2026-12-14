@@ -2,76 +2,161 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radii.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
-import '../../../../shared/widgets/app_card.dart';
+import '../../../../core/utils/day_part.dart';
+import '../../../../shared/widgets/pressable.dart';
 import '../../models/entry.dart';
+import '../../models/intensity_level.dart';
+import 'emotion_chip.dart';
+import 'emotion_face.dart';
+import 'factor_pills.dart';
 
-/// 기록 목록의 카드 한 장: 감정·인물 칩, 본문 미리보기, 분석 상태.
+/// 기록 목록의 카드 한 장: 감정 캐릭터 + 감정 이름·강도·시간대와 시각, 분석 상태 칩, 영향 요인(최대 3개 + n),
+/// 본문 미리보기.
+/// 배경은 감정 대표색을 옅게 깐다(Mentry식 감정색 카드).
 class EntryCard extends StatelessWidget {
-  const EntryCard({
-    super.key,
-    required this.entry,
-    required this.personName,
-    required this.onTap,
-  });
+  const EntryCard({super.key, required this.entry, required this.onTap});
 
   final Entry entry;
-  final String? personName;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final tint = emotionColor(entry.emotion, colors);
+    final time = formatDayPartTime(entry.createdAt);
     return Semantics(
       button: true,
+      label:
+          '${entry.emotion.label} ${IntensityLevel.of(entry.intensity)?.label ?? ''}, $time, '
+          '${entry.factors.isEmpty ? '' : '${entry.factors.join(', ')}, '}'
+          '${entry.body}',
+      excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Pressable(
         onTap: onTap,
-        child: AppCard.white(
-          padding: const EdgeInsets.all(18),
-          child: Column(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpacing.space16),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(
+              tint.withValues(alpha: 0.16),
+              colors.cardWhite,
+            ),
+            borderRadius: BorderRadius.circular(AppRadii.card - 8),
+          ),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  _Pill(
-                    label: '${entry.emotion.label} ${entry.intensity}',
-                    color: colors.brand,
-                    textColor: colors.onCta,
-                  ),
-                  if (personName != null)
-                    _Pill(
-                      label: personName!,
-                      color: colors.chip,
-                      textColor: colors.textSecondary,
+              EmotionFace(emotion: entry.emotion, size: 44),
+              const SizedBox(width: AppSpacing.space12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          entry.emotion.label,
+                          style: AppTextStyles.groupTitle.copyWith(
+                            color: colors.textBlack,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.space8),
+                        IntensityDots(level: entry.intensity),
+                        const Spacer(),
+                        Text(
+                          time,
+                          style: AppTextStyles.caption.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
-                  if (entry.analysisStatus == AnalysisStatus.pending)
-                    _Pill(
-                      label: '분석 중',
-                      color: colors.chip,
-                      textColor: colors.textSecondary,
+                    if (entry.analysisStatus != AnalysisStatus.done) ...[
+                      const SizedBox(height: AppSpacing.space8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          if (entry.analysisStatus == AnalysisStatus.pending)
+                            _Pill(
+                              label: '코멘트 쓰는 중',
+                              textColor: colors.textSecondary,
+                              color: colors.cardWhite,
+                            ),
+                          if (entry.analysisStatus == AnalysisStatus.failed)
+                            _Pill(
+                              label: '분석 실패',
+                              textColor: colors.danger,
+                              color: colors.cardWhite,
+                            ),
+                        ],
+                      ),
+                    ],
+                    if (entry.factors.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.space8),
+                      FactorPills(labels: entry.factors, max: 3),
+                    ],
+                    const SizedBox(height: AppSpacing.space8),
+                    Text(
+                      entry.body,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.body.copyWith(
+                        color: colors.textStrong,
+                        height: 1.45,
+                      ),
                     ),
-                  if (entry.analysisStatus == AnalysisStatus.failed)
-                    _Pill(
-                      label: '분석 실패',
-                      color: colors.chip,
-                      textColor: colors.brand,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                entry.body,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.body.copyWith(color: colors.textBlack),
+                  ],
+                ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 강도 1~5단계를 점 다섯 개 중 채워진 개수와 단계 이름(예: "영향 있음")으로 보여 준다.
+class IntensityDots extends StatelessWidget {
+  const IntensityDots({super.key, required this.level, this.showLabel = true});
+
+  final int level;
+  final bool showLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final label = IntensityLevel.of(level)?.label;
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = IntensityLevel.min; i <= IntensityLevel.max; i++)
+            Container(
+              width: 6,
+              height: 6,
+              margin: const EdgeInsets.only(right: 3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i <= level
+                    ? colors.textStrong
+                    : colors.textSecondary.withValues(alpha: 0.3),
+              ),
+            ),
+          if (showLabel && label != null) ...[
+            const SizedBox(width: 3),
+            Text(
+              label,
+              style: AppTextStyles.caption.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

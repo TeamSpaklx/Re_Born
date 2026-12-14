@@ -1,20 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reborn_app/features/auth/presentation/login_screen.dart';
 import 'package:reborn_app/app/app.dart';
 import 'package:reborn_app/app/data_providers.dart';
+import 'package:reborn_app/app/guest_mode.dart';
 import 'package:reborn_app/app/main_shell.dart';
+import 'package:reborn_app/app/theme/app_assets.dart';
+import 'package:reborn_app/app/theme/app_spacing.dart';
+import 'package:reborn_app/core/platform/image_picker_service.dart';
 import 'package:reborn_app/core/providers/clock_provider.dart';
-import 'package:reborn_app/features/todos/data/in_memory_todos_repository.dart';
-import 'package:reborn_app/features/todos/models/todo.dart';
+import 'package:reborn_app/features/auth/data/in_memory_auth_repository.dart';
+import 'package:reborn_app/features/ai_comment/models/ai_feedback.dart';
+import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:reborn_app/shared/widgets/tinted_svg.dart';
+
+import '../../helpers/fakes.dart';
 
 final fixedNow = DateTime(2026, 10, 22, 12);
+
+/// 고른 사진 경로를 정해 둔 가짜 선택기. [fail]이면 권한 거부처럼 실패한다.
+class _FakePicker implements ImagePickerService {
+  _FakePicker({this.path, this.fail = false});
+
+  final String? path;
+  final bool fail;
+  final picked = <PhotoSource>[];
+
+  @override
+  Future<String?> pick(PhotoSource source) async {
+    picked.add(source);
+    if (fail) throw PhotoPickException(source);
+    return path;
+  }
+}
 
 void main() {
   Future<ProviderContainer> pumpAll(
     WidgetTester tester, {
-    bool emptyTodos = false,
+    bool signedIn = false,
+    ImagePickerService? picker,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(402, 1400);
@@ -22,10 +48,18 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
+
           clockProvider.overrideWithValue(() => fixedNow),
-          if (emptyTodos)
-            todosRepositoryProvider.overrideWithValue(
-              InMemoryTodosRepository(),
+          if (picker != null)
+            imagePickerServiceProvider.overrideWithValue(picker),
+          if (signedIn)
+            authRepositoryProvider.overrideWithValue(
+              InMemoryAuthRepository(
+                signedInEmail: InMemoryAuthRepository.demoEmail,
+              ),
             ),
         ],
         child: const RebornApp(),
@@ -35,127 +69,89 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AppBottomNavBar),
-        matching: find.text('전체'),
+        matching: find.text('마이'),
       ),
     );
     await tester.pumpAndSettle();
     return ProviderScope.containerOf(tester.element(find.byType(MainShell)));
   }
 
-  testWidgets('전체 탭: 체크리스트와 설정이 보인다', (tester) async {
+  testWidgets('마이 탭 설정 행 아이콘은 Phosphor Bold다', (tester) async {
+    await pumpAll(tester);
+    // 계정 섹션까지 그려지도록 아래로 내린다.
+    await tester.drag(find.text('AI 코멘트'), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    bool uses(String asset) => find
+        .byWidgetPredicate((w) => w is TintedSvg && w.asset == asset)
+        .evaluate()
+        .isNotEmpty;
+    for (final asset in [
+      AppAssets.phSignOutBold,
+      AppAssets.phTrashBold,
+      AppAssets.phUserMinusBold,
+      AppAssets.phChatCenteredTextBold,
+    ]) {
+      expect(uses(asset), isTrue, reason: asset);
+    }
+    await tester.drag(find.text('AI 코멘트'), const Offset(0, 800));
+    await tester.pumpAndSettle();
+    for (final asset in [
+      AppAssets.phBellBold,
+      AppAssets.phGearSixBold,
+      AppAssets.phMoonBold,
+      AppAssets.phLockBold,
+    ]) {
+      expect(uses(asset), isTrue, reason: asset);
+    }
+    // 예전 Iconsax 아이콘이 없다는 것은 app_theme_test의 에셋 검사가 지킨다.
+  });
+
+  testWidgets('마이 탭: 설정이 보이고 체크리스트는 없다(기록 탭으로 옮김)', (tester) async {
     await pumpAll(tester);
 
-    expect(find.text('체크리스트'), findsOneWidget);
-    expect(find.text('지민님에게 가볍게 안부 묻기'), findsOneWidget);
-    expect(find.text('이번 주 일기 3번 쓰기'), findsOneWidget);
-    expect(find.text('1/2 완료 · 50%'), findsOneWidget);
-    expect(find.text('설정'), findsOneWidget);
+    expect(find.text('체크리스트'), findsNothing);
+    expect(find.byKey(const Key('todo-title')), findsNothing);
+    // 설정은 카드 밖 소제목으로 묶인다(레퍼런스 설정 화면 구조).
+    for (final title in ['앱 사용', 'AI 코멘트', '계정']) {
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
+    // 동의 관련 항목은 없앴다(2026-11-28 회의).
+    expect(find.text('개인정보 보호 및 보안'), findsNothing);
+    expect(find.text('동의 관리'), findsNothing);
+    expect(find.text('도움받을 곳'), findsNothing);
+    expect(find.byKey(const Key('app-lock')), findsOneWidget);
   });
 
-  testWidgets('T-15: 항목을 추가하고 체크하면 상태가 저장되고 완료율이 바뀐다', (tester) async {
-    final container = await pumpAll(tester);
-
-    await tester.enterText(find.byKey(const Key('todo-title')), '하은에게 연락하기');
-    await tester.tap(find.text('추가'));
+  testWidgets('마이 탭 맨 아래에 의료·상담 서비스 안내 문구가 없다', (tester) async {
+    await pumpAll(tester);
+    await tester.drag(find.text('AI 코멘트'), const Offset(0, -1500));
     await tester.pumpAndSettle();
-    expect(find.text('하은에게 연락하기'), findsOneWidget);
-    expect(find.text('1/3 완료 · 33%'), findsOneWidget);
-
-    final todos = await container.read(todosRepositoryProvider).list();
-    final added = todos.firstWhere((t) => t.title == '하은에게 연락하기');
-    await tester.tap(find.byKey(Key('todo-check-${added.id}')));
-    await tester.pumpAndSettle();
-
-    final after = (await container.read(todosRepositoryProvider).list())
-        .firstWhere((t) => t.id == added.id);
-    expect(after.done, isTrue);
-    expect(after.doneAt, fixedNow);
-    expect(find.text('2/3 완료 · 67%'), findsOneWidget);
+    expect(find.textContaining('의료·상담 서비스'), findsNothing);
   });
 
-  testWidgets('T-16: 빈 제목은 저장되지 않는다', (tester) async {
-    final container = await pumpAll(tester);
-    final before =
-        (await container.read(todosRepositoryProvider).list()).length;
-
-    await tester.tap(find.text('추가'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('제목을 입력해 주세요.'), findsOneWidget);
-    expect(
-      (await container.read(todosRepositoryProvider).list()).length,
-      before,
-    );
-  });
-
-  testWidgets('T-17: 항목이 없으면 빈 상태 안내가 나온다', (tester) async {
-    await pumpAll(tester, emptyTodos: true);
-    expect(find.text('체크리스트가 비어 있어요'), findsOneWidget);
-    expect(find.text('0/0 완료 · 0%'), findsOneWidget);
-  });
-
-  testWidgets('삭제하면 항목이 사라진다', (tester) async {
-    final container = await pumpAll(tester);
-    final todo = (await container.read(todosRepositoryProvider).list()).first;
-
-    await tester.tap(find.byKey(Key('todo-delete-${todo.id}')));
-    await tester.pumpAndSettle();
-
-    expect(await container.read(todosRepositoryProvider).list(), hasLength(1));
-  });
-
-  testWidgets('T-26: 인사이트의 제안을 체크리스트에 담으면 source = suggestion 항목이 생긴다', (
-    tester,
-  ) async {
-    final container = await pumpAll(tester);
-    final insight =
-        (await container.read(insightsRepositoryProvider).list()).first;
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppBottomNavBar),
-        matching: find.text('관계'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('지민'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('최근 부정적인 기록이 늘었어요'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('이렇게 해 보면 어떨까요?'), findsOneWidget);
-    await tester.tap(find.text('체크리스트에 담기').first);
-    await tester.pumpAndSettle();
-
-    final todos = await container.read(todosRepositoryProvider).list();
-    final added = todos.where(
-      (t) => t.insightId == insight.id && t.source == TodoSource.suggestion,
-    );
-    expect(added.map((t) => t.title), contains('지민님에게 가볍게 안부 묻기'));
-    expect(find.text('체크리스트에 담았어요'), findsWidgets);
-    final opened = await container
-        .read(insightsRepositoryProvider)
-        .get(insight.id);
-    expect(opened!.read, isTrue, reason: '열어 보면 읽음 처리');
-  });
-
-  testWidgets('T-30: 동의를 끄면 설정에 저장된다', (tester) async {
+  testWidgets('AI 코멘트 말투를 고르면 설정에 저장되고 행에 보인다', (tester) async {
     final container = await pumpAll(tester);
     await tester.scrollUntilVisible(
-      find.byKey(const Key('consent-ai')),
+      find.byKey(const Key('comment-tone')),
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    expect(find.text('다정하게'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('consent-ai')));
+    await tester.tap(find.byKey(const Key('comment-tone')));
+    await tester.pumpAndSettle();
+    expect(find.text('차분하게'), findsOneWidget);
+    expect(find.text('짧고 담담한 말투'), findsOneWidget);
+    expect(find.text('담백하게'), findsNothing);
+    await tester.tap(find.byKey(const Key('comment-tone-plain')));
     await tester.pumpAndSettle();
 
     final settings = await container.read(settingsRepositoryProvider).get();
-    expect(settings.consents.aiAnalysis, isFalse);
-    expect(settings.consents.privacy, isTrue);
+    expect(settings.commentTone, CommentTone.plain);
+    expect(find.text('차분하게'), findsOneWidget);
   });
 
-  testWidgets('F-11: 기록 전체 삭제는 확인 후 기록·지수·인사이트를 지우고 인물은 남긴다', (tester) async {
+  testWidgets('F-11: 기록 전체 삭제는 확인 후 일기와 체크리스트를 모두 지운다', (tester) async {
     final container = await pumpAll(tester);
     await tester.scrollUntilVisible(
       find.byKey(const Key('delete-records')),
@@ -166,19 +162,20 @@ void main() {
     await tester.tap(find.byKey(const Key('delete-records')));
     await tester.pumpAndSettle();
     expect(find.text('기록을 모두 삭제할까요?'), findsOneWidget);
+    expect(find.text('일기, AI 코멘트, 체크리스트가 모두 지워지고, 되돌릴 수 없어요.'), findsOneWidget);
+    expect(
+      await container.read(todosRepositoryProvider).list(),
+      isNotEmpty,
+      reason: '샘플 체크리스트가 있는 상태에서 시작',
+    );
     await tester.tap(find.text('삭제').last);
     await tester.pumpAndSettle();
 
     expect(await container.read(entriesRepositoryProvider).list(), isEmpty);
-    expect(await container.read(insightsRepositoryProvider).list(), isEmpty);
-    expect(
-      await container.read(indexHistoryRepositoryProvider).list('p1'),
-      isEmpty,
-    );
-    expect(await container.read(peopleRepositoryProvider).list(), isNotEmpty);
+    expect(await container.read(todosRepositoryProvider).list(), isEmpty);
   });
 
-  testWidgets('계정 삭제는 로그인 연결 뒤에 사용할 수 있다는 안내만 보여 준다', (tester) async {
+  testWidgets('계정 삭제 행은 재인증 화면으로 이동한다', (tester) async {
     await pumpAll(tester);
     await tester.scrollUntilVisible(
       find.byKey(const Key('delete-account')),
@@ -187,6 +184,139 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('delete-account')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('로그인 기능이 연결된 뒤'), findsOneWidget);
+    expect(find.text('계정을\n삭제할까요?'), findsOneWidget);
+    expect(find.byKey(const Key('delete-password')), findsOneWidget);
+  });
+
+  testWidgets('로그아웃은 확인 뒤 세션을 지우고 로그인 화면으로 간다', (tester) async {
+    final container = await pumpAll(tester, signedIn: true);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('logout')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('logout')));
+    await tester.pumpAndSettle();
+    expect(find.text('로그아웃할까요?'), findsOneWidget);
+    await tester.tap(find.text('로그아웃').last);
+    await tester.pumpAndSettle();
+
+    expect(container.read(sessionProvider), isNull);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('둘러보기 중이면 계정 칸에 "로그인하기"만 있고 누르면 로그인 화면으로 간다', (tester) async {
+    final container = await pumpAll(tester);
+    container.read(guestModeProvider.notifier).set(true);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('guest-login')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('logout')), findsNothing);
+    expect(find.byKey(const Key('delete-account')), findsNothing);
+    await tester.tap(find.byKey(const Key('guest-login')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('프로필: 닉네임과 이메일이 보이고 닉네임을 바꿀 수 있다', (tester) async {
+    final container = await pumpAll(tester, signedIn: true);
+    expect(find.text('규리'), findsOneWidget);
+    expect(find.text(InMemoryAuthRepository.demoEmail), findsOneWidget);
+
+    await tester.tap(find.text('규리'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nickname-field')), '새이름');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('저장'));
+    await tester.pump();
+    await tester.pump(ComponentLayout.toastFade);
+
+    expect(
+      (await container.read(settingsRepositoryProvider).get()).nickname,
+      '새이름',
+    );
+    expect(find.text('닉네임을 바꿨어요'), findsOneWidget);
+  });
+
+  testWidgets('요약 카드: 총 기록·연속 기록·최장 연속이 보인다', (tester) async {
+    final container = await pumpAll(tester);
+    final count =
+        (await container.read(entriesRepositoryProvider).list()).length;
+    expect(find.text('총 기록'), findsOneWidget);
+    expect(find.text('$count'), findsOneWidget);
+    expect(find.text('5일'), findsOneWidget, reason: '샘플은 최근 5일 연속');
+    expect(find.text('20일'), findsOneWidget, reason: '샘플 최장 20일');
+  });
+
+  testWidgets('프로필 편집: 편집 시트에는 사진 옵션이 없고, 사진(연필)을 누르면 옵션 시트가 뜬다', (
+    tester,
+  ) async {
+    await pumpAll(tester, signedIn: true);
+    await tester.tap(find.text('규리'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile-camera')), findsNothing);
+    expect(find.byKey(const Key('profile-gallery')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('profile-photo')));
+    await tester.pumpAndSettle();
+    expect(find.text('프로필 사진'), findsOneWidget);
+    expect(find.byKey(const Key('profile-camera')), findsOneWidget);
+    expect(find.byKey(const Key('profile-gallery')), findsOneWidget);
+    expect(
+      find.byKey(const Key('profile-reset')),
+      findsNothing,
+      reason: '사진이 없으면 되돌리기는 없다',
+    );
+  });
+
+  testWidgets('프로필 편집: 앨범에서 사진을 고르면 저장되고, 기본 캐릭터로 되돌릴 수 있다', (tester) async {
+    final picker = _FakePicker(path: '/tmp/none.jpg');
+    final container = await pumpAll(tester, signedIn: true, picker: picker);
+    await tester.tap(find.text('규리'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('profile-photo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-gallery')));
+    await tester.pumpAndSettle();
+    expect(picker.picked, [PhotoSource.gallery]);
+    expect(
+      (await container.read(settingsRepositoryProvider).get()).profileImagePath,
+      '/tmp/none.jpg',
+    );
+
+    await tester.tap(find.byKey(const Key('profile-photo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-reset')));
+    await tester.pumpAndSettle();
+    expect(
+      (await container.read(settingsRepositoryProvider).get()).profileImagePath,
+      isNull,
+    );
+  });
+
+  testWidgets('프로필 편집: 카메라 권한이 거부되면 안내 토스트가 나온다', (tester) async {
+    final container = await pumpAll(
+      tester,
+      signedIn: true,
+      picker: _FakePicker(fail: true),
+    );
+    await tester.tap(find.text('규리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-photo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-camera')));
+    await tester.pump();
+    await tester.pump(ComponentLayout.toastFade);
+
+    expect(find.textContaining('카메라를 쓸 수 없어요'), findsOneWidget);
+    expect(
+      (await container.read(settingsRepositoryProvider).get()).profileImagePath,
+      isNull,
+    );
+    await tester.pump(const Duration(seconds: 4));
   });
 }
