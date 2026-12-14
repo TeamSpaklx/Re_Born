@@ -13,7 +13,7 @@
 | 닉네임·사진·설정 | 저장 안 됨 (앱 메모리) |
 | 감정 기록 | `SupabaseEntriesRepository`로 `entries`·`ai_feedback` 저장·조회 (2단계) |
 | 체크리스트 | `SupabaseTodosRepository`로 `todos` 저장·조회 (3단계) |
-| AI 코멘트 | 앱 안 가짜 문장 |
+| AI 코멘트 | `SupabaseAiCommentService`·`ai-comment` 구현, 함수 배포·키 설정 필요 (4단계). 둘러보기·테스트는 가짜 문장 |
 | 계정 삭제 | 안 됨 (화면만 있음) |
 
 Supabase에 연결된 로그인 사용자는 DB에 저장한 기록·체크리스트를 읽으며 샘플을 넣지 않습니다. Supabase 없는 테스트는 기존 샘플 데이터(`lib/features/analysis/data/sample_data.dart`)를 사용합니다. 둘러보기는 빈 상태입니다.
@@ -604,8 +604,9 @@ alter table public.profiles
 - 앱과 관련 없는 예전 테이블·열은 지웁니다.
 - `custom_factors`는 이름과 이모지를 함께 저장하므로 `jsonb`입니다.
 
-정할 것
-- **AI 서비스:** 어떤 AI를 쓰고 키와 비용을 누가 관리할지 정합니다. 6.1의 요청·응답은 어떤 AI를 써도 같습니다.
+AI 구현 (4단계)
+- 첨부 작업 지침에 따라 OpenAI Responses API를 사용합니다. `OPENAI_API_KEY`는 함수 Secrets에 사람이 설정합니다.
+- 기본 모델은 `gpt-6.1-terra`이며 `OPENAI_MODEL` 서버 환경변수로 변경할 수 있습니다. 키·비용 관리 담당은 팀에서 정합니다. 상세 배포·검증 절차는 [AI_COMMENT_REVIEW.md](./AI_COMMENT_REVIEW.md)를 봅니다.
 
 ## 11. 남은 일 (인수인계)
 
