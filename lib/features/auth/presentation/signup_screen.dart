@@ -15,7 +15,8 @@ import 'login_screen.dart';
 import 'password_field.dart';
 
 /// 이메일 회원가입 (F-01, T-02): 이메일·닉네임·비밀번호·비밀번호 확인을 한 화면에서 받는다.
-/// 검증을 통과하면 가입 → 바로 로그인 상태로 투데이에 간다. 동의는 아래 약관 안내로 받는다.
+/// 검증을 통과하면 세션이 발급된 경우에만 로그인 상태로 투데이에 간다.
+/// 이메일 확인이 필요한 경우에는 안내만 표시하고 이동하지 않는다.
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
 

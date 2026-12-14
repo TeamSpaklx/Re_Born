@@ -29,6 +29,7 @@ class _ScriptedAuth extends InMemoryAuthRepository {
   int signInCalls = 0;
   Completer<void>? hold;
   Object? error;
+  Object? signUpError;
 
   @override
   Future<AuthUser> signIn({
@@ -39,6 +40,15 @@ class _ScriptedAuth extends InMemoryAuthRepository {
     await hold?.future;
     if (error case final e?) throw e;
     return super.signIn(email: email, password: password);
+  }
+
+  @override
+  Future<AuthUser> signUp({
+    required String email,
+    required String password,
+  }) async {
+    if (signUpError case final e?) throw e;
+    return super.signUp(email: email, password: password);
   }
 }
 
@@ -336,6 +346,30 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(SignupScreen), findsOneWidget);
+    });
+
+    testWidgets('이메일 확인이 필요하면 안내하고 로그인 상태·홈 이동을 만들지 않는다', (
+      tester,
+    ) async {
+      auth.signUpError = const AuthFailure(
+        AuthFailureType.emailConfirmationRequired,
+      );
+      final c = await pumpLogin(tester);
+      await openSignup(tester);
+
+      await tester.enterText(find.byKey(const Key('signup-email')), 'new@reborn.app');
+      await tester.enterText(find.byKey(const Key('signup-nickname')), '리본이');
+      await tester.enterText(find.byKey(const Key('signup-password')), 'password1');
+      await tester.enterText(find.byKey(const Key('signup-confirm')), 'password1');
+      await tester.tap(find.text('가입하기'));
+      await tester.pump();
+
+      expect(
+        find.text(const AuthFailure(AuthFailureType.emailConfirmationRequired).message),
+        findsOneWidget,
+      );
+      expect(find.byType(SignupScreen), findsOneWidget);
+      expect(c.read(sessionProvider), isNull);
     });
   });
 
