@@ -21,12 +21,13 @@ import '../features/settings/data/settings_repository.dart';
 import '../features/settings/data/supabase_settings_repository.dart';
 import '../features/settings/models/app_settings.dart';
 import '../features/todos/data/in_memory_todos_repository.dart';
+import '../features/todos/data/supabase_todos_repository.dart';
 import '../features/todos/data/todos_repository.dart';
 import 'guest_mode.dart';
 
 /// **저장소 교체 지점.** 백엔드가 Supabase 구현을 만들면 아래 저장소 provider와 [aiCommentServiceProvider]의
 /// 한 줄씩만 바꾼다(예: `InMemoryEntriesRepository(...)` → `SupabaseEntriesRepository(...)`). 화면과 분석 코드는 그대로다.
-/// 기록은 Supabase가 있으면 서버를 쓰고, 둘러보기·클라이언트 없는 테스트는 메모리를 쓴다.
+/// 기록·체크리스트는 Supabase가 있으면 서버를 쓰고, 둘러보기·클라이언트 없는 테스트는 메모리를 쓴다.
 final sampleDataProvider = Provider<SampleData>(
   (ref) => buildSampleData(ref.watch(clockProvider)()),
 );
@@ -51,10 +52,13 @@ final entriesRepositoryProvider = Provider<EntriesRepository>((ref) {
 
 final todosRepositoryProvider = Provider<TodosRepository>((ref) {
   ref.watch(dataOwnerProvider);
+  final guest = ref.watch(guestModeProvider);
+  final client = ref.watch(supabaseClientProvider);
+  if (!guest && client != null) {
+    return SupabaseTodosRepository(SupabaseTodosClientGateway(client));
+  }
   return InMemoryTodosRepository(
-    initial: ref.watch(guestModeProvider)
-        ? const []
-        : ref.watch(sampleDataProvider).todos,
+    initial: guest ? const [] : ref.watch(sampleDataProvider).todos,
   );
 });
 
