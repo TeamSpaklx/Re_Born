@@ -12,11 +12,11 @@
 | 가입·로그인·로그인 유지 | 동작 (Supabase Auth). 이메일 인증은 꺼 두어 가입하면 바로 로그인됩니다 |
 | 닉네임·사진·설정 | 저장 안 됨 (앱 메모리) |
 | 감정 기록 | `SupabaseEntriesRepository`로 `entries`·`ai_feedback` 저장·조회 (2단계) |
-| 체크리스트 | 저장 안 됨 (앱 메모리, 3단계 예정) |
+| 체크리스트 | `SupabaseTodosRepository`로 `todos` 저장·조회 (3단계) |
 | AI 코멘트 | 앱 안 가짜 문장 |
 | 계정 삭제 | 안 됨 (화면만 있음) |
 
-Supabase에 연결된 로그인 사용자는 DB에 저장한 기록을 읽으며 샘플 기록을 넣지 않습니다. 체크리스트와 Supabase 없는 테스트는 기존 샘플 데이터(`lib/features/analysis/data/sample_data.dart`)를 사용합니다. 둘러보기는 빈 상태입니다.
+Supabase에 연결된 로그인 사용자는 DB에 저장한 기록·체크리스트를 읽으며 샘플을 넣지 않습니다. Supabase 없는 테스트는 기존 샘플 데이터(`lib/features/analysis/data/sample_data.dart`)를 사용합니다. 둘러보기는 빈 상태입니다.
 
 ## 2. 담당
 
