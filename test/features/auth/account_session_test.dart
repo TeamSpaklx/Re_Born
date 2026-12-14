@@ -114,6 +114,22 @@ void main() {
     expect(service.cancels, greaterThan(cancels));
   });
 
+  test('다른 계정으로 로그인하면 앞 계정의 체크리스트가 보이지 않는다', () async {
+    final c = container0(
+      InMemoryAuthRepository(accounts: {'b@reborn.app': 'password123'}),
+    );
+    await signIn(c);
+    await addTimedTodo(c);
+
+    await c.read(authActionsProvider).signOut();
+    await c.read(authActionsProvider).signIn('b@reborn.app', 'password123');
+
+    final titles = [
+      for (final t in await c.read(todosRepositoryProvider).list()) t.title,
+    ];
+    expect(titles, isNot(contains('약 먹기')));
+  });
+
   test('로그아웃 요청이 실패해도 기기에서는 로그아웃된다', () async {
     final c = container0(_OfflineSignOut());
     await signIn(c);

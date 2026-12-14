@@ -23,6 +23,19 @@ final sessionProvider = NotifierProvider<SessionNotifier, AuthUser?>(
   SessionNotifier.new,
 );
 
+/// 지금 기록·체크리스트의 주인(마지막으로 로그인한 계정의 이메일). 다른 계정으로 로그인할 때만 바뀐다.
+/// 로그아웃에는 그대로라, 같은 계정으로 돌아오면 저장소가 유지된다.
+class DataOwnerNotifier extends Notifier<String?> {
+  @override
+  String? build() => ref.read(authRepositoryProvider).currentUser?.email;
+
+  void set(String email) => state = email;
+}
+
+final dataOwnerProvider = NotifierProvider<DataOwnerNotifier, String?>(
+  DataOwnerNotifier.new,
+);
+
 /// 로그인·로그아웃·계정 삭제. 실패하면 [AuthFailure]가 그대로 나간다.
 class AuthActions {
   AuthActions(this._ref);
@@ -34,6 +47,7 @@ class AuthActions {
         .read(authRepositoryProvider)
         .signIn(email: email, password: password);
     await _setGuest(false);
+    _ref.read(dataOwnerProvider.notifier).set(user.email);
     _ref.read(sessionProvider.notifier).set(user);
     // 로그인을 기다리게 하지 않는다.
     unawaited(_syncNotifications());
@@ -57,6 +71,7 @@ class AuthActions {
       final current = await settings.get();
       await settings.save(current.copyWith(nickname: nickname.trim()));
     });
+    _ref.read(dataOwnerProvider.notifier).set(user.email);
     _ref.read(dataRevisionProvider.notifier).bump();
     _ref.read(sessionProvider.notifier).set(user);
   }
