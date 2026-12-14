@@ -6,6 +6,7 @@ import '../../../app/data_providers.dart';
 import '../../../app/data_revision.dart';
 import '../../../app/guest_mode.dart';
 import '../../../core/errors/app_error_log.dart';
+import '../../notifications/data/reminder_epoch.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../../todos/presentation/todos_providers.dart';
 import '../models/auth_user.dart';
@@ -22,6 +23,19 @@ final sessionProvider = NotifierProvider<SessionNotifier, AuthUser?>(
   SessionNotifier.new,
 );
 
+/// 지금 기록·체크리스트의 주인(마지막으로 로그인한 계정의 이메일). 다른 계정으로 로그인할 때만 바뀐다.
+/// 로그아웃에는 그대로라, 같은 계정으로 돌아오면 저장소가 유지된다.
+class DataOwnerNotifier extends Notifier<String?> {
+  @override
+  String? build() => ref.read(authRepositoryProvider).currentUser?.email;
+
+  void set(String email) => state = email;
+}
+
+final dataOwnerProvider = NotifierProvider<DataOwnerNotifier, String?>(
+  DataOwnerNotifier.new,
+);
+
 /// 로그인·로그아웃·계정 삭제. 실패하면 [AuthFailure]가 그대로 나간다.
 class AuthActions {
   AuthActions(this._ref);
@@ -33,6 +47,7 @@ class AuthActions {
         .read(authRepositoryProvider)
         .signIn(email: email, password: password);
     await _setGuest(false);
+    _ref.read(dataOwnerProvider.notifier).set(user.email);
     _ref.read(sessionProvider.notifier).set(user);
     // 로그인을 기다리게 하지 않는다.
     unawaited(_syncNotifications());
@@ -56,6 +71,7 @@ class AuthActions {
       final current = await settings.get();
       await settings.save(current.copyWith(nickname: nickname.trim()));
     });
+    _ref.read(dataOwnerProvider.notifier).set(user.email);
     _ref.read(dataRevisionProvider.notifier).bump();
     _ref.read(sessionProvider.notifier).set(user);
   }
@@ -100,6 +116,8 @@ class AuthActions {
   }
 
   Future<void> _cancelNotifications() async {
+    // 아직 돌고 있는 알림 맞추기가 취소한 알림을 다시 걸지 않게 먼저 끝낸다.
+    _ref.read(reminderEpochProvider).expire();
     await _bestEffort('cancel-reminders', () async {
       await _ref.read(todoActionsProvider).cancelAllReminders();
     });
@@ -110,11 +128,12 @@ class AuthActions {
 
   /// 지금 계정의 설정·할 일대로 기기 알림을 다시 맞춘다.
   Future<void> _syncNotifications() async {
+    final started = _ref.read(reminderEpochProvider).current;
     await _bestEffort('sync-daily-reminder', () async {
-      await _ref.read(settingsActionsProvider).syncReminder();
+      await _ref.read(settingsActionsProvider).syncReminder(since: started);
     });
     await _bestEffort('sync-todo-reminders', () async {
-      await _ref.read(todoActionsProvider).syncAllReminders();
+      await _ref.read(todoActionsProvider).syncAllReminders(since: started);
     });
   }
 

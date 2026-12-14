@@ -33,6 +33,15 @@
 - **서버/API 연결**: 이 브랜치의 화면 데이터는 메모리에 보관합니다.
 - **SwiftUI, WidgetKit, ActivityKit**: SPEC 6장 스택에 적혀 있지만 MVP 범위가 아닙니다.
 
+## 서버 (Supabase)
+
+`supabase/`에 마이그레이션과 Edge Function을 둡니다(`main`). 함수는 Deno에서 돌고, 앱의 `pubspec.yaml`과 별개로 아래 패키지를 씁니다.
+
+| 패키지 | 쓰는 곳 | 이유 |
+|---|---|---|
+| `npm:@supabase/server@1` | `functions/delete-account` | 호출한 사용자를 확인하고 관리자 client를 만들어 주는 Supabase 권장 방식 |
+| `npm:@supabase/supabase-js@2` | `functions/delete-account` | 계정을 지우기 전에 비밀번호를 다시 확인하는 별도 client |
+
 ## 폴더 구조
 
 ```

@@ -35,21 +35,24 @@ final authRepositoryProvider = Provider<AuthRepository>(
 );
 
 /// "둘러보기"([guestModeProvider])면 기록·체크리스트가 빈 저장소로, 설정은 기본값으로 바뀐다.
-final entriesRepositoryProvider = Provider<EntriesRepository>(
-  (ref) => InMemoryEntriesRepository(
+/// 다른 계정으로 로그인하면([dataOwnerProvider]) 저장소를 새로 만든다. Supabase 저장소로 바꿔도 이 줄은 남긴다.
+final entriesRepositoryProvider = Provider<EntriesRepository>((ref) {
+  ref.watch(dataOwnerProvider);
+  return InMemoryEntriesRepository(
     initial: ref.watch(guestModeProvider)
         ? const []
         : ref.watch(sampleDataProvider).entries,
-  ),
-);
+  );
+});
 
-final todosRepositoryProvider = Provider<TodosRepository>(
-  (ref) => InMemoryTodosRepository(
+final todosRepositoryProvider = Provider<TodosRepository>((ref) {
+  ref.watch(dataOwnerProvider);
+  return InMemoryTodosRepository(
     initial: ref.watch(guestModeProvider)
         ? const []
         : ref.watch(sampleDataProvider).todos,
-  ),
-);
+  );
+});
 
 /// Supabase가 준비됐을 때만 값이 있다(`main.dart`). 테스트에서는 null이라 메모리 저장소를 쓴다.
 final supabaseClientProvider = Provider<SupabaseClient?>((ref) => null);

@@ -612,9 +612,9 @@ alter table public.profiles
 |---|---|---|---|
 | 1 | 명세 확인 | 모두 | 대기 |
 | 2 | 실제 DB 확인 | 윤재 | 완료 (2026-12-15) |
-| 3 | `profiles`, `avatars`, 트리거 | 윤재 | 대기 |
-| 4 | `SettingsRepository` 연결, 계정 화면 수정 | 윤재 | 대기 |
-| 5 | `delete-account` | 윤재 | 대기 |
+| 3 | `profiles`, `avatars`, 트리거 | 윤재 | 완료 (2026-12-15) |
+| 4 | `SettingsRepository` 연결, 계정 화면 수정 | 윤재 | 완료 (2026-12-15) |
+| 5 | `delete-account` | 윤재 | 완료 (2026-12-15) |
 | 6 | `entries`, `ai_feedback`, `todos`, 예전 테이블 정리, 저장소 구현 | 팀원 | 대기 |
 | 7 | `ai-comment` | 팀원 | 대기 |
 | 8 | 9장 전체 확인 | 모두 | 대기 |
