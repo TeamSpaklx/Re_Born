@@ -8,6 +8,7 @@ import '../core/platform/notification_service.dart';
 import '../core/providers/clock_provider.dart';
 import '../features/ai_comment/data/ai_comment_service.dart';
 import '../features/ai_comment/data/fake_ai_comment_service.dart';
+import '../features/ai_comment/data/supabase_ai_comment_service.dart';
 import '../features/analysis/analysis_service.dart';
 import '../features/analysis/data/sample_data.dart';
 import '../features/auth/data/auth_repository.dart';
@@ -80,11 +81,20 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   );
 });
 
-/// 일기 AI 코멘트. 지금은 앱 안 가짜 구현이고, 백엔드 API가 나오면 그 구현으로 바꾼다.
+/// 일기 AI 코멘트. 로그인 환경은 Edge Function, 둘러보기·테스트는 가짜 구현을 쓴다.
 /// 외부 AI API 키는 서버에만 둔다(앱 코드·커밋에 넣지 않는다).
-final aiCommentServiceProvider = Provider<AiCommentService>(
-  (ref) => FakeAiCommentService(clock: ref.watch(clockProvider)),
-);
+final aiCommentServiceProvider = Provider<AiCommentService>((ref) {
+  final clock = ref.watch(clockProvider);
+  final guest = ref.watch(guestModeProvider);
+  final client = ref.watch(supabaseClientProvider);
+  if (!guest && client != null) {
+    return SupabaseAiCommentService(
+      SupabaseAiCommentFunctionGateway(client),
+      clock: clock,
+    );
+  }
+  return FakeAiCommentService(clock: clock);
+});
 
 /// 일기 저장 → 규칙 분석 → AI 코멘트 체인. 저장소·AI 구현만 바뀌면 그대로 쓴다.
 final analysisServiceProvider = Provider<AnalysisService>(

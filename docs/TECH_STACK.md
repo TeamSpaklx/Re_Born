@@ -22,7 +22,7 @@
 | 화면 데이터 | Supabase `entries`·`ai_feedback`·`todos` | `SupabaseEntriesRepository`·`SupabaseTodosRepository`로 저장. 둘러보기는 빈 메모리 저장소, Supabase 없는 테스트는 기존 샘플 사용 |
 | 클라이언트 SDK | `supabase_flutter` 2.17.2 | 초기화: `lib/main.dart`, 설정: `lib/core/config/supabase_config.dart` |
 | 감정 점수·키워드 | Flutter 앱 내부 규칙 기반 계산 | 강도 1~5단계 × 감정 방향 |
-| AI 코멘트 | 백엔드가 외부 AI API 호출(SPEC 6.7) | 앱은 `AiCommentService`로 백엔드만 부른다. 지금은 앱 안 가짜 구현(`FakeAiCommentService`) |
+| AI 코멘트 | Supabase `ai-comment` → OpenAI Responses API (SPEC 6.7) | 앱은 `SupabaseAiCommentService`로 함수만 호출. 둘러보기·Supabase 없는 테스트는 `FakeAiCommentService`. 배포 절차는 [AI_COMMENT_REVIEW.md](./AI_COMMENT_REVIEW.md) |
 | 린트 | `flutter_lints` 6 | `analysis_options.yaml` |
 | 검증 | 로컬 `flutter analyze` + `flutter test` | 자동 Flutter CI가 없어 PR에 실행 결과를 기록 |
 
@@ -39,7 +39,7 @@
 
 | 패키지 | 쓰는 곳 | 이유 |
 |---|---|---|
-| `npm:@supabase/server@1` | `functions/delete-account` | 호출한 사용자를 확인하고 관리자 client를 만들어 주는 Supabase 권장 방식 |
+| `npm:@supabase/server@1` | `functions/delete-account`, `functions/ai-comment`(1.10.0 고정) | 호출한 사용자를 확인하는 Supabase 권장 방식. AI 함수는 관리자 client를 사용하지 않음 |
 | `npm:@supabase/supabase-js@2` | `functions/delete-account` | 계정을 지우기 전에 비밀번호를 다시 확인하는 별도 client |
 
 ## 폴더 구조
