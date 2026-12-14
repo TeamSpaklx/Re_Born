@@ -15,6 +15,7 @@ import '../features/auth/data/in_memory_auth_repository.dart';
 import '../features/auth/presentation/auth_providers.dart';
 import '../features/entries/data/entries_repository.dart';
 import '../features/entries/data/in_memory_entries_repository.dart';
+import '../features/entries/data/supabase_entries_repository.dart';
 import '../features/settings/data/in_memory_settings_repository.dart';
 import '../features/settings/data/settings_repository.dart';
 import '../features/settings/data/supabase_settings_repository.dart';
@@ -25,7 +26,7 @@ import 'guest_mode.dart';
 
 /// **저장소 교체 지점.** 백엔드가 Supabase 구현을 만들면 아래 저장소 provider와 [aiCommentServiceProvider]의
 /// 한 줄씩만 바꾼다(예: `InMemoryEntriesRepository(...)` → `SupabaseEntriesRepository(...)`). 화면과 분석 코드는 그대로다.
-/// 지금은 메모리 저장소 + 샘플 데이터이고, 앱을 다시 켜면 샘플로 돌아간다.
+/// 기록은 Supabase가 있으면 서버를 쓰고, 둘러보기·클라이언트 없는 테스트는 메모리를 쓴다.
 final sampleDataProvider = Provider<SampleData>(
   (ref) => buildSampleData(ref.watch(clockProvider)()),
 );
@@ -38,10 +39,13 @@ final authRepositoryProvider = Provider<AuthRepository>(
 /// 다른 계정으로 로그인하면([dataOwnerProvider]) 저장소를 새로 만든다. Supabase 저장소로 바꿔도 이 줄은 남긴다.
 final entriesRepositoryProvider = Provider<EntriesRepository>((ref) {
   ref.watch(dataOwnerProvider);
+  final guest = ref.watch(guestModeProvider);
+  final client = ref.watch(supabaseClientProvider);
+  if (!guest && client != null) {
+    return SupabaseEntriesRepository(SupabaseEntriesClientGateway(client));
+  }
   return InMemoryEntriesRepository(
-    initial: ref.watch(guestModeProvider)
-        ? const []
-        : ref.watch(sampleDataProvider).entries,
+    initial: guest ? const [] : ref.watch(sampleDataProvider).entries,
   );
 });
 
