@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/data_providers.dart';
 import '../../../app/data_revision.dart';
 import '../../../app/guest_mode.dart';
+import '../../../core/errors/app_error_log.dart';
+import '../../settings/presentation/settings_providers.dart';
 import '../../todos/presentation/todos_providers.dart';
 import '../models/auth_user.dart';
 
@@ -30,6 +34,8 @@ class AuthActions {
         .signIn(email: email, password: password);
     await _setGuest(false);
     _ref.read(sessionProvider.notifier).set(user);
+    // 로그인을 기다리게 하지 않는다.
+    unawaited(_syncNotifications());
   }
 
   /// 이메일 가입. 가입하면 바로 로그인 상태가 되어 투데이로 간다.
@@ -42,11 +48,14 @@ class AuthActions {
   }) async {
     final user = await _ref
         .read(authRepositoryProvider)
-        .signUp(email: email, password: password);
+        .signUp(email: email, password: password, nickname: nickname.trim());
     await _setGuest(false);
-    final settings = _ref.read(settingsRepositoryProvider);
-    final current = await settings.get();
-    await settings.save(current.copyWith(nickname: nickname.trim()));
+    // 계정은 이미 만들어졌다. 닉네임 저장이 실패해도 가입 실패로 보이면 안 된다.
+    await _bestEffort('signup-nickname', () async {
+      final settings = _ref.read(settingsRepositoryProvider);
+      final current = await settings.get();
+      await settings.save(current.copyWith(nickname: nickname.trim()));
+    });
     _ref.read(dataRevisionProvider.notifier).bump();
     _ref.read(sessionProvider.notifier).set(user);
   }
@@ -58,19 +67,65 @@ class AuthActions {
   }
 
   Future<void> signOut() async {
+    // 로그아웃한 기기에 할 일 제목이 알림으로 뜨지 않게, 목록을 읽을 수 있을 때 먼저 취소한다.
+    await _cancelNotifications();
     await _setGuest(false);
-    await _ref.read(authRepositoryProvider).signOut();
+    final auth = _ref.read(authRepositoryProvider);
+    // 서버 요청이 실패해도 기기의 로그인 정보가 지워졌으면 로그아웃이다.
+    try {
+      await auth.signOut();
+    } on AuthFailure {
+      if (auth.currentUser != null) rethrow;
+    }
     _ref.read(sessionProvider.notifier).set(null);
   }
 
   /// 비밀번호로 다시 확인한 뒤 계정과 모든 데이터를 지운다(F-11).
   Future<void> deleteAccount(String password) async {
-    await _ref.read(authRepositoryProvider).deleteAccount(password: password);
-    await _ref.read(todoActionsProvider).cancelAllReminders();
-    await _ref.read(entriesRepositoryProvider).deleteAll();
-    await _ref.read(todosRepositoryProvider).deleteAll();
+    // 계정이 지워지면 할 일 목록을 읽을 수 없으므로 알림부터 취소한다.
+    await _cancelNotifications();
+    try {
+      await _ref.read(authRepositoryProvider).deleteAccount(password: password);
+    } catch (_) {
+      await _syncNotifications();
+      rethrow;
+    }
+    // 서버 데이터는 계정과 함께 지워진다. 기기에만 있는 저장소를 비우며, 실패해도 삭제는 끝났다.
+    await _bestEffort('delete-account-local', () async {
+      await _ref.read(entriesRepositoryProvider).deleteAll();
+      await _ref.read(todosRepositoryProvider).deleteAll();
+    });
     _ref.read(sessionProvider.notifier).set(null);
     _ref.read(dataRevisionProvider.notifier).bump();
+  }
+
+  Future<void> _cancelNotifications() async {
+    await _bestEffort('cancel-reminders', () async {
+      await _ref.read(todoActionsProvider).cancelAllReminders();
+    });
+    await _bestEffort('cancel-daily-reminder', () async {
+      await _ref.read(notificationServiceProvider).cancelReminder();
+    });
+  }
+
+  /// 지금 계정의 설정·할 일대로 기기 알림을 다시 맞춘다.
+  Future<void> _syncNotifications() async {
+    await _bestEffort('sync-daily-reminder', () async {
+      await _ref.read(settingsActionsProvider).syncReminder();
+    });
+    await _bestEffort('sync-todo-reminders', () async {
+      await _ref.read(todoActionsProvider).syncAllReminders();
+    });
+  }
+
+  /// 덤으로 하는 일은 실패해도 계정 동작을 멈추지 않는다. 오류는 기록에 남긴다.
+  Future<void> _bestEffort(String where, Future<void> Function() run) async {
+    try {
+      await run();
+    } catch (error, stack) {
+      if (!_ref.mounted) return;
+      _ref.read(appErrorLogProvider).record(error, stack, where: where);
+    }
   }
 
   /// 둘러보기 여부를 바꾼다. 바뀌면 기록·체크리스트 저장소가 통째로 갈리므로, 그 전에 떠나는 쪽

@@ -71,6 +71,8 @@ Future<void> main() async {
         introStoreProvider.overrideWithValue(introStore),
         themeModeStoreProvider.overrideWithValue(themeModeStore),
         authRepositoryProvider.overrideWithValue(authRepository),
+        if (supabaseReady)
+          supabaseClientProvider.overrideWithValue(Supabase.instance.client),
         // 개발 중 특정 화면에서 바로 시작하려면: flutter run --dart-define=INITIAL_ROUTE=/dev/gallery
         initialLocationProvider.overrideWithValue(
           kDebugMode && _initialRoute.isNotEmpty

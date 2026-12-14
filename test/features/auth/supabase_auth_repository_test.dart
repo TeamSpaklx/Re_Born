@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gotrue/gotrue.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException;
 import 'package:reborn_app/features/auth/data/supabase_auth_repository.dart';
 import 'package:reborn_app/features/auth/models/auth_user.dart';
 
@@ -37,6 +38,9 @@ class _FakeGateway implements SupabaseAuthGateway {
   String? signInEmail;
   String? signUpEmail;
   var signOutCalls = 0;
+  String? signUpNickname;
+  String? deletedWithPassword;
+  Object? deleteError;
 
   @override
   User? get currentUser => currentUserValue;
@@ -55,8 +59,10 @@ class _FakeGateway implements SupabaseAuthGateway {
   Future<AuthResponse> signUp({
     required String email,
     required String password,
+    Map<String, dynamic>? data,
   }) async {
     signUpEmail = email;
+    signUpNickname = data?['nickname'] as String?;
     if (signUpError != null) throw signUpError!;
     return signUpResponse!;
   }
@@ -65,6 +71,12 @@ class _FakeGateway implements SupabaseAuthGateway {
   Future<void> signOut() async {
     signOutCalls++;
     if (signOutError != null) throw signOutError!;
+  }
+
+  @override
+  Future<void> deleteAccount(String password) async {
+    if (deleteError != null) throw deleteError!;
+    deletedWithPassword = password;
   }
 }
 
@@ -181,12 +193,69 @@ void main() {
       );
     });
 
-    test('does not attempt client-side account deletion', () async {
-      final repository = SupabaseAuthRepository.fromGateway(_FakeGateway());
+    test('가입할 때 닉네임을 함께 보낸다', () async {
+      final gateway = _FakeGateway()
+        ..signUpResponse = _response('new@example.com', session: true);
+      final repository = SupabaseAuthRepository.fromGateway(gateway);
+
+      await repository.signUp(
+        email: 'new@example.com',
+        password: 'password',
+        nickname: '  윤재 ',
+      );
+
+      expect(gateway.signUpNickname, '윤재');
+    });
+
+    test('계정 삭제는 서버 함수에 맡기고 기기 로그인 정보를 지운다', () async {
+      final gateway = _FakeGateway();
+      final repository = SupabaseAuthRepository.fromGateway(gateway);
+
+      await repository.deleteAccount(password: 'password');
+
+      expect(gateway.deletedWithPassword, 'password');
+      expect(gateway.signOutCalls, 1);
+    });
+
+    test('계정은 지워졌는데 로그아웃 요청이 실패해도 삭제는 성공이다', () async {
+      final gateway = _FakeGateway()..signOutError = TimeoutException('offline');
+      final repository = SupabaseAuthRepository.fromGateway(gateway);
+
+      await repository.deleteAccount(password: 'password');
+
+      expect(gateway.deletedWithPassword, 'password');
+    });
+
+    for (final (status, type) in [
+      (403, AuthFailureType.invalidCredentials),
+      (500, AuthFailureType.unknown),
+    ]) {
+      test('삭제 함수가 $status를 돌려주면 $type', () async {
+        final gateway = _FakeGateway()
+          ..deleteError = FunctionException(status: status);
+        final repository = SupabaseAuthRepository.fromGateway(gateway);
+
+        await expectLater(
+          repository.deleteAccount(password: 'password'),
+          throwsA(isA<AuthFailure>().having((f) => f.type, 'type', type)),
+        );
+        expect(gateway.signOutCalls, 0);
+      });
+    }
+
+    test('삭제 요청이 서버에 닿지 않으면 network', () async {
+      final gateway = _FakeGateway()..deleteError = TimeoutException('offline');
+      final repository = SupabaseAuthRepository.fromGateway(gateway);
 
       await expectLater(
         repository.deleteAccount(password: 'password'),
-        throwsA(isA<AuthFailure>()),
+        throwsA(
+          isA<AuthFailure>().having(
+            (f) => f.type,
+            'type',
+            AuthFailureType.network,
+          ),
+        ),
       );
     });
   });

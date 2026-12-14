@@ -10,7 +10,12 @@ abstract interface class AuthRepository {
   Future<AuthUser> signIn({required String email, required String password});
 
   /// 새 계정을 만들고 바로 로그인한다. 이미 있는 이메일이면 emailTaken.
-  Future<AuthUser> signUp({required String email, required String password});
+  /// [nickname]은 서버가 프로필을 만들 때 쓴다.
+  Future<AuthUser> signUp({
+    required String email,
+    required String password,
+    String? nickname,
+  });
 
   Future<void> signOut();
 

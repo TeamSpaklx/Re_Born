@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
         AuthException,
         AuthResponse,
         AuthRetryableFetchException,
+        FunctionException,
         GoTrueClient,
         SupabaseClient,
         User;
@@ -25,15 +26,20 @@ abstract interface class SupabaseAuthGateway {
   Future<AuthResponse> signUp({
     required String email,
     required String password,
+    Map<String, dynamic>? data,
   });
 
   Future<void> signOut();
+
+  /// `delete-account` 함수 호출. 실패하면 [FunctionException].
+  Future<void> deleteAccount(String password);
 }
 
 /// Adapter for the SDK client used by the real app.
 class SupabaseAuthClientGateway implements SupabaseAuthGateway {
-  SupabaseAuthClientGateway(SupabaseClient client) : _auth = client.auth;
+  SupabaseAuthClientGateway(this._client) : _auth = _client.auth;
 
+  final SupabaseClient _client;
   final GoTrueClient _auth;
 
   @override
@@ -49,10 +55,19 @@ class SupabaseAuthClientGateway implements SupabaseAuthGateway {
   Future<AuthResponse> signUp({
     required String email,
     required String password,
-  }) => _auth.signUp(email: email, password: password);
+    Map<String, dynamic>? data,
+  }) => _auth.signUp(email: email, password: password, data: data);
 
   @override
   Future<void> signOut() => _auth.signOut();
+
+  @override
+  Future<void> deleteAccount(String password) async {
+    await _client.functions.invoke(
+      'delete-account',
+      body: {'password': password},
+    );
+  }
 }
 
 /// Supabase Auth implementation of the existing [AuthRepository] contract.
@@ -93,11 +108,13 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<AuthUser> signUp({
     required String email,
     required String password,
+    String? nickname,
   }) async {
     try {
       final response = await _gateway.signUp(
         email: _normalizeEmail(email),
         password: password,
+        data: nickname == null ? null : {'nickname': nickname.trim()},
       );
       // Supabase returns a user without a session when email confirmation is
       // required. This is not a successful signed-in state.
@@ -121,9 +138,23 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> deleteAccount({required String password}) async {
-    // Supabase Auth user deletion requires a trusted server/service-role
-    // operation. The Flutter client must not attempt it with a publishable key.
-    throw const AuthFailure(AuthFailureType.unknown);
+    // 계정 삭제는 관리자 권한이 필요해 앱이 직접 하지 않고 `delete-account` 함수가 한다.
+    try {
+      await _gateway.deleteAccount(password);
+    } on FunctionException catch (error) {
+      throw AuthFailure(
+        error.status == 403
+            ? AuthFailureType.invalidCredentials
+            : AuthFailureType.unknown,
+      );
+    } catch (_) {
+      // 함수의 응답을 받지 못한 경우(연결 끊김·시간 초과).
+      throw const AuthFailure(AuthFailureType.network);
+    }
+    // 계정은 이미 지워졌다. 기기의 로그인 정보는 SDK가 먼저 지우므로 요청 실패는 무시한다.
+    try {
+      await _gateway.signOut();
+    } catch (_) {}
   }
 
   static String _normalizeEmail(String email) => email.trim().toLowerCase();

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 import '../core/errors/app_error_log.dart';
 import '../core/platform/device_auth_service.dart';
@@ -11,10 +12,12 @@ import '../features/analysis/analysis_service.dart';
 import '../features/analysis/data/sample_data.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/data/in_memory_auth_repository.dart';
+import '../features/auth/presentation/auth_providers.dart';
 import '../features/entries/data/entries_repository.dart';
 import '../features/entries/data/in_memory_entries_repository.dart';
 import '../features/settings/data/in_memory_settings_repository.dart';
 import '../features/settings/data/settings_repository.dart';
+import '../features/settings/data/supabase_settings_repository.dart';
 import '../features/settings/models/app_settings.dart';
 import '../features/todos/data/in_memory_todos_repository.dart';
 import '../features/todos/data/todos_repository.dart';
@@ -48,13 +51,23 @@ final todosRepositoryProvider = Provider<TodosRepository>(
   ),
 );
 
-final settingsRepositoryProvider = Provider<SettingsRepository>(
-  (ref) => InMemorySettingsRepository(
-    ref.watch(guestModeProvider)
+/// Supabase가 준비됐을 때만 값이 있다(`main.dart`). 테스트에서는 null이라 메모리 저장소를 쓴다.
+final supabaseClientProvider = Provider<SupabaseClient?>((ref) => null);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
+  final guest = ref.watch(guestModeProvider);
+  final client = ref.watch(supabaseClientProvider);
+  if (!guest && client != null) {
+    // 계정이 바뀌면 새 저장소가 되어, 설정을 다시 읽는다.
+    ref.watch(sessionProvider);
+    return SupabaseSettingsRepository(SupabaseSettingsClientGateway(client));
+  }
+  return InMemorySettingsRepository(
+    guest
         ? const AppSettings(nickname: '')
         : ref.watch(sampleDataProvider).settings,
-  ),
-);
+  );
+});
 
 /// 일기 AI 코멘트. 지금은 앱 안 가짜 구현이고, 백엔드 API가 나오면 그 구현으로 바꾼다.
 /// 외부 AI API 키는 서버에만 둔다(앱 코드·커밋에 넣지 않는다).

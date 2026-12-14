@@ -46,6 +46,7 @@ class _ScriptedAuth extends InMemoryAuthRepository {
   Future<AuthUser> signUp({
     required String email,
     required String password,
+    String? nickname,
   }) async {
     if (signUpError case final e?) throw e;
     return super.signUp(email: email, password: password);
