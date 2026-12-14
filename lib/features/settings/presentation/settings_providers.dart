@@ -7,6 +7,7 @@ import '../../../core/platform/android_theme_mode.dart';
 import '../../security/presentation/app_lock_controller.dart';
 import '../data/theme_mode_store.dart';
 import '../../ai_comment/models/ai_feedback.dart';
+import '../../auth/presentation/auth_providers.dart';
 import '../../entries/models/factor.dart';
 import '../../notifications/data/reminder_epoch.dart';
 import '../../todos/presentation/todos_providers.dart';
@@ -57,14 +58,21 @@ class SettingsActions {
   /// 지금 줄 서 있는 마지막 저장. 다음 저장은 이것이 끝난 뒤에 읽는다.
   Future<void>? _lastSave;
 
+  /// 지금 로그인한 계정. 저장을 기다리는 사이 바뀌면 그 변경은 버린다.
+  String? get _account => _ref.read(sessionProvider)?.email;
+
   /// 저장은 설정 전체를 덮어쓰므로, 한 번에 하나씩 "최신 값 읽기 → [change] → 저장"을 한다.
   /// [change]는 자기가 바꾸는 값만 바꿔야 한다. 받은 값을 그대로 돌려주면 저장하지 않는다.
   Future<void> _update(AppSettings Function(AppSettings current) change) {
+    // 누구의 설정을 바꾸는지는 줄을 서는 순간에 정한다.
+    final account = _account;
     final previous = _lastSave;
     final save = () async {
       if (previous != null) await previous;
+      if (_account != account) return;
       final repo = _ref.read(settingsRepositoryProvider);
       final current = await repo.get();
+      if (_account != account) return;
       final next = change(current);
       if (identical(next, current)) return;
       await repo.save(next);
@@ -111,6 +119,7 @@ class SettingsActions {
     required String emoji,
   }) async {
     final name = label.trim();
+    final account = _account;
     await _update(
       (s) => s.copyWith(
         customFactors: [
@@ -119,9 +128,10 @@ class SettingsActions {
         ],
       ),
     );
-    if (name != oldLabel) {
+    if (name != oldLabel && _account == account) {
       final entries = _ref.read(entriesRepositoryProvider);
       for (final entry in await entries.list()) {
+        if (_account != account) return;
         if (!entry.factors.contains(oldLabel)) continue;
         await entries.update(
           entry.copyWith(
@@ -202,6 +212,7 @@ class SettingsActions {
 
   /// 기록 리마인드를 켜거나 끈다. 켤 때 OS 알림 권한이 없으면 요청하고, 거부되면 켜지 않고 false를 돌려준다.
   Future<bool> setReminder(bool on) async {
+    final account = _account;
     final service = _ref.read(notificationServiceProvider);
     if (on) {
       final allowed =
@@ -211,6 +222,7 @@ class SettingsActions {
               .suspendWhile(service.requestPermission);
       if (!allowed) return false;
     }
+    if (_account != account) return true;
     await _updateNotifications((p) => p.copyWith(reminder: on));
     await syncReminder();
     return true;
@@ -225,9 +237,11 @@ class SettingsActions {
   /// 가입 마지막 "알림 켜기": OS 권한을 요청하고, 허용되면 AI 코멘트 알림과 리마인드를 켠다.
   /// 거부되면 AI 코멘트 알림(앱 안 목록)만 켜고 false를 돌려준다.
   Future<bool> enableNotifications() async {
+    final account = _account;
     final allowed = await _ref
         .read(appLockControllerProvider.notifier)
         .suspendWhile(_ref.read(notificationServiceProvider).requestPermission);
+    if (_account != account) return allowed;
     await _updateNotifications((p) => p.copyWith(aiComment: true));
     if (allowed) return setReminder(true);
     return false;

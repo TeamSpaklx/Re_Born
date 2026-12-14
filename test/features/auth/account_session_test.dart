@@ -196,7 +196,9 @@ void main() {
       overrides: [
         clockProvider.overrideWithValue(() => now),
         notificationServiceProvider.overrideWithValue(service),
-        authRepositoryProvider.overrideWithValue(InMemoryAuthRepository()),
+        authRepositoryProvider.overrideWithValue(
+          InMemoryAuthRepository(accounts: {'b@reborn.app': 'password123'}),
+        ),
         settingsRepositoryProvider.overrideWithValue(settings),
       ],
     );
@@ -251,6 +253,54 @@ void main() {
     await next;
     expect(settings.value.commentTone, CommentTone.plain);
     expect(settings.value.nickname, 'n');
+  });
+
+  Future<void> switchToB(ProviderContainer c) async {
+    await c.read(authActionsProvider).signOut();
+    await c.read(authActionsProvider).signIn('b@reborn.app', 'password123');
+  }
+
+  test('저장을 기다리는 동안 계정이 바뀌면 앞 계정의 변경은 버린다', () async {
+    final settings = SlowSettings();
+    final c = slowContainer(settings);
+    await signIn(c);
+    await pumpEventQueue();
+    final actions = c.read(settingsActionsProvider);
+
+    settings.holdGet = Completer<void>();
+    final saves = [
+      actions.saveNickname('A의 이름'),
+      actions.saveCommentTone(CommentTone.plain),
+    ];
+    await switchToB(c);
+    settings.holdGet!.complete();
+    await Future.wait(saves);
+
+    expect(settings.value.nickname, 'n');
+    expect(settings.value.commentTone, CommentTone.warm);
+  });
+
+  test('계정이 바뀐 뒤에는 앞 계정의 요인 이름 바꾸기가 기록을 고치지 않는다', () async {
+    final settings = SlowSettings();
+    final c = slowContainer(settings);
+    await signIn(c);
+    await pumpEventQueue();
+    final used = (await c.read(entriesRepositoryProvider).list())
+        .expand((e) => e.factors)
+        .first;
+
+    settings.holdGet = Completer<void>();
+    final rename = c
+        .read(settingsActionsProvider)
+        .updateCustomFactor(used, label: 'A의 요인', emoji: '🙂');
+    await switchToB(c);
+    settings.holdGet!.complete();
+    await rename;
+
+    final factors = (await c.read(entriesRepositoryProvider).list()).expand(
+      (e) => e.factors,
+    );
+    expect(factors, isNot(contains('A의 요인')));
   });
 
   test('가입 직후 설정 저장이 실패해도 가입은 성공이다', () async {
