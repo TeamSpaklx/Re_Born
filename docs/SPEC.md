@@ -33,15 +33,17 @@
 
 **백엔드가 맞춰 줄 데이터 모양 (프론트 기준, 확정은 백엔드와 협의)**
 
+테이블 구조, Supabase 호출 방법, 함수 규격은 [BACKEND_SPEC.md](./BACKEND_SPEC.md)를 따릅니다.
+
 | 데이터 | 필드 |
 |---|---|
 | `entries` | id, user_id, body, emotion(7종), **intensity(1~5)**, **score(−5~+5)**, created_at(**사용자가 고른 기록 시각**, 미래 불가), **factors**(text[], 영향 요인 이름 1~5개), analysis_status(pending/done/failed), keywords |
 | `ai_feedback` (entry당 1개) | entry_id, **comment**(1~3문장), **suggestions**(문자열 0~10개), created_at |
-| `profiles` | nickname, profile_image, **comment_tone**(warm/plain), 알림 설정(ai_comment, reminder, reminder_time), **custom_factors**(jsonb `[{label, emoji}]`, 사용자가 직접 만든 영향 요인과 그 아이콘 이모지. 이름을 바꾸면 그 요인을 고른 `entries.factors`도 새 이름으로 바꾼다) |
+| `profiles` | nickname, profile_image, **comment_tone**(warm/plain), 알림 설정(ai_comment, reminder, reminder_time, todo_reminder), **custom_factors**(jsonb `[{label, emoji}]`, 사용자가 직접 만든 영향 요인과 그 아이콘 이모지. 이름을 바꾸면 그 요인을 고른 `entries.factors`도 새 이름으로 바꾼다) |
 | `todos` | id, title, done, done_at, source(manual/suggestion), **entry_id**(제안이 나온 일기, 없으면 null), **remind_at**(할 일 시각, 선택), created_at |
 | AI 코멘트 API | 입력: entry_id(또는 본문·감정·강도), tone. 출력: comment, suggestions. 실패하면 오류 → 앱은 `failed`와 "다시 분석"을 보여 줌. **앱은 30초 안에 응답이 없으면 실패로 처리**하므로 서버도 그 안에 응답하거나 오류를 돌려줌(처음엔 요청-응답 방식, 스트리밍은 나중에 협의) |
 
-> 🛠️ **백엔드 마이그레이션 필요(2026-11-29 추가):** `entries.factors text[] not null default '{}'`, `profiles.custom_factors text[] not null default '{}'`. `created_at`은 서버 시각이 아니라 앱이 보낸 기록 시각을 저장하고, 미래 시각은 거절합니다.
+> 🛠️ **백엔드 마이그레이션 필요(2026-11-29 추가):** `entries.factors text[] not null default '{}'`, `profiles.custom_factors jsonb not null default '[]'`. `created_at`은 서버 시각이 아니라 앱이 보낸 기록 시각을 저장하고, 미래 시각은 거절합니다.
 
 프론트의 교체 지점은 `AiCommentService`(지금은 앱 안 가짜 구현 `FakeAiCommentService`)와 `lib/app/data_providers.dart`의 저장소 provider입니다([FRONTEND.md](./FRONTEND.md)).
 
