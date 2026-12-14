@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/core/providers/clock_provider.dart';
+import 'package:reborn_app/features/ai_comment/models/ai_feedback.dart';
 import 'package:reborn_app/features/auth/data/in_memory_auth_repository.dart';
 import 'package:reborn_app/features/auth/models/auth_user.dart';
 import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
@@ -9,6 +12,7 @@ import 'package:reborn_app/features/settings/data/in_memory_settings_repository.
 import 'package:reborn_app/features/settings/data/settings_repository.dart';
 import 'package:reborn_app/features/settings/data/supabase_settings_repository.dart';
 import 'package:reborn_app/features/settings/models/app_settings.dart';
+import 'package:reborn_app/features/settings/presentation/settings_providers.dart';
 import 'package:reborn_app/features/todos/presentation/todos_providers.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart'
@@ -31,6 +35,33 @@ class BrokenSettings implements SettingsRepository {
 
   @override
   Future<void> save(AppSettings settings) async => throw StateError('offline');
+}
+
+/// 설정을 느리게 돌려주거나 느리게 저장하는 저장소.
+class SlowSettings implements SettingsRepository {
+  AppSettings value = const AppSettings(
+    nickname: 'n',
+    notifications: NotificationPrefs(reminder: true),
+  );
+  Completer<void>? holdGet;
+  Object? saveError;
+
+  @override
+  Future<AppSettings> get() async {
+    final snapshot = value;
+    await holdGet?.future;
+    return snapshot;
+  }
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    if (saveError case final e?) {
+      saveError = null;
+      throw e;
+    }
+    value = settings;
+  }
 }
 
 void main() {
@@ -142,6 +173,68 @@ void main() {
       c.read(settingsRepositoryProvider),
       isA<InMemorySettingsRepository>(),
     );
+  });
+
+  ProviderContainer slowContainer(SlowSettings settings) {
+    final c = ProviderContainer(
+      overrides: [
+        clockProvider.overrideWithValue(() => now),
+        notificationServiceProvider.overrideWithValue(service),
+        authRepositoryProvider.overrideWithValue(InMemoryAuthRepository()),
+        settingsRepositoryProvider.overrideWithValue(settings),
+      ],
+    );
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  test('로그아웃 뒤에 끝난 알림 맞추기는 알림을 다시 걸지 않는다', () async {
+    final settings = SlowSettings();
+    final c = slowContainer(settings);
+    await signIn(c);
+    await addTimedTodo(c);
+    await c.read(authActionsProvider).signOut();
+    final scheduled = service.scheduled.length;
+
+    // 설정을 읽는 요청이 늦게 끝나는 동안 로그아웃한다.
+    settings.holdGet = Completer<void>();
+    await signIn(c);
+    await c.read(authActionsProvider).signOut();
+    settings.holdGet!.complete();
+    await pumpEventQueue();
+
+    expect(service.scheduled, hasLength(scheduled));
+    expect(service.todoReminders, isEmpty);
+  });
+
+  test('저장이 끝나기 전에 다른 설정을 바꿔도 둘 다 남는다', () async {
+    final settings = SlowSettings();
+    final c = slowContainer(settings);
+    final actions = c.read(settingsActionsProvider);
+
+    await Future.wait([
+      actions.setAiComment(false),
+      actions.setTodoReminder(false),
+      actions.saveNickname('새 이름'),
+    ]);
+
+    expect(settings.value.notifications.aiComment, isFalse);
+    expect(settings.value.notifications.todoReminder, isFalse);
+    expect(settings.value.nickname, '새 이름');
+  });
+
+  test('저장이 한 번 실패해도 다음 저장은 된다', () async {
+    final settings = SlowSettings()..saveError = StateError('offline');
+    final c = slowContainer(settings);
+    final actions = c.read(settingsActionsProvider);
+
+    final failed = actions.saveNickname('a');
+    final next = actions.saveCommentTone(CommentTone.plain);
+
+    await expectLater(failed, throwsStateError);
+    await next;
+    expect(settings.value.commentTone, CommentTone.plain);
+    expect(settings.value.nickname, 'n');
   });
 
   test('가입 직후 설정 저장이 실패해도 가입은 성공이다', () async {

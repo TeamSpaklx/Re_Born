@@ -6,6 +6,7 @@ import '../../../app/data_providers.dart';
 import '../../../app/data_revision.dart';
 import '../../../app/guest_mode.dart';
 import '../../../core/errors/app_error_log.dart';
+import '../../notifications/data/reminder_epoch.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../../todos/presentation/todos_providers.dart';
 import '../models/auth_user.dart';
@@ -100,6 +101,8 @@ class AuthActions {
   }
 
   Future<void> _cancelNotifications() async {
+    // 아직 돌고 있는 알림 맞추기가 취소한 알림을 다시 걸지 않게 먼저 끝낸다.
+    _ref.read(reminderEpochProvider).expire();
     await _bestEffort('cancel-reminders', () async {
       await _ref.read(todoActionsProvider).cancelAllReminders();
     });
@@ -110,11 +113,12 @@ class AuthActions {
 
   /// 지금 계정의 설정·할 일대로 기기 알림을 다시 맞춘다.
   Future<void> _syncNotifications() async {
+    final started = _ref.read(reminderEpochProvider).current;
     await _bestEffort('sync-daily-reminder', () async {
-      await _ref.read(settingsActionsProvider).syncReminder();
+      await _ref.read(settingsActionsProvider).syncReminder(since: started);
     });
     await _bestEffort('sync-todo-reminders', () async {
-      await _ref.read(todoActionsProvider).syncAllReminders();
+      await _ref.read(todoActionsProvider).syncAllReminders(since: started);
     });
   }
 

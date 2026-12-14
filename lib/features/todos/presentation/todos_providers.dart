@@ -4,6 +4,7 @@ import '../../../app/data_providers.dart';
 import '../../../app/data_revision.dart';
 import '../../../core/providers/clock_provider.dart';
 import '../../security/presentation/app_lock_controller.dart';
+import '../../notifications/data/reminder_epoch.dart';
 import '../models/todo.dart';
 
 /// 체크리스트(최근 것이 먼저). 데이터가 바뀌면 다시 불러온다.
@@ -86,9 +87,13 @@ class TodoActions {
   }
 
   /// 체크리스트 알림을 켜거나 끌 때: 남은 할 일의 예약을 모두 다시 맞춘다.
-  Future<void> syncAllReminders() async {
+  /// [since] 세대가 지나면(그 사이 로그아웃 등) 그만둔다.
+  Future<void> syncAllReminders({int? since}) async {
+    final epoch = _ref.read(reminderEpochProvider);
+    final started = since ?? epoch.current;
     for (final todo in await _ref.read(todosRepositoryProvider).list()) {
-      await _syncReminder(todo);
+      if (epoch.isStale(started)) return;
+      await _syncReminder(todo, since: started);
     }
   }
 
@@ -96,8 +101,9 @@ class TodoActions {
   /// 저장소가 메모리라 껐다 켜면 할 일은 사라지는데 지난 실행의 알림은 OS에 남기 때문이다.
   Future<void> restoreReminders() async {
     try {
+      final started = _ref.read(reminderEpochProvider).current;
       await _ref.read(notificationServiceProvider).cancelAllTodoReminders();
-      await syncAllReminders();
+      await syncAllReminders(since: started);
     } catch (_) {
       // 알림은 덤이라 실패해도 앱 시작은 그대로 둔다.
     }
@@ -113,8 +119,10 @@ class TodoActions {
 
   /// 시각이 있고, 아직 안 했고, 시각이 앞으로이고, 알림 설정이 켜져 있고, 권한이 있으면 예약. 아니면 취소.
   /// 알림은 덤이라 실패해도 저장 흐름은 그대로 둔다.
-  Future<void> _syncReminder(Todo todo) async {
+  Future<void> _syncReminder(Todo todo, {int? since}) async {
     try {
+      final epoch = _ref.read(reminderEpochProvider);
+      final started = since ?? epoch.current;
       final service = _ref.read(notificationServiceProvider);
       final at = todo.remindAt;
       final now = _ref.read(clockProvider)();
@@ -125,6 +133,7 @@ class TodoActions {
           at.isAfter(now) &&
           settings.notifications.todoReminder &&
           await service.hasPermission();
+      if (epoch.isStale(started)) return;
       if (wanted) {
         await service.scheduleTodoReminder(
           todoId: todo.id,
