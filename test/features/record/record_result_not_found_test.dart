@@ -8,6 +8,7 @@ import 'package:reborn_app/features/entries/data/in_memory_entries_repository.da
 import 'package:reborn_app/features/entries/models/emotion.dart';
 import 'package:reborn_app/features/entries/models/entry.dart';
 import 'package:reborn_app/features/record/presentation/record_result_screen.dart';
+import 'package:reborn_app/shared/widgets/skeleton.dart';
 
 /// 조회를 [failOn]번째 호출부터 [failCount]번 실패시키는 저장소(네트워크가 잠깐 끊긴 상황).
 class _FlakyRepository extends InMemoryEntriesRepository {
@@ -59,6 +60,7 @@ void main() {
     await pumpResult(tester, _FlakyRepository(failOn: 99));
 
     expect(find.text('기록을 찾을 수 없어요'), findsNothing);
+    expect(find.byType(SkeletonPulse), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('시험이 걱정된다'), findsOneWidget);
   });

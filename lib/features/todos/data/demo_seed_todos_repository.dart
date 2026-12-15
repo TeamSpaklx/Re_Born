@@ -19,14 +19,23 @@ class DemoSeedTodosRepository implements TodosRepository {
   final Set<String> _seedIds;
   final Set<String> _seedEntryIds;
 
+  /// 샘플 기록에서 만든 실제 할 일의 id → 샘플 기록 id. 서버에는 연결 없이 저장하지만,
+  /// 화면은 기록 id와 제목으로 "이미 담은 제안"을 알아보므로 목록에서는 연결을 되돌려 보여 준다.
+  final _linkedSeedEntry = <String, String>{};
+
   @override
   Future<List<Todo>> list() async {
-    final result = [...await _real.list(), ...await _seed.list()]
+    final real = [
+      for (final t in await _real.list())
+        _linkedSeedEntry.containsKey(t.id) ? _withEntry(t) : t,
+    ];
+    final result = [...real, ...await _seed.list()]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return List.unmodifiable(result);
   }
 
-  /// 샘플 기록에서 만든 할 일은 실제 기록 id가 없으므로 연결 없이 저장한다.
+  /// 샘플 기록에서 만든 할 일은 실제 기록 id가 없으므로 서버에는 연결 없이 저장하고,
+  /// 앱 안에서만 샘플 기록과의 연결을 기억한다.
   @override
   Future<Todo> create({
     required String title,
@@ -34,12 +43,29 @@ class DemoSeedTodosRepository implements TodosRepository {
     TodoSource source = TodoSource.manual,
     String? entryId,
     DateTime? remindAt,
-  }) => _real.create(
-    title: title,
-    createdAt: createdAt,
-    source: source,
-    entryId: _seedEntryIds.contains(entryId) ? null : entryId,
-    remindAt: remindAt,
+  }) async {
+    final fromSeed = entryId != null && _seedEntryIds.contains(entryId);
+    final todo = await _real.create(
+      title: title,
+      createdAt: createdAt,
+      source: source,
+      entryId: fromSeed ? null : entryId,
+      remindAt: remindAt,
+    );
+    if (!fromSeed) return todo;
+    _linkedSeedEntry[todo.id] = entryId;
+    return _withEntry(todo);
+  }
+
+  Todo _withEntry(Todo t) => Todo(
+    id: t.id,
+    title: t.title,
+    createdAt: t.createdAt,
+    done: t.done,
+    doneAt: t.doneAt,
+    source: t.source,
+    entryId: _linkedSeedEntry[t.id],
+    remindAt: t.remindAt,
   );
 
   @override
@@ -47,11 +73,14 @@ class DemoSeedTodosRepository implements TodosRepository {
       _seedIds.contains(todo.id) ? _seed.update(todo) : _real.update(todo);
 
   @override
-  Future<void> delete(String id) =>
-      _seedIds.contains(id) ? _seed.delete(id) : _real.delete(id);
+  Future<void> delete(String id) {
+    _linkedSeedEntry.remove(id);
+    return _seedIds.contains(id) ? _seed.delete(id) : _real.delete(id);
+  }
 
   @override
   Future<void> deleteAll() async {
+    _linkedSeedEntry.clear();
     await _real.deleteAll();
     await _seed.deleteAll();
   }

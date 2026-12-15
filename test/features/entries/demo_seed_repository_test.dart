@@ -109,7 +109,7 @@ void main() {
       expect((await real.list()).length, 1);
     });
 
-    test('샘플 기록에서 만든 할 일은 기록 연결 없이 저장한다', () async {
+    test('샘플 기록에서 만든 할 일은 서버에는 연결 없이 저장하고 목록에서는 연결을 유지한다', () async {
       final created = await repo.create(
         title: '제안에서 담기',
         createdAt: DateTime(2026, 12, 15, 20),
@@ -117,7 +117,12 @@ void main() {
         entryId: sample.entries.last.id,
       );
 
-      expect(created.entryId, isNull);
+      expect(created.entryId, sample.entries.last.id);
+      // 서버(실제 저장소)에는 연결 없이 저장된다.
+      expect((await real.list()).single.entryId, isNull);
+      // 화면이 "이미 담은 제안"을 알아보도록 목록에서는 샘플 기록과 연결돼 있다.
+      final listed = (await repo.list()).firstWhere((t) => t.id == created.id);
+      expect(listed.entryId, sample.entries.last.id);
     });
 
     test('실제 기록에서 만든 할 일은 기록 연결을 유지한다', () async {
