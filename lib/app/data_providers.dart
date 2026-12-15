@@ -14,6 +14,7 @@ import '../features/analysis/data/sample_data.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/data/in_memory_auth_repository.dart';
 import '../features/auth/presentation/auth_providers.dart';
+import '../features/entries/data/demo_seed_entries_repository.dart';
 import '../features/entries/data/entries_repository.dart';
 import '../features/entries/data/in_memory_entries_repository.dart';
 import '../features/entries/data/supabase_entries_repository.dart';
@@ -21,6 +22,7 @@ import '../features/settings/data/in_memory_settings_repository.dart';
 import '../features/settings/data/settings_repository.dart';
 import '../features/settings/data/supabase_settings_repository.dart';
 import '../features/settings/models/app_settings.dart';
+import '../features/todos/data/demo_seed_todos_repository.dart';
 import '../features/todos/data/in_memory_todos_repository.dart';
 import '../features/todos/data/supabase_todos_repository.dart';
 import '../features/todos/data/todos_repository.dart';
@@ -31,6 +33,12 @@ import 'guest_mode.dart';
 /// 기록·체크리스트는 Supabase가 있으면 서버를 쓰고, 둘러보기·클라이언트 없는 테스트는 메모리를 쓴다.
 final sampleDataProvider = Provider<SampleData>(
   (ref) => buildSampleData(ref.watch(clockProvider)()),
+);
+
+/// 시연용 샘플 데이터를 실제 저장소 위에 합쳐 보일지. 시연 빌드에서만 켠다:
+/// `flutter run --dart-define=DEMO_SEED=true`. 샘플은 앱 메모리에만 있고 서버에 쓰지 않는다.
+final demoSeedProvider = Provider<bool>(
+  (ref) => const bool.fromEnvironment('DEMO_SEED'),
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(
@@ -44,7 +52,14 @@ final entriesRepositoryProvider = Provider<EntriesRepository>((ref) {
   final guest = ref.watch(guestModeProvider);
   final client = ref.watch(supabaseClientProvider);
   if (!guest && client != null) {
-    return SupabaseEntriesRepository(SupabaseEntriesClientGateway(client));
+    final real = SupabaseEntriesRepository(
+      SupabaseEntriesClientGateway(client),
+    );
+    if (!ref.watch(demoSeedProvider)) return real;
+    return DemoSeedEntriesRepository(
+      real: real,
+      seed: ref.watch(sampleDataProvider).entries,
+    );
   }
   return InMemoryEntriesRepository(
     initial: guest ? const [] : ref.watch(sampleDataProvider).entries,
@@ -56,7 +71,14 @@ final todosRepositoryProvider = Provider<TodosRepository>((ref) {
   final guest = ref.watch(guestModeProvider);
   final client = ref.watch(supabaseClientProvider);
   if (!guest && client != null) {
-    return SupabaseTodosRepository(SupabaseTodosClientGateway(client));
+    final real = SupabaseTodosRepository(SupabaseTodosClientGateway(client));
+    if (!ref.watch(demoSeedProvider)) return real;
+    final sample = ref.watch(sampleDataProvider);
+    return DemoSeedTodosRepository(
+      real: real,
+      seed: sample.todos,
+      seedEntryIds: {for (final e in sample.entries) e.id},
+    );
   }
   return InMemoryTodosRepository(
     initial: guest ? const [] : ref.watch(sampleDataProvider).todos,

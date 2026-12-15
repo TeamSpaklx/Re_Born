@@ -11,7 +11,6 @@ import '../../../core/utils/day_part.dart';
 import '../../../core/utils/korean_date.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_dialogs.dart';
-import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/page_scaffold.dart';
 import '../../entries/models/entry.dart';
 import '../../entries/models/intensity_level.dart';
@@ -22,6 +21,7 @@ import '../../entries/presentation/widgets/entry_card.dart';
 import '../../entries/presentation/widgets/diary_card.dart';
 import '../../entries/presentation/widgets/factor_pills.dart';
 import '../../ai_comment/presentation/ai_feedback_card.dart';
+import 'widgets/entry_missing_view.dart';
 
 /// 기록 상세 (F-03): 감정 캐릭터와 강도, 본문, 분석 결과. 수정·삭제(삭제하면 그 인물의 지수를 다시 계산한다).
 class RecordDetailScreen extends ConsumerWidget {
@@ -46,12 +46,13 @@ class RecordDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    final entry = ref.watch(entryProvider(entryId)).value;
+    final entryAsync = ref.watch(entryProvider(entryId));
+    final entry = entryAsync.value;
 
     if (entry == null) {
-      return const PageScaffold(
-        title: '기록',
-        body: Center(child: EmptyState(message: '기록을 찾을 수 없어요')),
+      return EntryMissingView(
+        entry: entryAsync,
+        onRetry: () => ref.invalidate(entryProvider(entryId)),
       );
     }
 
