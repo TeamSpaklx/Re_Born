@@ -234,19 +234,6 @@ class SettingsActions {
     if ((await _notifications()).reminder) await syncReminder();
   }
 
-  /// 가입 마지막 "알림 켜기": OS 권한을 요청하고, 허용되면 AI 코멘트 알림과 리마인드를 켠다.
-  /// 거부되면 AI 코멘트 알림(앱 안 목록)만 켜고 false를 돌려준다.
-  Future<bool> enableNotifications() async {
-    final account = _account;
-    final allowed = await _ref
-        .read(appLockControllerProvider.notifier)
-        .suspendWhile(_ref.read(notificationServiceProvider).requestPermission);
-    if (_account != account) return allowed;
-    await _updateNotifications((p) => p.copyWith(aiComment: true));
-    if (allowed) return setReminder(true);
-    return false;
-  }
-
   /// 기록 전체 삭제: 일기와 거기 붙은 AI 코멘트, 체크리스트를 모두 지운다.
   /// 체크리스트도 기록 탭 안에 있고, AI 제안에서 담은 할 일은 일기 내용으로 만든 것이라 함께 지운다
   /// (계정 삭제와 같은 범위, 프로필·설정은 남는다).

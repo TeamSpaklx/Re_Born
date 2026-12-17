@@ -61,7 +61,4 @@ class DemoSeedEntriesRepository implements EntriesRepository {
     await _real.deleteAll();
     await _seed.deleteAll();
   }
-
-  /// 샘플 기록의 id인지. 실제 저장소에는 없는 id라서 다른 곳에서 참조로 쓰면 안 된다.
-  bool isSeedId(String id) => _seedIds.contains(id);
 }

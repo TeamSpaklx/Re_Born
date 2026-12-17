@@ -180,8 +180,8 @@
 | `chevronSection` | `chevron_section.svg` | 20 | "오늘 해볼까요?"(Before) |
 | `chevronAttendance` | `chevron_attendance.svg` | 20 | "출석 체크 >" |
 | `radioCircle` | `radio_circle.svg` | 20 | 액션 카드 오른쪽 원 |
-| `logo` | `assets/images/logo_reborn.png` | 1000×250 | 헤더 로고 |
-| `mascotLemur` | `assets/images/mascot_lemur.png` | 604×604 (원본 1254×1254, 표시 151×150.77에서 위 98만 보임) | 기록 카드(Before) 일러스트 (Figma `736:309`, 배경 투명) |
+| `logo` | `assets/images/logo_reborn.webp` | 1000×250 | 헤더 로고 |
+| `mascotLemur` | `assets/images/mascot_lemur.webp` | 604×604 (원본 1254×1254, 표시 151×150.77에서 위 98만 보임) | 기록 카드(Before) 일러스트 (Figma `736:309`, 배경 투명) |
 
 - **아이콘 출처:** 하단 탭 바의 투데이·관계·기록은 Phosphor Icons(`house-fill`, `users-fill`, 기록), 전체는 Iconsax(`menu`)입니다. 알림 종(`bell`, `bell_unread`)은 Phosphor(Figma 컴포넌트 `828:959`)이고, 그 밖의 홈 아이콘(`forum`, 화살표류, `seal-check-fill`)의 출처는 확인하지 못했습니다(확인 필요). 새 아이콘이 필요하면 두 라이브러리에서 SVG로 받아 `assets/icons/ui/`에 넣습니다(Flutter 패키지는 쓰지 않음).
 - 폰트: `assets/fonts/Pretendard-{Regular,Medium,SemiBold,Bold,ExtraBold}.otf` (v1.3.9, SIL OFL 1.1, `OFL-LICENSE.txt`). pubspec에서 weight 400/500/600/700/800으로 등록.
