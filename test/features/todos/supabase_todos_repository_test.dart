@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/guest_mode.dart';
 import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
+import 'package:reborn_app/features/todos/data/cached_todos_repository.dart';
 import 'package:reborn_app/features/todos/data/in_memory_todos_repository.dart';
 import 'package:reborn_app/features/todos/data/supabase_todos_repository.dart';
 import 'package:reborn_app/features/todos/models/todo.dart';
@@ -239,7 +240,7 @@ void main() {
     );
     addTearDown(c.dispose);
     final first = c.read(todosRepositoryProvider);
-    expect(first, isA<SupabaseTodosRepository>());
+    expect(first, isA<CachedTodosRepository>());
     c.read(dataOwnerProvider.notifier).set('b@reborn.app');
     expect(c.read(todosRepositoryProvider), isNot(same(first)));
     c.read(guestModeProvider.notifier).set(true);

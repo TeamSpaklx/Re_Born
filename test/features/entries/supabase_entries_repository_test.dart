@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/guest_mode.dart';
 import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
+import 'package:reborn_app/features/entries/data/cached_entries_repository.dart';
 import 'package:reborn_app/features/entries/data/in_memory_entries_repository.dart';
 import 'package:reborn_app/features/entries/data/supabase_entries_repository.dart';
 import 'package:reborn_app/features/entries/models/emotion.dart';
@@ -160,6 +161,24 @@ void main() {
     expect(e.analysis, isNull);
   });
 
+  test('새 기록에 규칙 분석 결과를 함께 담아 한 번에 보낸다', () async {
+    final e = await repo.create(
+      body: '내용',
+      emotion: Emotion.love,
+      intensity: 4,
+      score: 4,
+      createdAt: _time.toLocal(),
+      factors: ['친구'],
+      analysis: EntryAnalysis(keywords: ['친구'], analyzedAt: _time.toLocal()),
+    );
+    expect(gateway.calls, ['insert']);
+    expect(gateway.inserted!['analysis_keywords'], ['친구']);
+    expect(gateway.inserted!['analyzed_at'], _time.toIso8601String());
+    expect(gateway.inserted!.containsKey('analysis_status'), isFalse);
+    expect(e.analysisStatus, AnalysisStatus.pending);
+    expect(e.analysis!.keywords, ['친구']);
+  });
+
   test('요인 이름 수정은 feedback을 먼저 upsert하고 분석·코멘트를 보존한다', () async {
     gateway.row = _row();
     final e = (await repo.get(_id))!.copyWith(factors: ['동료']);
@@ -252,7 +271,7 @@ void main() {
     );
     addTearDown(c.dispose);
     final first = c.read(entriesRepositoryProvider);
-    expect(first, isA<SupabaseEntriesRepository>());
+    expect(first, isA<CachedEntriesRepository>());
     c.read(dataOwnerProvider.notifier).set('b@reborn.app');
     expect(c.read(entriesRepositoryProvider), isNot(same(first)));
     c.read(guestModeProvider.notifier).set(true);

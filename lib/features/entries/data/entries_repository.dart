@@ -9,6 +9,7 @@ abstract interface class EntriesRepository {
   Future<Entry?> get(String id);
 
   /// 새 기록을 `pending` 상태로 저장하고 id를 붙여 돌려준다.
+  /// [analysis]가 있으면 규칙 분석 결과(키워드·분석 시각)도 같은 요청에 담는다.
   Future<Entry> create({
     required String body,
     required Emotion emotion,
@@ -16,6 +17,7 @@ abstract interface class EntriesRepository {
     required int score,
     required DateTime createdAt,
     List<String> factors = const [],
+    EntryAnalysis? analysis,
   });
 
   /// 본문·감정·강도·점수·기록 시각·영향 요인·분석 상태·분석 결과를 갱신한다.

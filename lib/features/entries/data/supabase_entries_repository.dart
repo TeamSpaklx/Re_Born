@@ -142,6 +142,7 @@ class SupabaseEntriesRepository implements EntriesRepository {
     required int score,
     required DateTime createdAt,
     List<String> factors = const [],
+    EntryAnalysis? analysis,
   }) async => _fromRow(
     await _gateway.insertEntry({
       'body': body,
@@ -150,6 +151,11 @@ class SupabaseEntriesRepository implements EntriesRepository {
       'score': score,
       'created_at': _utc(createdAt),
       'factors': factors,
+      // 분석 결과를 같은 insert에 담아, 저장 직후 따로 고치는 요청을 없앤다.
+      if (analysis != null) ...{
+        'analysis_keywords': analysis.keywords,
+        'analyzed_at': _utc(analysis.analyzedAt),
+      },
     }),
   );
 

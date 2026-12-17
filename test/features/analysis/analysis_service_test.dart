@@ -16,6 +16,40 @@ class _FailingAi implements AiCommentService {
       throw StateError('네트워크 오류');
 }
 
+/// 저장소에 몇 번 쓰는지 센다(서버 요청 수와 같다).
+class _CountingEntries extends InMemoryEntriesRepository {
+  var creates = 0;
+  var updates = 0;
+
+  @override
+  Future<Entry> create({
+    required String body,
+    required Emotion emotion,
+    required int intensity,
+    required int score,
+    required DateTime createdAt,
+    List<String> factors = const [],
+    EntryAnalysis? analysis,
+  }) {
+    creates++;
+    return super.create(
+      body: body,
+      emotion: emotion,
+      intensity: intensity,
+      score: score,
+      createdAt: createdAt,
+      factors: factors,
+      analysis: analysis,
+    );
+  }
+
+  @override
+  Future<void> update(Entry entry) {
+    updates++;
+    return super.update(entry);
+  }
+}
+
 void main() {
   final now = DateTime(2026, 10, 22, 12);
 
@@ -44,6 +78,21 @@ void main() {
     expect(saved.analysis!.keywords, contains('서운'));
     expect(saved.feedback, isNull);
     expect((await entries.get(saved.id))!.score, -2);
+  });
+
+  test('저장은 분석 결과를 담아 저장소에 한 번만 쓴다(따로 고치지 않는다)', () async {
+    final entries = _CountingEntries();
+    final saved = await build(entries: entries).saveEntry(
+      body: '친구가 고맙다는 말이 없어 서운했다',
+      emotion: Emotion.sadness,
+      intensity: 2,
+    );
+    expect(entries.creates, 1);
+    expect(entries.updates, 0);
+    final stored = (await entries.get(saved.id))!;
+    expect(stored.analysisStatus, AnalysisStatus.pending);
+    expect(stored.analysis!.keywords, contains('서운'));
+    expect(stored.analysis!.analyzedAt, now);
   });
 
   test('강도 5단계: 점수는 극성 × 강도라 −5~+5', () async {

@@ -32,24 +32,31 @@ class AnalysisService {
   /// 분석 중 오류를 알리는 곳(앱 안 오류 기록). 없어도 동작한다.
   final void Function(Object error, StackTrace stack)? onError;
 
-  /// 새 일기를 저장하고 규칙 분석을 한다. AI 코멘트는 [requestFeedback]으로 받는다.
+  /// 새 일기를 규칙 분석해 결과까지 한 번에 저장한다. AI 코멘트는 [requestFeedback]으로 받는다.
+  /// 분석은 앱 안 계산이라 저장 전에 끝내 두고, 서버에는 요청 한 번만 보낸다.
   Future<Entry> saveEntry({
     required String body,
     required Emotion emotion,
     required int intensity,
     DateTime? createdAt,
     List<String> factors = const [],
-  }) async {
+  }) {
     final now = clock();
-    final created = await entries.create(
+    final result = EmotionAnalyzer.analyze(
       body: body,
       emotion: emotion,
       intensity: intensity,
-      score: emotion.scoreFor(intensity),
+      now: now,
+    );
+    return entries.create(
+      body: body,
+      emotion: emotion,
+      intensity: intensity,
+      score: result.score,
       createdAt: createdAt ?? now,
       factors: factors,
+      analysis: result.analysis,
     );
-    return _ruleAnalyze(created);
   }
 
   /// 일기를 고친다. 다시 규칙 분석하고 `pending`이 된다(코멘트는 [requestFeedback]으로 다시 받는다).

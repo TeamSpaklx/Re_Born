@@ -33,6 +33,7 @@ class InMemoryEntriesRepository implements EntriesRepository {
     required int score,
     required DateTime createdAt,
     List<String> factors = const [],
+    EntryAnalysis? analysis,
   }) async {
     final entry = Entry(
       id: 'e${_nextId++}',
@@ -42,6 +43,7 @@ class InMemoryEntriesRepository implements EntriesRepository {
       score: score,
       createdAt: createdAt,
       factors: List.unmodifiable(factors),
+      analysis: analysis,
     );
     _items.add(entry);
     return entry;

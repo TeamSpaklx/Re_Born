@@ -37,6 +37,7 @@ class DemoSeedEntriesRepository implements EntriesRepository {
     required int score,
     required DateTime createdAt,
     List<String> factors = const [],
+    EntryAnalysis? analysis,
   }) => _real.create(
     body: body,
     emotion: emotion,
@@ -44,6 +45,7 @@ class DemoSeedEntriesRepository implements EntriesRepository {
     score: score,
     createdAt: createdAt,
     factors: factors,
+    analysis: analysis,
   );
 
   @override
