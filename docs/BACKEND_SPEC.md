@@ -67,6 +67,7 @@ Supabase에 연결된 로그인 사용자는 DB에 저장한 기록·체크리�
 
 - 가입할 때 닉네임을 `signUp`의 `data`로 넘기고 DB 트리거가 `profiles` 행을 만듭니다(5.5). `AuthRepository.signUp`에 닉네임 인자를 더해야 합니다.
 - 이미 가입한 계정에는 행이 없을 수 있습니다. 한 번 채워 넣고, 앱도 행이 없으면 기본값으로 처리합니다.
+- 정책은 위 공통 규칙대로 동작별 4개(`profiles_owner_select`·`insert`·`update`·`delete`, 대상 `authenticated`)입니다. 예전 `profiles_owner_all`(대상 public, `auth.uid()`를 행마다 계산)은 `20261217113914_tighten_profiles_rls.sql`이 바꿉니다. 접근 범위는 같고(본인 행만), 앱의 upsert도 그대로 됩니다. 확인: 임시 PGlite 0.3.14로 `node supabase/tests/check_profiles_rls.cjs <pglite 경로>`(운영 DB에 접속하지 않음).
 
 ### 4.2 사진 저장소 `avatars` (윤재)
 
