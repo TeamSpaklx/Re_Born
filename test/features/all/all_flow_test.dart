@@ -13,8 +13,12 @@ import 'package:reborn_app/core/providers/clock_provider.dart';
 import 'package:reborn_app/features/auth/data/in_memory_auth_repository.dart';
 import 'package:reborn_app/features/ai_comment/models/ai_feedback.dart';
 import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
+import 'package:reborn_app/features/settings/data/in_memory_settings_repository.dart';
+import 'package:reborn_app/features/settings/data/settings_repository.dart';
+import 'package:reborn_app/features/settings/models/app_settings.dart';
 import 'package:reborn_app/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:reborn_app/shared/widgets/tinted_svg.dart';
+import 'package:reborn_app/shared/widgets/user_avatar.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -36,11 +40,25 @@ class _FakePicker implements ImagePickerService {
   }
 }
 
+/// [fail]이 켜져 있으면 저장이 실패하는 설정 저장소.
+class _FlakySettings extends InMemorySettingsRepository {
+  _FlakySettings(super.settings);
+
+  bool fail = false;
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    if (fail) throw StateError('save failed');
+    await super.save(settings);
+  }
+}
+
 void main() {
   Future<ProviderContainer> pumpAll(
     WidgetTester tester, {
     bool signedIn = false,
     ImagePickerService? picker,
+    SettingsRepository? settings,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(402, 1400);
@@ -55,6 +73,8 @@ void main() {
           clockProvider.overrideWithValue(() => fixedNow),
           if (picker != null)
             imagePickerServiceProvider.overrideWithValue(picker),
+          if (settings != null)
+            settingsRepositoryProvider.overrideWithValue(settings),
           if (signedIn)
             authRepositoryProvider.overrideWithValue(
               InMemoryAuthRepository(
@@ -272,30 +292,105 @@ void main() {
     );
   });
 
-  testWidgets('프로필 편집: 앨범에서 사진을 고르면 저장되고, 기본 캐릭터로 되돌릴 수 있다', (tester) async {
+  testWidgets('프로필 편집: 고른 사진은 미리보기만 바뀌고 "저장"을 눌러야 저장된다', (tester) async {
     final picker = _FakePicker(path: '/tmp/none.jpg');
     final container = await pumpAll(tester, signedIn: true, picker: picker);
+    Future<String?> saved() async =>
+        (await container.read(settingsRepositoryProvider).get())
+            .profileImagePath;
+    Finder avatarWith(String? path) => find.byWidgetPredicate(
+      (w) => w is UserAvatar && w.size == 96 && w.photoPath == path,
+    );
+
     await tester.tap(find.text('규리'));
     await tester.pumpAndSettle();
-
     await tester.tap(find.byKey(const Key('profile-photo')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-gallery')));
     await tester.pumpAndSettle();
     expect(picker.picked, [PhotoSource.gallery]);
-    expect(
-      (await container.read(settingsRepositoryProvider).get()).profileImagePath,
-      '/tmp/none.jpg',
-    );
+    expect(avatarWith('/tmp/none.jpg'), findsOneWidget, reason: '시트 안 미리보기');
+    expect(await saved(), isNull, reason: '저장을 누르기 전에는 저장하지 않는다');
 
+    await tester.tap(find.text('저장'));
+    await tester.pump();
+    await tester.pump(ComponentLayout.toastFade);
+    expect(await saved(), '/tmp/none.jpg');
+    expect(find.text('프로필이 변경되었어요'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+
+    // 기본 캐릭터로 되돌리기도 저장을 눌러야 반영된다.
+    await tester.tap(find.text('규리'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-photo')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-reset')));
     await tester.pumpAndSettle();
+    expect(avatarWith(null), findsOneWidget);
+    expect(await saved(), '/tmp/none.jpg');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(await saved(), isNull);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('프로필 편집: 사진을 골라도 저장하지 않고 닫으면 바뀌지 않는다', (tester) async {
+    final container = await pumpAll(
+      tester,
+      signedIn: true,
+      picker: _FakePicker(path: '/tmp/none.jpg'),
+    );
+    await tester.tap(find.text('규리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-photo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-gallery')));
+    await tester.pumpAndSettle();
+
+    Navigator.of(
+      tester.element(find.byKey(const Key('nickname-field'))),
+      rootNavigator: true,
+    ).pop();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('nickname-field')), findsNothing);
     expect(
       (await container.read(settingsRepositoryProvider).get()).profileImagePath,
       isNull,
     );
+    expect(find.text('프로필이 변경되었어요'), findsNothing);
+  });
+
+  testWidgets('프로필 편집: 저장이 실패하면 시트가 남아 안내하고, 다시 누르면 저장된다', (tester) async {
+    final settings = _FlakySettings(const AppSettings(nickname: '규리'))
+      ..fail = true;
+    await pumpAll(
+      tester,
+      signedIn: true,
+      picker: _FakePicker(path: '/tmp/none.jpg'),
+      settings: settings,
+    );
+    await tester.tap(find.text('규리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-photo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-gallery')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('저장'));
+    await tester.pump();
+    await tester.pump(ComponentLayout.toastFade);
+    expect(find.text('저장하지 못했어요. 다시 시도해 주세요.'), findsOneWidget);
+    expect(find.byKey(const Key('nickname-field')), findsOneWidget);
+    expect((await settings.get()).profileImagePath, isNull);
+
+    settings.fail = false;
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('nickname-field')), findsNothing);
+    expect((await settings.get()).profileImagePath, '/tmp/none.jpg');
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('프로필 편집: 카메라 권한이 거부되면 안내 토스트가 나온다', (tester) async {

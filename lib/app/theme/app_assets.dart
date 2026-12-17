@@ -60,10 +60,6 @@ abstract final class AppAssets {
   /// 설정 행 오른쪽 꺾쇠 `>` (Iconsax `arrow-right-1`). 앱에서 Iconsax로 남은 유일한 아이콘(2026-12-05 사용자 결정).
   static const ixArrowRight = '$_icons/ix_arrow_right.svg';
 
-  /// 소셜 로그인 버튼 마크(단순화한 로고, 출시 전 브랜드 가이드 확인 필요).
-  static const googleG = '$_icons/google_g.svg';
-  static const kakaoBubble = '$_icons/kakao_bubble.svg';
-
   // 화살표: 쓰이는 자리마다 크기·색이 달라 파일이 나뉘어 있다.
   static const chevronSignal = '$_icons/chevron_signal.svg';
   static const chevronGraph = '$_icons/chevron_graph.svg';
@@ -75,31 +71,31 @@ abstract final class AppAssets {
   static const radioCircle = '$_icons/radio_circle.svg';
 
   /// 헤더 로고 (1000×250, 안쪽 여백 포함).
-  static const logo = 'assets/images/logo_reborn.png';
+  static const logo = 'assets/images/logo_reborn.webp';
 
   /// 스플래시 화면 로고 마크 (640×640, 배경 투명, 원본 2000×2000을 줄임. Figma 805:953).
-  static const logoMark = 'assets/images/logo_mark.png';
+  static const logoMark = 'assets/images/logo_mark.webp';
 
   /// 기록 카드(Before)의 여우원숭이 일러스트 (604×604, 배경 투명, 원본 1254×1254를 줄임).
-  static const mascotLemur = 'assets/images/mascot_lemur.png';
+  static const mascotLemur = 'assets/images/mascot_lemur.webp';
 
   /// 인트로 온보딩의 앱 화면 목업 (942×1942, 원본 1066×2198을 줄임. Figma 8877:1946 안의 이미지).
-  static const introPreview = 'assets/images/onboarding/intro_preview.png';
+  static const introPreview = 'assets/images/onboarding/intro_preview.webp';
 
   /// 인트로 끝 화면의 기울어진 앱 화면 목업 (1295×1257, Figma 8877:1967 안의 이미지).
-  static const startPreview = 'assets/images/onboarding/start_preview.png';
+  static const startPreview = 'assets/images/onboarding/start_preview.webp';
 
-  static const homeRecordMascot = 'assets/images/home_record_mascot.png';
+  static const homeRecordMascot = 'assets/images/home_record_mascot.webp';
 
   /// 감정 캐릭터 7종 (RebornMood 시안에서 캐릭터별로 잘라 번짐을 정리한 PNG, 320×320 투명 배경).
   static const _emotions = 'assets/images/emotions';
-  static const emotionJoy = '$_emotions/joy.png';
-  static const emotionSadness = '$_emotions/sadness.png';
-  static const emotionNeutral = '$_emotions/neutral.png';
-  static const emotionAnger = '$_emotions/anger.png';
-  static const emotionAnxiety = '$_emotions/anxiety.png';
-  static const emotionLove = '$_emotions/love.png';
-  static const emotionExcited = '$_emotions/excited.png';
+  static const emotionJoy = '$_emotions/joy.webp';
+  static const emotionSadness = '$_emotions/sadness.webp';
+  static const emotionNeutral = '$_emotions/neutral.webp';
+  static const emotionAnger = '$_emotions/anger.webp';
+  static const emotionAnxiety = '$_emotions/anxiety.webp';
+  static const emotionLove = '$_emotions/love.webp';
+  static const emotionExcited = '$_emotions/excited.webp';
   static const emotionImages = [
     emotionJoy,
     emotionSadness,
@@ -150,8 +146,6 @@ abstract final class AppAssets {
     phEyeBold,
     phEyeSlashBold,
     ixArrowRight,
-    googleG,
-    kakaoBubble,
     chevronSignal,
     chevronGraph,
     chevronSeeAll,

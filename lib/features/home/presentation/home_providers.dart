@@ -12,9 +12,12 @@ import '../models/home_summary.dart';
 final homeSummaryProvider = FutureProvider<HomeSummary>((ref) async {
   ref.watch(dataRevisionProvider);
   final now = ref.watch(clockProvider)();
-  final settings = await ref.watch(settingsRepositoryProvider).get();
-  final entries = await ref.watch(entriesRepositoryProvider).list();
-  final todos = await ref.watch(todosRepositoryProvider).list();
+  // 셋은 서로 기다릴 필요가 없어 동시에 받는다(차례로 받으면 시간이 더해진다).
+  final (settings, entries, todos) = await (
+    ref.watch(settingsRepositoryProvider).get(),
+    ref.watch(entriesRepositoryProvider).list(),
+    ref.watch(todosRepositoryProvider).list(),
+  ).wait;
   return buildHomeSummary(
     nickname: settings.nickname,
     now: now,

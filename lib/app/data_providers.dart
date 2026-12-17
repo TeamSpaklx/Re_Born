@@ -14,6 +14,7 @@ import '../features/analysis/data/sample_data.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/data/in_memory_auth_repository.dart';
 import '../features/auth/presentation/auth_providers.dart';
+import '../features/entries/data/cached_entries_repository.dart';
 import '../features/entries/data/demo_seed_entries_repository.dart';
 import '../features/entries/data/entries_repository.dart';
 import '../features/entries/data/in_memory_entries_repository.dart';
@@ -22,6 +23,7 @@ import '../features/settings/data/in_memory_settings_repository.dart';
 import '../features/settings/data/settings_repository.dart';
 import '../features/settings/data/supabase_settings_repository.dart';
 import '../features/settings/models/app_settings.dart';
+import '../features/todos/data/cached_todos_repository.dart';
 import '../features/todos/data/demo_seed_todos_repository.dart';
 import '../features/todos/data/in_memory_todos_repository.dart';
 import '../features/todos/data/supabase_todos_repository.dart';
@@ -52,8 +54,11 @@ final entriesRepositoryProvider = Provider<EntriesRepository>((ref) {
   final guest = ref.watch(guestModeProvider);
   final client = ref.watch(supabaseClientProvider);
   if (!guest && client != null) {
-    final real = SupabaseEntriesRepository(
-      SupabaseEntriesClientGateway(client),
+    // 목록을 한 번만 받고 바뀐 것만 반영해, 화면이 다시 불러도 서버 요청이 생기지 않게 한다.
+    // 로그인·로그아웃마다 새로 만들어, 같은 계정으로 다시 로그인하면 서버에서 다시 받는다.
+    ref.watch(sessionProvider);
+    final real = CachedEntriesRepository(
+      SupabaseEntriesRepository(SupabaseEntriesClientGateway(client)),
     );
     if (!ref.watch(demoSeedProvider)) return real;
     return DemoSeedEntriesRepository(
@@ -71,7 +76,10 @@ final todosRepositoryProvider = Provider<TodosRepository>((ref) {
   final guest = ref.watch(guestModeProvider);
   final client = ref.watch(supabaseClientProvider);
   if (!guest && client != null) {
-    final real = SupabaseTodosRepository(SupabaseTodosClientGateway(client));
+    ref.watch(sessionProvider);
+    final real = CachedTodosRepository(
+      SupabaseTodosRepository(SupabaseTodosClientGateway(client)),
+    );
     if (!ref.watch(demoSeedProvider)) return real;
     final sample = ref.watch(sampleDataProvider);
     return DemoSeedTodosRepository(

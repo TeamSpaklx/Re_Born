@@ -156,12 +156,19 @@ class SettingsActions {
   Future<void> saveNickname(String nickname) =>
       _update((s) => s.copyWith(nickname: nickname.trim()));
 
-  /// 프로필 사진을 바꾼다. [path]가 null이면 기본 캐릭터로 되돌린다.
-  Future<void> saveProfileImage(String? path) => _update(
-    (s) => path == null
-        ? s.copyWith(clearProfileImage: true)
-        : s.copyWith(profileImagePath: path),
-  );
+  /// 프로필 편집 시트의 "저장": 닉네임과 사진을 한 번에 저장한다(서버 요청 한 번).
+  /// [photoChanged]가 false면 사진은 그대로 두고, true면 [photo]로 바꾼다(null은 기본 캐릭터).
+  Future<void> saveProfile({
+    required String nickname,
+    required bool photoChanged,
+    String? photo,
+  }) => _update((s) {
+    final named = s.copyWith(nickname: nickname.trim());
+    if (!photoChanged) return named;
+    return photo == null
+        ? named.copyWith(clearProfileImage: true)
+        : named.copyWith(profileImagePath: photo);
+  });
 
   Future<void> saveNotifications(NotificationPrefs prefs) =>
       _updateNotifications((_) => prefs);
@@ -232,19 +239,6 @@ class SettingsActions {
   Future<void> setReminderTime(String hhmm) async {
     await _updateNotifications((p) => p.copyWith(reminderTime: hhmm));
     if ((await _notifications()).reminder) await syncReminder();
-  }
-
-  /// 가입 마지막 "알림 켜기": OS 권한을 요청하고, 허용되면 AI 코멘트 알림과 리마인드를 켠다.
-  /// 거부되면 AI 코멘트 알림(앱 안 목록)만 켜고 false를 돌려준다.
-  Future<bool> enableNotifications() async {
-    final account = _account;
-    final allowed = await _ref
-        .read(appLockControllerProvider.notifier)
-        .suspendWhile(_ref.read(notificationServiceProvider).requestPermission);
-    if (_account != account) return allowed;
-    await _updateNotifications((p) => p.copyWith(aiComment: true));
-    if (allowed) return setReminder(true);
-    return false;
   }
 
   /// 기록 전체 삭제: 일기와 거기 붙은 AI 코멘트, 체크리스트를 모두 지운다.

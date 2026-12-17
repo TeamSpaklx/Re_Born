@@ -42,11 +42,8 @@ class ProfileSection extends ConsumerWidget {
         initialPhoto: currentPhoto,
       ),
     );
+    // 시트가 "저장"에서 이미 저장했다. 닫기만 했으면(null) 아무것도 바뀌지 않았다.
     if (result == null || !context.mounted) return;
-    if (result.nicknameChanged) {
-      await ref.read(settingsActionsProvider).saveNickname(result.nickname);
-    }
-    if (!context.mounted) return;
     if (result.profileChanged) {
       showAppToast(context, '프로필이 변경되었어요', success: true);
     } else if (result.nicknameChanged) {
@@ -95,7 +92,8 @@ class ProfileSection extends ConsumerWidget {
 
 /// 프로필 편집 시트: 아바타(사진 또는 캐릭터) + 닉네임. 아바타(연필)를 누르면 사진 찍기·앨범에서 선택·
 /// 기본으로 되돌리기를 고르는 작은 시트가 뜬다.
-/// 사진은 고르는 즉시 저장되고, 닉네임은 "저장"을 눌러야 시트가 닫히며 저장된다.
+/// 고른 사진은 시트 안 미리보기만 바뀐다. 사진과 닉네임은 "저장"을 눌러야 함께 저장되고,
+/// 저장하지 않고 닫으면 둘 다 그대로다.
 class _ProfileEditSheet extends ConsumerStatefulWidget {
   const _ProfileEditSheet({
     required this.initialNickname,
@@ -116,6 +114,12 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
   String? _error;
   bool _busy = false;
 
+  /// "저장"을 눌러 서버에 쓰는 중.
+  bool _saving = false;
+
+  /// 시트 안에서 고른 사진(아직 저장 전). null은 기본 캐릭터.
+  late String? _photo = widget.initialPhoto;
+
   @override
   void dispose() {
     _controller.dispose();
@@ -123,7 +127,7 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
   }
 
   Future<void> _pick(PhotoSource source) async {
-    if (_busy) return;
+    if (_busy || _saving) return;
     setState(() => _busy = true);
     try {
       // 사진 앱·카메라에 다녀오는 동안은 앱 잠금이 걸리지 않게 한다.
@@ -132,9 +136,7 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
           .suspendWhile(
             () => ref.read(imagePickerServiceProvider).pick(source),
           );
-      if (path != null) {
-        await ref.read(settingsActionsProvider).saveProfileImage(path);
-      }
+      if (path != null && mounted) setState(() => _photo = path);
     } on PhotoPickException catch (e) {
       if (mounted) {
         showAppToast(
@@ -151,7 +153,7 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
 
   /// 아바타(연필)를 눌렀을 때: 사진을 어떻게 바꿀지 고르는 시트.
   Future<void> _openPhotoOptions(String? photo) async {
-    if (_busy) return;
+    if (_busy || _saving) return;
     final choice = await showAppBottomSheet<_PhotoChoice>(
       context,
       title: '프로필 사진',
@@ -187,31 +189,49 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
       case _PhotoChoice.gallery:
         await _pick(PhotoSource.gallery);
       case _PhotoChoice.reset:
-        await ref.read(settingsActionsProvider).saveProfileImage(null);
+        setState(() => _photo = null);
       case null:
         break;
     }
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_busy || _saving) return;
     final error = AuthValidator.validateNickname(_controller.text);
     setState(() => _error = error);
-    if (error == null) {
-      final photo = ref.read(settingsProvider).value?.profileImagePath;
-      Navigator.of(context).pop(
-        _ProfileEditResult(
-          nickname: _controller.text.trim(),
-          nicknameChanged: _controller.text.trim() != widget.initialNickname,
-          profileChanged: photo != widget.initialPhoto,
-        ),
-      );
+    if (error != null) return;
+    final nickname = _controller.text.trim();
+    final result = _ProfileEditResult(
+      nicknameChanged: nickname != widget.initialNickname,
+      profileChanged: _photo != widget.initialPhoto,
+    );
+    if (!result.nicknameChanged && !result.profileChanged) {
+      Navigator.of(context).pop(result);
+      return;
     }
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(settingsActionsProvider)
+          .saveProfile(
+            nickname: nickname,
+            photoChanged: result.profileChanged,
+            photo: _photo,
+          );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _saving = false);
+        showAppToast(context, '저장하지 못했어요. 다시 시도해 주세요.');
+      }
+      return;
+    }
+    if (mounted) Navigator.of(context).pop(result);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final photo = ref.watch(settingsProvider).value?.profileImagePath;
+    final photo = _photo;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -270,7 +290,11 @@ class _ProfileEditSheetState extends ConsumerState<_ProfileEditSheet> {
           onSubmitted: (_) => _submit(),
         ),
         const SizedBox(height: AppSpacing.space16),
-        CtaButton(label: '저장', height: 52, onPressed: _submit),
+        CtaButton(
+          label: _saving ? '저장 중…' : '저장',
+          height: 52,
+          onPressed: _busy || _saving ? null : _submit,
+        ),
       ],
     );
   }
@@ -281,12 +305,10 @@ enum _PhotoChoice { camera, gallery, reset }
 
 class _ProfileEditResult {
   const _ProfileEditResult({
-    required this.nickname,
     required this.nicknameChanged,
     required this.profileChanged,
   });
 
-  final String nickname;
   final bool nicknameChanged;
   final bool profileChanged;
 }

@@ -51,10 +51,6 @@ abstract final class AppRoutes {
 
   // 탭 위로 쌓이는 전체 화면
   static const recordNew = '/record/new';
-
-  /// 새 기록을 [emotion]을 고른 채로 연다.
-  static String recordNewWith(Emotion emotion) =>
-      '/record/new?emotion=${emotion.name}';
   static String recordDetail(String id) => '/record/$id';
   static String recordEdit(String id) => '/record/$id/edit';
 
