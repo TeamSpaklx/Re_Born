@@ -156,12 +156,19 @@ class SettingsActions {
   Future<void> saveNickname(String nickname) =>
       _update((s) => s.copyWith(nickname: nickname.trim()));
 
-  /// 프로필 사진을 바꾼다. [path]가 null이면 기본 캐릭터로 되돌린다.
-  Future<void> saveProfileImage(String? path) => _update(
-    (s) => path == null
-        ? s.copyWith(clearProfileImage: true)
-        : s.copyWith(profileImagePath: path),
-  );
+  /// 프로필 편집 시트의 "저장": 닉네임과 사진을 한 번에 저장한다(서버 요청 한 번).
+  /// [photoChanged]가 false면 사진은 그대로 두고, true면 [photo]로 바꾼다(null은 기본 캐릭터).
+  Future<void> saveProfile({
+    required String nickname,
+    required bool photoChanged,
+    String? photo,
+  }) => _update((s) {
+    final named = s.copyWith(nickname: nickname.trim());
+    if (!photoChanged) return named;
+    return photo == null
+        ? named.copyWith(clearProfileImage: true)
+        : named.copyWith(profileImagePath: photo);
+  });
 
   Future<void> saveNotifications(NotificationPrefs prefs) =>
       _updateNotifications((_) => prefs);
