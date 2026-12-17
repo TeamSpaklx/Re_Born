@@ -118,7 +118,7 @@ Supabase에 연결된 로그인 사용자는 DB에 저장한 기록·체크리�
 
 화면은 저장소 인터페이스만 보므로, 아래 내용을 `Supabase…Repository`에 넣고 `lib/app/data_providers.dart`의 provider를 바꾸면 됩니다. 요청이 실패하면 예외를 그대로 던집니다(화면에 재시도 안내가 있습니다).
 
-기록·체크리스트는 provider에서 `CachedEntriesRepository`·`CachedTodosRepository`로 한 번 감쌉니다. 목록은 처음 한 번만 받고, 이 앱에서 쓴 변경은 받아 둔 목록에 바로 반영해 화면이 다시 불러도 서버 요청이 생기지 않습니다(설정 저장소와 같은 방식). 그래서 다른 기기에서 바꾼 내용은 앱을 다시 켜거나 다시 로그인해야 보입니다. 쓰기에 실패하면 받아 둔 목록을 버리고 다음에 다시 받습니다. 새 기록은 규칙 분석 결과(`analysis_keywords`, `analyzed_at`)를 같은 insert에 담아 한 번에 저장합니다.
+기록·체크리스트는 provider에서 `CachedEntriesRepository`·`CachedTodosRepository`로 한 번 감쌉니다. 목록은 처음 한 번만 받고, 이 앱에서 쓴 변경은 받아 둔 목록에 바로 반영해 화면이 다시 불러도 서버 요청이 생기지 않습니다(설정 저장소와 같은 방식). 그래서 다른 기기에서 바꾼 내용은 앱을 다시 켜거나 다시 로그인해야 보입니다(로그인·로그아웃마다 저장소를 새로 만들어, 같은 계정으로 다시 로그인해도 서버에서 다시 받습니다). 쓰기에 실패하면 받아 둔 목록을 버리고 다음에 다시 받습니다. 새 기록은 규칙 분석 결과(`analysis_keywords`, `analyzed_at`)를 같은 insert에 담아 한 번에 저장합니다.
 
 ### 5.1 공통
 

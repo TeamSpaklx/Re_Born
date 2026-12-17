@@ -2,12 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/guest_mode.dart';
+import 'package:reborn_app/features/auth/models/auth_user.dart';
 import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
 import 'package:reborn_app/features/todos/data/cached_todos_repository.dart';
 import 'package:reborn_app/features/todos/data/in_memory_todos_repository.dart';
 import 'package:reborn_app/features/todos/data/supabase_todos_repository.dart';
 import 'package:reborn_app/features/todos/models/todo.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 const _id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const _entryId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
@@ -242,7 +243,17 @@ void main() {
     final first = c.read(todosRepositoryProvider);
     expect(first, isA<CachedTodosRepository>());
     c.read(dataOwnerProvider.notifier).set('b@reborn.app');
-    expect(c.read(todosRepositoryProvider), isNot(same(first)));
+    final owner = c.read(todosRepositoryProvider);
+    expect(owner, isNot(same(first)));
+    // 같은 계정으로 로그아웃 후 다시 로그인해도 받아 둔 목록을 버리고 서버에서 다시 받는다.
+    c.read(sessionProvider.notifier).set(const AuthUser(email: 'b@reborn.app'));
+    final signedIn = c.read(todosRepositoryProvider);
+    expect(signedIn, isNot(same(owner)));
+    c.read(sessionProvider.notifier).set(null);
+    final signedOut = c.read(todosRepositoryProvider);
+    expect(signedOut, isNot(same(signedIn)));
+    c.read(sessionProvider.notifier).set(const AuthUser(email: 'b@reborn.app'));
+    expect(c.read(todosRepositoryProvider), isNot(same(signedOut)));
     c.read(guestModeProvider.notifier).set(true);
     final guest = c.read(todosRepositoryProvider);
     expect(guest, isA<InMemoryTodosRepository>());

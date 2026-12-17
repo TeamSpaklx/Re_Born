@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reborn_app/app/data_providers.dart';
 import 'package:reborn_app/app/guest_mode.dart';
+import 'package:reborn_app/features/auth/models/auth_user.dart';
 import 'package:reborn_app/features/auth/presentation/auth_providers.dart';
 import 'package:reborn_app/features/entries/data/cached_entries_repository.dart';
 import 'package:reborn_app/features/entries/data/in_memory_entries_repository.dart';
 import 'package:reborn_app/features/entries/data/supabase_entries_repository.dart';
 import 'package:reborn_app/features/entries/models/emotion.dart';
 import 'package:reborn_app/features/entries/models/entry.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 const _id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 final _time = DateTime.parse('2026-12-14T23:30:00Z');
@@ -273,7 +274,17 @@ void main() {
     final first = c.read(entriesRepositoryProvider);
     expect(first, isA<CachedEntriesRepository>());
     c.read(dataOwnerProvider.notifier).set('b@reborn.app');
-    expect(c.read(entriesRepositoryProvider), isNot(same(first)));
+    final owner = c.read(entriesRepositoryProvider);
+    expect(owner, isNot(same(first)));
+    // 같은 계정으로 로그아웃 후 다시 로그인해도 받아 둔 목록을 버리고 서버에서 다시 받는다.
+    c.read(sessionProvider.notifier).set(const AuthUser(email: 'b@reborn.app'));
+    final signedIn = c.read(entriesRepositoryProvider);
+    expect(signedIn, isNot(same(owner)));
+    c.read(sessionProvider.notifier).set(null);
+    final signedOut = c.read(entriesRepositoryProvider);
+    expect(signedOut, isNot(same(signedIn)));
+    c.read(sessionProvider.notifier).set(const AuthUser(email: 'b@reborn.app'));
+    expect(c.read(entriesRepositoryProvider), isNot(same(signedOut)));
     c.read(guestModeProvider.notifier).set(true);
     final guest = c.read(entriesRepositoryProvider);
     expect(guest, isA<InMemoryEntriesRepository>());

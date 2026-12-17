@@ -55,6 +55,8 @@ final entriesRepositoryProvider = Provider<EntriesRepository>((ref) {
   final client = ref.watch(supabaseClientProvider);
   if (!guest && client != null) {
     // 목록을 한 번만 받고 바뀐 것만 반영해, 화면이 다시 불러도 서버 요청이 생기지 않게 한다.
+    // 로그인·로그아웃마다 새로 만들어, 같은 계정으로 다시 로그인하면 서버에서 다시 받는다.
+    ref.watch(sessionProvider);
     final real = CachedEntriesRepository(
       SupabaseEntriesRepository(SupabaseEntriesClientGateway(client)),
     );
@@ -74,6 +76,7 @@ final todosRepositoryProvider = Provider<TodosRepository>((ref) {
   final guest = ref.watch(guestModeProvider);
   final client = ref.watch(supabaseClientProvider);
   if (!guest && client != null) {
+    ref.watch(sessionProvider);
     final real = CachedTodosRepository(
       SupabaseTodosRepository(SupabaseTodosClientGateway(client)),
     );
