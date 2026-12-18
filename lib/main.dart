@@ -18,6 +18,7 @@ import 'features/auth/data/auth_session_store.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/data/in_memory_auth_repository.dart';
 import 'features/auth/data/supabase_auth_repository.dart';
+import 'features/notifications/data/read_notifications_store.dart';
 import 'features/onboarding/data/intro_store.dart';
 import 'features/security/data/app_lock_store.dart';
 import 'features/settings/data/theme_mode_store.dart';
@@ -50,6 +51,8 @@ Future<void> main() async {
   final introStore = await _loadIntroStore(errorLog);
   // 다크 모드 선택도 첫 프레임 색을 정해서 미리 읽는다.
   final themeModeStore = await _loadThemeModeStore(errorLog);
+  // 읽은 알림도 첫 화면의 벨 뱃지 숫자를 정해서 미리 읽는다.
+  final readNotificationsStore = await _loadReadNotificationsStore(errorLog);
   // 기존 설치의 저장된 모드도 Android 시스템 시작 화면 설정에 동기화한다.
   await AndroidThemeMode.apply(themeModeStore.mode);
   // 첫 프레임 전의 상태 바 글자색도 저장된 모드에 맞춘다(이후에는 앱이 화면별로 정한다).
@@ -70,6 +73,9 @@ Future<void> main() async {
         appLockStoreProvider.overrideWithValue(appLockStore),
         introStoreProvider.overrideWithValue(introStore),
         themeModeStoreProvider.overrideWithValue(themeModeStore),
+        readNotificationsStoreProvider.overrideWithValue(
+          readNotificationsStore,
+        ),
         authRepositoryProvider.overrideWithValue(authRepository),
         if (supabaseReady)
           supabaseClientProvider.overrideWithValue(Supabase.instance.client),
@@ -83,7 +89,6 @@ Future<void> main() async {
       child: const RebornApp(),
     ),
   );
-
 }
 
 /// 저장소를 못 읽으면 잠금 꺼짐으로 시작한다(앱이 못 켜지는 것보다 낫다). 오류는 기록에 남긴다.
@@ -123,6 +128,18 @@ Future<ThemeModeStore> _loadThemeModeStore(AppErrorLog errorLog) async {
   } catch (error, stack) {
     errorLog.record(error, stack, where: 'theme_mode_store');
     return InMemoryThemeModeStore();
+  }
+}
+
+/// 저장소를 못 읽으면 읽은 기록 없이 시작한다(최근 알림이 안 읽음으로 보인다). 오류는 기록에 남긴다.
+Future<ReadNotificationsStore> _loadReadNotificationsStore(
+  AppErrorLog errorLog,
+) async {
+  try {
+    return await PrefsReadNotificationsStore.create();
+  } catch (error, stack) {
+    errorLog.record(error, stack, where: 'read_notifications_store');
+    return InMemoryReadNotificationsStore();
   }
 }
 
