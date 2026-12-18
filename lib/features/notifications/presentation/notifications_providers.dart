@@ -4,6 +4,7 @@ import '../../../app/data_revision.dart';
 import '../../../core/providers/clock_provider.dart';
 import '../../entries/presentation/entries_providers.dart';
 import '../../settings/presentation/settings_providers.dart';
+import '../data/read_notifications_store.dart';
 import '../models/app_notification.dart';
 
 /// 알림 목록에 담는 최대 개수.
@@ -12,12 +13,17 @@ const _maxNotifications = 20;
 /// 이 시간보다 오래된 코멘트 알림은 읽은 것으로 본다(읽음 기록이 아직 서버에 없어서 쓰는 임시 규칙).
 const _unreadWindow = Duration(hours: 24);
 
-/// 읽은 알림 id. 지금은 메모리에만 둔다(앱을 다시 켜면 비워진다).
+/// 읽은 알림 id. 기기에 저장해 앱을 다시 켜도 읽음 표시가 남는다.
 class ReadNotifications extends Notifier<Set<String>> {
   @override
-  Set<String> build() => {};
+  Set<String> build() => ref.read(readNotificationsStoreProvider).ids;
 
-  void markRead(String id) => state = {...state, id};
+  void markRead(String id) {
+    if (state.contains(id)) return;
+    state = {...state, id};
+    // 화면은 바로 바꾸고, 저장은 뒤에서 한다(못 저장해도 이번 실행 동안은 읽음으로 보인다).
+    ref.read(readNotificationsStoreProvider).add(id).ignore();
+  }
 }
 
 final readNotificationsProvider =
