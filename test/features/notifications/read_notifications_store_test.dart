@@ -47,7 +47,10 @@ void main() {
   test('읽음 처리는 저장소에 남고, 새 컨테이너(앱 재시작)에서도 읽음이다', () async {
     final store = await PrefsReadNotificationsStore.create();
     final c1 = ProviderContainer(
-      overrides: [readNotificationsStoreProvider.overrideWithValue(store)],
+      overrides: [
+        readNotificationsStoreProvider.overrideWithValue(store),
+        persistReadReceiptsProvider.overrideWithValue(true),
+      ],
     );
     addTearDown(c1.dispose);
     c1.read(readNotificationsProvider.notifier).markRead('n-1');
@@ -55,9 +58,52 @@ void main() {
 
     final reopened = await PrefsReadNotificationsStore.create();
     final c2 = ProviderContainer(
-      overrides: [readNotificationsStoreProvider.overrideWithValue(reopened)],
+      overrides: [
+        readNotificationsStoreProvider.overrideWithValue(reopened),
+        persistReadReceiptsProvider.overrideWithValue(true),
+      ],
     );
     addTearDown(c2.dispose);
     expect(c2.read(readNotificationsProvider), {'n-1'});
+  });
+
+  test('서버 기록이 아니면(둘러보기 등) 읽음을 이번 실행 동안만 기억한다', () async {
+    final store = await PrefsReadNotificationsStore.create();
+    final c1 = ProviderContainer(
+      overrides: [
+        readNotificationsStoreProvider.overrideWithValue(store),
+        persistReadReceiptsProvider.overrideWithValue(false),
+      ],
+    );
+    addTearDown(c1.dispose);
+    c1.read(readNotificationsProvider.notifier).markRead('n-e1000');
+    await pumpEventQueue();
+    expect(c1.read(readNotificationsProvider), {'n-e1000'});
+
+    // 다음 실행: 새 기록이 같은 id(e1000)를 받아도 읽은 것으로 보이면 안 된다.
+    final reopened = await PrefsReadNotificationsStore.create();
+    expect(reopened.ids, isEmpty);
+    final c2 = ProviderContainer(
+      overrides: [
+        readNotificationsStoreProvider.overrideWithValue(reopened),
+        persistReadReceiptsProvider.overrideWithValue(false),
+      ],
+    );
+    addTearDown(c2.dispose);
+    expect(c2.read(readNotificationsProvider), isEmpty);
+  });
+
+  test('저장돼 있던 읽음 기록도 서버 기록이 아니면 쓰지 않는다', () async {
+    final store = await PrefsReadNotificationsStore.create();
+    await store.add('n-e1000');
+
+    final c = ProviderContainer(
+      overrides: [
+        readNotificationsStoreProvider.overrideWithValue(store),
+        persistReadReceiptsProvider.overrideWithValue(false),
+      ],
+    );
+    addTearDown(c.dispose);
+    expect(c.read(readNotificationsProvider), isEmpty);
   });
 }
