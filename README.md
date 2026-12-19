@@ -83,7 +83,7 @@ supabase/
 ## 실행 방법
 
 ### 사전 요구사항
-- **Dart SDK `^3.12.0`** 을 지원하는 최신 Flutter SDK
+- **Flutter SDK `3.47.0` 이상** (내장 **Dart `3.13.0` 이상, `4.0.0` 미만**): 커밋된 `pubspec.lock` 기준입니다. 설치된 버전은 `flutter --version`으로 확인하세요.
 - iOS 시뮬레이터(Xcode) 또는 Android 에뮬레이터(Android Studio)
 
 ### 앱 실행
