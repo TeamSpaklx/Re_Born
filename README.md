@@ -80,6 +80,30 @@ supabase/
 
 ---
 
+## 실행 방법
+
+### 사전 요구사항
+- **Dart SDK `^3.12.0`** 을 지원하는 최신 Flutter SDK
+- iOS 시뮬레이터(Xcode) 또는 Android 에뮬레이터(Android Studio)
+
+### 앱 실행
+```bash
+git clone https://github.com/TeamSpaklx/Re_Born.git
+cd Re_Born
+flutter pub get
+flutter run
+```
+
+- `lib/core/config/supabase_config.dart`에 Supabase 연결 설정이 포함돼 있어 별도 `.env` 없이 바로 실행됩니다.
+- 계정 가입 없이도 로그인 화면의 **둘러보기**로 주요 기능을 체험할 수 있습니다.
+
+### 테스트
+```bash
+flutter test
+```
+
+---
+
 ## TEAM SPAKLX
 
 | <img src="https://github.com/Linkshimcat.png" width="160" alt="Linkshimcat 프로필"> | <img src="https://github.com/heekungkkk.png" width="160" alt="heekungkkk 프로필"> | <img src="https://github.com/gy-urii.png" width="160" alt="gy-urii 프로필"> |
